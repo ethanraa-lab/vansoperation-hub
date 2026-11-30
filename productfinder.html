@@ -84,6 +84,9 @@ input[type=file]{max-width:100%}
 .source-order .hint{margin-left:auto;font-weight:400}
 .source-order-content{padding:0 12px 12px}
 .source-order-content .row{font-size:13px}
+  .product-source-fallback { margin-top: .6rem; }
+  .product-source-fallback form { display: grid; gap: .4rem; margin-top: .5rem; }
+  .product-source-fallback input { width: 100%; min-width: 0; }
 </style>
 </head>
 <body data-page="product-detail">
@@ -306,7 +309,7 @@ $("#run").addEventListener("click", async ()=>{
     }
     rows[i].done=true; draw();
   }
-  $("#progress").textContent="Done"; $("#barfill").style.width="100%"; $("#run").disabled=false; step(2);
+  $("#progress").textContent="Done"; $("#barfill").style.width="100%"; $("#run").disabled=false; step(2); draw();
 });
 
 /* ---------- Preview table ---------- */
@@ -315,14 +318,28 @@ function status(r){
   const c=r.cands[r.pick]; if(!c) return '<span class="badge b-bad">Not found</span>';
   return c.pdp?'<span class="badge b-ok">Found</span>':'<span class="badge b-warn">No bullets</span>';
 }
+function globalSearchUrl(code){
+  const domains = [...new Set(SITES.map(site => new URL(site.base).hostname.replace(/^www\./, "")))];
+  const query = `"${code}" (${domains.map(domain => "site:" + domain).join(" OR ")})`;
+  return "https://www.google.com/search?q=" + encodeURIComponent(query);
+}
+
 function draw(){
   const found=rows.filter(r=>r.cands.length).length;
   $("#summary").textContent=`${found} of ${rows.length} found`;
   $("#rows").innerHTML=rows.map((r,i)=>{
     const c=r.cands[r.pick];
     const pick=r.cands.length>1?`<select data-pick="${i}" aria-label="Choose source">${r.cands.map((x,k)=>`<option value="${k}" ${k===r.pick?"selected":""}>${x.site}</option>`).join("")}</select>`:"";
+    const fallback = r.done && !c && !$("#run").disabled ? `<div class="product-source-fallback">
+      <a href="${esc(globalSearchUrl(r.code))}" target="_blank" rel="noopener">Search Vans worldwide ↗</a>
+      <form data-source-row="${i}">
+        <input type="url" name="productUrl" aria-label="Vans product URL for ${esc(r.code)}" placeholder="Paste Vans product URL" required>
+        <button type="submit">Verify URL</button>
+        <small role="status"></small>
+      </form>
+    </div>` : "";
     return `<tr><td class="code"><mark>${esc(r.code)}</mark><div class="hint">${esc(r.sku)}</div></td>
-    <td>${status(r)}${c?`<div>${c.site} &middot; <a href="${esc(c.url)}" target="_blank" rel="noopener">Open page</a></div>`:""}${pick}</td>
+    <td>${status(r)}${c?`<div>${c.site} &middot; <a href="${esc(c.url)}" target="_blank" rel="noopener">Open page</a></div>`:""}${pick}${fallback}</td>
     <td>${c?`<textarea data-f="title" data-i="${i}" rows="3">${esc(c.title)}</textarea>`:""}</td>
     <td class="handle" id="h${i}">${c?esc(handleOf(c.title,r.sku)):""}</td>
     <td>${c?`<textarea data-f="body" data-i="${i}">${esc(c.body)}</textarea><div class="prev">${esc(c.body)}</div>`:""}</td>
@@ -330,12 +347,50 @@ function draw(){
   }).join("");
 }
 $("#rows").addEventListener("input", e=>{
-  const t=e.target, i=+t.dataset.i; if(isNaN(i)) return;
+  const t=e.target, i=+t.dataset.i; if(!t.dataset.f || isNaN(i)) return;
   const c=rows[i].cands[rows[i].pick]; c[t.dataset.f]=t.value;
   if(t.dataset.f==="title") $("#h"+i).textContent=handleOf(c.title,rows[i].sku);
   const prev=t.nextElementSibling; if(prev&&prev.classList.contains("prev")) prev.textContent=t.value;
 });
 $("#rows").addEventListener("change", e=>{ if(e.target.dataset.pick){ rows[+e.target.dataset.pick].pick=+e.target.value; draw(); } });
+
+$("#rows").addEventListener("submit", async event => {
+  const form = event.target;
+  if (form.dataset.sourceRow === undefined) return;
+  event.preventDefault();
+  const row = rows[Number(form.dataset.sourceRow)];
+  const message = form.querySelector('[role="status"]');
+  const button = form.querySelector("button");
+  const input = form.elements.productUrl;
+  let url;
+  try {
+    url = new URL(input.value.trim());
+  } catch {
+    message.textContent = "Enter a complete Vans product URL.";
+    return;
+  }
+  const site = SITES.find(candidate => storefrontUrl(url.href, candidate));
+  if (!site || url.username || url.password || url.port) {
+    message.textContent = "Use an HTTPS product link from a Vans storefront listed in Search order.";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "Checking the item code…";
+  try {
+    const product = verifiedProduct(await getPage(url.href), url.href, site, row.code);
+    if (!product) {
+      message.textContent = "The page was unavailable or the exact item code could not be verified.";
+      return;
+    }
+    if (!rows.includes(row) || row.cands.length) return;
+    row.cands.push(product);
+    draw();
+  } catch {
+    message.textContent = "Could not load the page through the Worker.";
+  } finally {
+    button.disabled = false;
+  }
+});
 
 /* ---------- Export ---------- */
 $("#export").addEventListener("click", ()=>{
