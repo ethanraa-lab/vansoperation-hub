@@ -205,6 +205,7 @@ $("#file").addEventListener("change", async e=>{
 async function getPage(url){
   const w=$("#worker").value.trim().replace(/\/$/,"");
   const r=await fetch(`${w}/?url=${encodeURIComponent(url)}`);
+  if (!r.ok) throw new Error(`Worker request failed (${r.status})`);
   return r.json();
 }
 function ldProduct(doc){
@@ -216,7 +217,7 @@ function ldProduct(doc){
   }
   return null;
 }
-function extract(html, code){
+function extract(html){
   const doc=new DOMParser().parseFromString(html,"text/html"), ld=ldProduct(doc)||{};
   const meta=n=>doc.querySelector(`meta[property="${n}"],meta[name="${n}"]`)?.content||"";
   let title=(ld.name||meta("og:title")||doc.querySelector("h1")?.textContent||"").replace(/\s*[|\u2013-]\s*Vans.*$/i,"").trim();
@@ -229,26 +230,62 @@ function extract(html, code){
   }
   items=[...new Set(items)];
   const pdp=items.length?`<ul>${items.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:"";
-  const skuOk=[ld.sku,...(ld.offers?[].concat(ld.offers).map(o=>o.sku):[])].some(s=>s&&String(s).toUpperCase().includes(code)) || html.toUpperCase().includes(code);
-  return {title, body, pdp, skuOk};
+  const skus = [ld.sku, ...[].concat(ld.offers || []).map(offer => offer?.sku)];
+  const pageText = [title, doc.title, doc.querySelector("h1")?.textContent].join(" ");
+  const interstitial = /javascript is disabled|enable javascript|access denied|request blocked|just a moment|page not found/i.test(pageText);
+  return {title, body, pdp, skus, interstitial, isProduct: Boolean(ld.name) || meta("og:type").toLowerCase() === "product"};
 }
-async function lookup(site, code){
-  const s=await getPage(site.search(code));
-  if(!s.html || s.status===403) return null;
-  let page=s, url=s.finalUrl;
-  if(!(url||"").toUpperCase().includes(code) && !extract(s.html,code).title.toUpperCase().includes(code)){
-    const doc=new DOMParser().parseFromString(s.html,"text/html");
-    const a=[...doc.querySelectorAll("a[href]")].find(a=>a.getAttribute("href").toUpperCase().includes(code));
-    if(!a) return null;
-    url=new URL(a.getAttribute("href"), site.base).toString();
-    page=await getPage(url); if(!page.html) return null; url=page.finalUrl||url;
+
+function matchesProductCode(value, code){
+  return String(value || "").toUpperCase().split(/[^A-Z0-9]+/).includes(code);
+}
+
+function storefrontUrl(value, site){
+  try {
+    const url = new URL(value, site.base);
+    const base = new URL(site.base);
+    const host = hostname => hostname.replace(/^www\./, "");
+    return url.protocol === "https:" && host(url.hostname) === host(base.hostname) ? url : null;
+  } catch {
+    return null;
   }
-  const d=extract(page.html,code);
-  if(!d.title && !d.body) return null;
-  let source;
-  try { source = new URL(url); } catch { return null; }
-  if (source.protocol !== "https:") return null;
-  return {site:site.id, url:source.href, ...d};
+}
+
+function canReadPage(page){
+  return Boolean(page?.html) && (page.status == null || (page.status >= 200 && page.status < 300));
+}
+
+function verifiedProduct(page, requestedUrl, site, code){
+  if (!canReadPage(page)) return null;
+  const url = storefrontUrl(page.finalUrl || requestedUrl, site);
+  if (!url) return null;
+  const details = extract(page.html);
+  if (!details.title || details.interstitial) return null;
+
+  const skuMatch = details.skus.some(sku => matchesProductCode(sku, code));
+  const pathMatch = matchesProductCode(url.pathname, code);
+  if (!skuMatch && !(pathMatch && (details.isProduct || details.body || details.pdp))) return null;
+  return {site: site.id, url: url.href, title: details.title, body: details.body, pdp: details.pdp};
+}
+
+async function lookup(site, code){
+  const searchUrl = site.search(code);
+  const searchPage = await getPage(searchUrl);
+  if (!canReadPage(searchPage)) return null;
+  const direct = verifiedProduct(searchPage, searchUrl, site, code);
+  if (direct) return direct;
+
+  const doc = new DOMParser().parseFromString(searchPage.html, "text/html");
+  const links = new Set();
+  for (const link of doc.querySelectorAll("a[href]")) {
+    const url = storefrontUrl(link.getAttribute("href"), site);
+    if (url && matchesProductCode(url.pathname, code)) links.add(url.href);
+  }
+  for (const url of links) {
+    const product = verifiedProduct(await getPage(url), url, site, code);
+    if (product) return product;
+  }
+  return null;
 }
 
 /* ---------- Run ---------- */
@@ -276,7 +313,6 @@ $("#run").addEventListener("click", async ()=>{
 function status(r){
   if(!r.done) return '<span class="badge b-warn">Searching</span>';
   const c=r.cands[r.pick]; if(!c) return '<span class="badge b-bad">Not found</span>';
-  if(!c.skuOk) return '<span class="badge b-warn">Code mismatch</span>';
   return c.pdp?'<span class="badge b-ok">Found</span>':'<span class="badge b-warn">No bullets</span>';
 }
 function draw(){
