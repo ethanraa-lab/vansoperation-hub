@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vans Product Detail</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--ink:#101216;--ink2:#1b1e25;--mute:#646b78;--line:#e3e5ea;--bg:#eef0f3;--card:#fff;--red:#e0102a;--red2:#b80c22;--ok:#0b7d45;--warn:#9a5a00;--bad:#b3122b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.hero{position:relative;background:var(--ink);color:#fff;overflow:hidden;padding:48px 0 120px}
+.hero::before{content:"";position:absolute;inset:0 0 0 38%;background:repeating-conic-gradient(#fff 0 25%,transparent 0 50%) 0 0/56px 56px;opacity:.09;-webkit-mask-image:linear-gradient(100deg,transparent,#000 70%);mask-image:linear-gradient(100deg,transparent,#000 70%)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--red)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px;position:relative}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.02;font-weight:800;letter-spacing:-.035em;margin:0 0 14px}
+.hero p{margin:0;color:#b9bec9;max-width:56ch;font-size:17px}
+.steps{display:flex;gap:10px;list-style:none;padding:0;margin:28px 0 0;flex-wrap:wrap}
+.steps li{padding:7px 16px;border:1px solid #3a3f4b;border-radius:99px;color:#8b92a1;font-weight:600;font-size:14px;transition:all .25s}
+.steps li.on{background:#fff;color:var(--ink);border-color:#fff}
+.steps li.done{color:#fff;border-color:#6d7484}
+main.wrap{margin-top:-84px;padding-bottom:60px}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin-bottom:22px;box-shadow:0 1px 2px rgba(16,18,22,.04),0 18px 40px -22px rgba(16,18,22,.35)}
+h2{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0 0 4px}
+.sub{margin:0 0 16px;color:var(--mute);font-size:14px}
+label.t{display:block;font-weight:600;margin:0 0 6px;font-size:14px}
+textarea,input[type=text],select{width:100%;font:inherit;border:1px solid #cfd3da;border-radius:10px;padding:11px 13px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+textarea:focus,input[type=text]:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(224,16,42,.14)}
+textarea{resize:vertical}
+#codes{height:170px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#fafbfc}
+button{font:inherit;font-weight:700;border:1px solid #cfd3da;background:#fff;color:var(--ink);padding:10px 18px;border-radius:10px;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+button:hover:not(:disabled){background:#f4f5f7}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 8px 18px -8px rgba(224,16,42,.7)}
+button.primary:hover:not(:disabled){background:var(--red2);transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #2a6df4;outline-offset:2px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+input[type=file]{font-size:13px;color:var(--mute)}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;border:1px solid #cfd3da;background:#fff;border-radius:8px;padding:7px 12px;margin-right:10px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--red);width:16px;height:16px}
+.sites{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sites li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:#fff}
+.sites li:last-child{border-bottom:0}
+.sites li span.n{flex:1;font-weight:600}
+.sites button{padding:2px 9px;border-radius:7px}
+.hint{color:var(--mute);font-size:13px}
+.bar{height:4px;background:var(--line);border-radius:4px;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+#progress{font-weight:600;font-size:14px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.top #export{margin-left:auto}
+#summary{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:1040px}
+th,td{padding:14px 12px;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--mute);font-weight:600;background:#f7f8fa;position:sticky;top:0}
+tbody tr:hover{background:#fbfbfc}
+td.code{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+mark{background:#ffe27a;padding:3px 7px;border-radius:6px;font-weight:700;color:var(--ink)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:12px;margin-bottom:6px}
+.b-ok{color:var(--ok);background:#e3f5ea}.b-warn{color:var(--warn);background:#fff1d6}.b-bad{color:var(--bad);background:#fde5e9}
+td textarea{min-height:96px;font-size:13px}
+.handle{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--mute);word-break:break-all;max-width:210px}
+.prev{background:#fafbfc;border:1px dashed #cfd3da;border-radius:8px;padding:9px;margin-top:8px;font-size:13px;max-height:150px;overflow:auto}
+.detail-workspace a{color:var(--red);font-weight:700}
+.detail-workspace{min-width:0}
+#side .grp{color:#9aa4b8}
+.grid>section{min-width:0}
+input[type=file]{max-width:100%}
+.prev{white-space:pre-wrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-page="product-detail">
+<aside id="side"></aside>
+<div class="detail-workspace">
+<div class="hero"><div class="wrap">
+  <h1>Vans Product Detail</h1>
+  <p>Look up each VN code on the other Vans country sites, check the title, description and bullets, then export the Matrixify template.</p>
+  <ol class="steps" id="steps"><li class="on">Add products</li><li>Review details</li><li>Export Excel</li></ol>
+</div></div>
+<main class="wrap">
+  <div class="grid">
+    <section class="panel">
+      <h2>Products</h2>
+      <p class="sub">One product per line: Item Code, then Parent SKU.</p>
+      <label class="t" for="codes">Item Code and Parent SKU</label>
+      <textarea id="codes" placeholder="VN000PCQWHT&#9;VAN200004153BWT"></textarea>
+      <p class="hint">Paste two columns straight from Excel, or separate them with a comma or space. Parent SKU builds the Handle.</p>
+      <div class="row">
+        <input type="file" id="file" accept=".xlsx,.xls,.csv" aria-label="Upload Excel">
+        <button class="primary" id="run" style="margin-left:auto">Find product details</button>
+      </div>
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="row" style="margin-top:8px"><span id="progress" role="status"></span></div>
+    </section>
+    <section class="panel">
+      <h2>Sources</h2>
+      <p class="sub">Searched from top to bottom until a product is found.</p>
+      <label class="t" for="worker">Worker URL</label>
+      <p class="hint">Provide your Cloudflare Worker URL to enable storefront lookup.</p>
+      <input type="text" id="worker" placeholder="https://vans-fetch.yourname.workers.dev">
+      <label class="t" style="margin-top:18px">Search order</label>
+      <ul class="sites" id="sites"></ul>
+      <div class="row"><label><input type="checkbox" id="both"> Fetch both US and UK so I can pick per product</label></div>
+    </section>
+  </div>
+
+  <section class="panel" id="results" hidden>
+    <div class="top">
+      <span id="summary"></span>
+      <button class="primary" id="export">Export Excel</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Item Code</th><th>Source</th><th>Title</th><th>Handle</th><th>Body HTML</th><th>PDP details</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</div>
+<script src="shell.js?v=product-detail-1"></script>
+
+<script>
+/* ---------- Site settings: check these once against the real sites ---------- */
+const SITES = [
+  {id:"US", name:"Vans US", base:"https://www.vans.com", search:c=>`https://www.vans.com/en-us/search?q=${c}`, on:true},
+  {id:"UK", name:"Vans UK", base:"https://www.vans.co.uk", search:c=>`https://www.vans.co.uk/search?q=${c}`, on:true},
+  {id:"CA", name:"Vans Canada", base:"https://www.vans.com", search:c=>`https://www.vans.com/en-ca/search?q=${c}`, on:true},
+  {id:"AU", name:"Vans Australia", base:"https://www.vans.com.au", search:c=>`https://www.vans.com.au/search?q=${c}`, on:true},
+  {id:"EU", name:"Vans EU", base:"https://www.vans.eu", search:c=>`https://www.vans.eu/search?q=${c}`, on:true},
+  {id:"NZ", name:"Vans New Zealand", base:"https://www.vans.co.nz", search:c=>`https://www.vans.co.nz/search?q=${c}`, on:true},
+  {id:"JP", name:"Vans Japan", base:"https://www.vans.co.jp", search:c=>`https://www.vans.co.jp/search?q=${c}`, on:true},
+  {id:"KR", name:"Vans Korea", base:"https://www.vans.co.kr", search:c=>`https://www.vans.co.kr/search?q=${c}`, on:true},
+];
+/* Where the PDP bullet list lives. Add selectors here if bullets come back empty. */
+const BULLET_SELECTORS = ['[class*="pdp-details"] li','[class*="product-details"] li','[class*="features"] li','[class*="description"] li','[data-testid*="detail"] li'];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const slug = s => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+const handleOf = (title, sku) => [slug(title), String(sku||"").trim().toLowerCase().replace(/\s+/g,"")].filter(Boolean).join("-");
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+let rows = [];
+const step=n=>document.querySelectorAll('#steps li').forEach((li,i)=>li.className=i<n?'done':i===n?'on':'');
+
+/* ---------- Settings UI ---------- */
+try { $("#worker").value = localStorage.getItem("pdf_worker") || ""; } catch(e){}
+$("#worker").addEventListener("change", e => { try{localStorage.setItem("pdf_worker", e.target.value.trim());}catch(_){} });
+function drawSites(){
+  $("#sites").innerHTML = SITES.map((s,i)=>`<li><input type="checkbox" ${s.on?"checked":""} data-i="${i}" aria-label="Use ${s.name}"><span class="n">${s.name}</span>
+    <button data-up="${i}" aria-label="Move ${s.name} up" ${i===0?"disabled":""}>&uarr;</button><button data-dn="${i}" aria-label="Move ${s.name} down" ${i===SITES.length-1?"disabled":""}>&darr;</button></li>`).join("");
+}
+$("#sites").addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const i=+(b.dataset.up ?? b.dataset.dn), j = b.dataset.up!==undefined ? i-1 : i+1;
+  [SITES[i],SITES[j]]=[SITES[j],SITES[i]]; drawSites();
+});
+$("#sites").addEventListener("change", e=>{ if(e.target.dataset.i) SITES[+e.target.dataset.i].on = e.target.checked; });
+drawSites();
+
+/* ---------- Input ---------- */
+function parseInput(text){
+  return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    const p=l.split(/[\t,; ]+/).filter(Boolean); return {code:(p[0]||"").toUpperCase(), sku:p[1]||""};
+  }).filter(r=>/^VN/i.test(r.code));
+}
+$("#file").addEventListener("change", async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const wb=XLSX.read(await f.arrayBuffer()), data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});
+  const head=data[0].map(h=>String(h).toLowerCase());
+  let ci=head.findIndex(h=>/item|vn/.test(h)), si=head.findIndex(h=>/parent|sku/.test(h));
+  if(ci<0) ci=0; if(si<0||si===ci) si=ci===0?1:0;
+  $("#codes").value = data.slice(1).map(r=>`${r[ci]}\t${r[si]}`).join("\n");
+});
+
+/* ---------- Fetch and parse ---------- */
+async function getPage(url){
+  const w=$("#worker").value.trim().replace(/\/$/,"");
+  const r=await fetch(`${w}/?url=${encodeURIComponent(url)}`);
+  return r.json();
+}
+function ldProduct(doc){
+  for(const s of doc.querySelectorAll('script[type="application/ld+json"]')){
+    try{
+      const j=JSON.parse(s.textContent), list=[].concat(j, j["@graph"]||[]);
+      const p=list.find(x=>x&&[].concat(x["@type"]).includes("Product")); if(p) return p;
+    }catch(e){}
+  }
+  return null;
+}
+function extract(html, code){
+  const doc=new DOMParser().parseFromString(html,"text/html"), ld=ldProduct(doc)||{};
+  const meta=n=>doc.querySelector(`meta[property="${n}"],meta[name="${n}"]`)?.content||"";
+  let title=(ld.name||meta("og:title")||doc.querySelector("h1")?.textContent||"").replace(/\s*[|\u2013-]\s*Vans.*$/i,"").trim();
+  const descText=(ld.description||meta("og:description")||"").replace(/<[^>]+>/g,"\n").replace(/&amp;/g,"&").trim();
+  const body=descText.split(/\n{1,}/).map(s=>s.trim()).filter(Boolean).map(s=>`<p>${esc(s)}</p>`).join("");
+  let items=[];
+  for(const sel of BULLET_SELECTORS){
+    items=[...doc.querySelectorAll(sel)].map(li=>li.textContent.trim().replace(/\s+/g," ")).filter(t=>t&&t.length<200);
+    if(items.length) break;
+  }
+  items=[...new Set(items)];
+  const pdp=items.length?`<ul>${items.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:"";
+  const skuOk=[ld.sku,...(ld.offers?[].concat(ld.offers).map(o=>o.sku):[])].some(s=>s&&String(s).toUpperCase().includes(code)) || html.toUpperCase().includes(code);
+  return {title, body, pdp, skuOk};
+}
+async function lookup(site, code){
+  const s=await getPage(site.search(code));
+  if(!s.html || s.status===403) return null;
+  let page=s, url=s.finalUrl;
+  if(!(url||"").toUpperCase().includes(code) && !extract(s.html,code).title.toUpperCase().includes(code)){
+    const doc=new DOMParser().parseFromString(s.html,"text/html");
+    const a=[...doc.querySelectorAll("a[href]")].find(a=>a.getAttribute("href").toUpperCase().includes(code));
+    if(!a) return null;
+    url=new URL(a.getAttribute("href"), site.base).toString();
+    page=await getPage(url); if(!page.html) return null; url=page.finalUrl||url;
+  }
+  const d=extract(page.html,code);
+  if(!d.title && !d.body) return null;
+  let source;
+  try { source = new URL(url); } catch { return null; }
+  if (source.protocol !== "https:") return null;
+  return {site:site.id, url:source.href, ...d};
+}
+
+/* ---------- Run ---------- */
+$("#run").addEventListener("click", async ()=>{
+  if(!$("#worker").value.trim()) return alert("Paste your Worker URL first.");
+  const input=parseInput($("#codes").value);
+  if(!input.length) return alert("Add at least one item code that starts with VN.");
+  const sites=SITES.filter(s=>s.on), both=$("#both").checked;
+  rows=input.map(r=>({...r,cands:[],pick:0,done:false}));
+  $("#run").disabled=true; $("#results").hidden=false; step(1); draw();
+  for(let i=0;i<rows.length;i++){
+    $("#progress").textContent=`Searching ${i+1} of ${rows.length}: ${rows[i].code}`; $("#barfill").style.width=(i/rows.length*100)+"%";
+    for(const s of sites){
+      if(both && rows[i].cands.length && !["US","UK"].includes(s.id)) break;
+      try{ const c=await lookup(s, rows[i].code); if(c) rows[i].cands.push(c); }catch(e){}
+      if(!both && rows[i].cands.length) break;
+      await wait(300);
+    }
+    rows[i].done=true; draw();
+  }
+  $("#progress").textContent="Done"; $("#barfill").style.width="100%"; $("#run").disabled=false; step(2);
+});
+
+/* ---------- Preview table ---------- */
+function status(r){
+  if(!r.done) return '<span class="badge b-warn">Searching</span>';
+  const c=r.cands[r.pick]; if(!c) return '<span class="badge b-bad">Not found</span>';
+  if(!c.skuOk) return '<span class="badge b-warn">Code mismatch</span>';
+  return c.pdp?'<span class="badge b-ok">Found</span>':'<span class="badge b-warn">No bullets</span>';
+}
+function draw(){
+  const found=rows.filter(r=>r.cands.length).length;
+  $("#summary").textContent=`${found} of ${rows.length} found`;
+  $("#rows").innerHTML=rows.map((r,i)=>{
+    const c=r.cands[r.pick];
+    const pick=r.cands.length>1?`<select data-pick="${i}" aria-label="Choose source">${r.cands.map((x,k)=>`<option value="${k}" ${k===r.pick?"selected":""}>${x.site}</option>`).join("")}</select>`:"";
+    return `<tr><td class="code"><mark>${esc(r.code)}</mark><div class="hint">${esc(r.sku)}</div></td>
+    <td>${status(r)}${c?`<div>${c.site} &middot; <a href="${esc(c.url)}" target="_blank" rel="noopener">Open page</a></div>`:""}${pick}</td>
+    <td>${c?`<textarea data-f="title" data-i="${i}" rows="3">${esc(c.title)}</textarea>`:""}</td>
+    <td class="handle" id="h${i}">${c?esc(handleOf(c.title,r.sku)):""}</td>
+    <td>${c?`<textarea data-f="body" data-i="${i}">${esc(c.body)}</textarea><div class="prev">${esc(c.body)}</div>`:""}</td>
+    <td>${c?`<textarea data-f="pdp" data-i="${i}">${esc(c.pdp)}</textarea><div class="prev">${esc(c.pdp)}</div>`:""}</td></tr>`;
+  }).join("");
+}
+$("#rows").addEventListener("input", e=>{
+  const t=e.target, i=+t.dataset.i; if(isNaN(i)) return;
+  const c=rows[i].cands[rows[i].pick]; c[t.dataset.f]=t.value;
+  if(t.dataset.f==="title") $("#h"+i).textContent=handleOf(c.title,rows[i].sku);
+  const prev=t.nextElementSibling; if(prev&&prev.classList.contains("prev")) prev.textContent=t.value;
+});
+$("#rows").addEventListener("change", e=>{ if(e.target.dataset.pick){ rows[+e.target.dataset.pick].pick=+e.target.value; draw(); } });
+
+/* ---------- Export ---------- */
+$("#export").addEventListener("click", ()=>{
+  const out=rows.map(r=>{
+    const c=r.cands[r.pick]||{};
+    return {"Handle":c.title?handleOf(c.title,r.sku):"","Item Code":r.code,"Parent SKU":r.sku,"Title":c.title||"","Body HTML":c.body||"","Metafield: custom.pdp_details [rich_text_field]":c.pdp||""};
+  });
+  const ws=XLSX.utils.json_to_sheet(out), wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,"Sheet1");
+  XLSX.writeFile(wb,"Product_Detail_Export.xlsx");
+});
+</script>
+</body>
+</html>
