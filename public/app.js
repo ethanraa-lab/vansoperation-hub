@@ -17,11 +17,14 @@ function receiveListingBatch() {
       typeof item.handle === 'string' && item.handle.trim() &&
       typeof item.code === 'string' && /^VN[A-Z0-9]+$/.test(item.code)
     )) throw new Error('Invalid listing batch');
+    const previous = new Map((listingBatch ? products : []).map(product =>
+      [JSON.stringify([product.handle, product.code]), product]));
     listingBatch = true;
-    products = batch.map(({handle, code}) => ({handle, code, images: []}));
+    products = batch.map(({handle, code}) =>
+      previous.get(JSON.stringify([handle, code])) || {handle, code, images: []});
     render();
     window.Runs?.add('Received listing products', { items: products.length });
-    say('Loaded ' + products.length + ' products from Listing Hub. Search for images and keep the ones you want to export.');
+    say('Loaded ' + products.length + ' products from Listing Hub. Use Search missing images to look up the whole batch.');
   } catch {
     say('The Listing Hub batch could not be read. Open it again from Listing Hub.');
   }
@@ -30,7 +33,7 @@ const $=s=>document.querySelector(s);let products=[],book,importRows=[],urlProdu
   const savedBatch = sessionStorage.getItem(listingBatchKey);
   listingBatch = savedBatch !== null;
   products = JSON.parse(listingBatch ? savedBatch : localStorage.getItem('vans-workbench-v1') || '[]');
-}catch{}const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const safe=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};function say(s){$('#status').textContent=s}function save(){try{if (listingBatch) sessionStorage.setItem(listingBatchKey, JSON.stringify(products)); else localStorage.setItem('vans-workbench-v1',JSON.stringify(products))}catch{say('Browser storage is full. Save a workspace JSON copy.')}}function rows(){return products.flatMap(p=>p.images.map((x,i)=>({'Handle':p.handle,'Item Code':p.code,'Image Position':i+1,'Image Src':x,'Image Alt Text':p.code+'- '+(i===0?'hero view':'Alt '+i)})))}function render(){save();$('#add').disabled=busy>0;$('#import').disabled=busy>0;$('#file').disabled=busy>0;$('#restore').disabled=busy>0;$('#counts').textContent=products.length+' products · '+rows().length+' images';$('#export').disabled=!rows().length||busy>0;const filter=$('#filter').value.toLowerCase();$('#products').innerHTML=products.length?products.filter(p=>p.code.toLowerCase().includes(filter)).map(p=>{let n=products.indexOf(p);return `<section class="panel product"><div class="producthead"><span class="code">${escape(p.code)}</span><span class="tag">${p.images.length} views</span><label style="margin:0;flex:1">Handle<input data-handle="${n}" value="${escape(p.handle)}" aria-label="Handle for ${escape(p.code)}"></label></div>${p.status?`<p class="muted" role="status">${escape(p.status)}</p>`:""}${p.images.length?`<div class="grid">${p.images.map((u,i)=>`<article class="imagecard" draggable="true" data-p="${n}" data-i="${i}"><span class="badge">${i===0?'01 / HERO':String(i+1).padStart(2,'0')+' / ALT '+i}</span><img src="${escape(u)}" alt="${escape(p.code)} view ${i+1}"><div class="meta"><div class="source" title="${escape(u)}">${escape(u)}</div><div class="actions"><button data-action="left" data-p="${n}" data-i="${i}" ${!i?'disabled':''} aria-label="Move image earlier">←</button><button data-action="right" data-p="${n}" data-i="${i}" ${i===p.images.length-1?'disabled':''} aria-label="Move image later">→</button><button data-action="hero" data-p="${n}" data-i="${i}" ${!i?'disabled':''}>Hero</button><button data-action="delete" data-p="${n}" data-i="${i}" aria-label="Delete image">×</button></div></div></article>`).join('')}</div>`:`<p class="muted">No images added yet. ${escape(p.status||'Try lookup or add direct image URLs.')}</p>`}${candidateMarkup(p,n)}<div class="productfoot"><button data-action="lookup" data-p="${n}">⌕ Search images</button><button data-action="urls" data-p="${n}">+ Image URLs</button><button data-action="cdn" data-p="${n}">Try Vans CDN pattern</button><a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent('Vans '+p.code)}"><button>Search Google Images ↗</button></a><button data-action="remove" data-p="${n}">Remove product</button></div></section>`}).join(''):'<section class="panel empty"><div class="icon">▧</div><h2>Your next image batch starts here.</h2><p>Add item codes or upload a catalog to create your workspace.</p><p class="muted" style="margin-top:16px">Drag images to reorder, or use the arrows. The first image becomes your hero.</p></section>';if(!$('#previewpanel').hidden)preview()}function get(code,handle){code=String(code).trim().toUpperCase();let p=products.find(p=>p.code===code);if(!p){p={code,handle:handle||code.toLowerCase(),images:[]};products.push(p)}else if(handle)p.handle=String(handle);return p}function check(url){return new Promise(resolve=>{if(!safe(url))return resolve(false);const im=new Image();let timer=setTimeout(()=>{im.src='';resolve(false)},10000);im.onload=()=>{clearTimeout(timer);resolve(im.naturalWidth>50&&im.naturalHeight>50)};im.onerror=()=>{clearTimeout(timer);resolve(false)};im.src=url})}async function addUrls(p,urls){for(let i=0;i<urls.length;i+=4){const batch=urls.slice(i,i+4);const valid=await Promise.all(batch.map(u=>!p.images.includes(u)?check(u):false));batch.forEach((u,j)=>{if(valid[j]&&!p.images.includes(u))p.images.push(u)})}}// Gallery URLs from the official Vans US product page, in display order.
+}catch{}const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const safe=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};function say(s){$('#status').textContent=s}function save(){try{if (listingBatch) sessionStorage.setItem(listingBatchKey, JSON.stringify(products)); else localStorage.setItem('vans-workbench-v1',JSON.stringify(products))}catch{say('Browser storage is full. Save a workspace JSON copy.')}}function rows(){return products.flatMap(p=>p.images.map((x,i)=>({'Handle':p.handle,'Item Code':p.code,'Image Position':i+1,'Image Src':x,'Image Alt Text':p.code+'- '+(i===0?'hero view':'Alt '+i)})))}function render(){save();const batchButton=$('#search-missing');if(batchButton)batchButton.disabled=busy>0||!products.some(p=>!p.images.length);$('#add').disabled=busy>0;$('#import').disabled=busy>0;$('#file').disabled=busy>0;$('#restore').disabled=busy>0;$('#counts').textContent=products.length+' products · '+rows().length+' images';$('#export').disabled=!rows().length||busy>0;const filter=$('#filter').value.toLowerCase();$('#products').innerHTML=products.length?products.filter(p=>p.code.toLowerCase().includes(filter)).map(p=>{let n=products.indexOf(p);return `<section class="panel product"><div class="producthead"><span class="code">${escape(p.code)}</span><span class="tag">${p.images.length} views</span><label style="margin:0;flex:1">Handle<input data-handle="${n}" value="${escape(p.handle)}" aria-label="Handle for ${escape(p.code)}"></label></div>${p.status?`<p class="muted" role="status">${escape(p.status)}</p>`:""}${p.images.length?`<div class="grid">${p.images.map((u,i)=>`<article class="imagecard" draggable="true" data-p="${n}" data-i="${i}"><span class="badge">${i===0?'01 / HERO':String(i+1).padStart(2,'0')+' / ALT '+i}</span><img src="${escape(u)}" alt="${escape(p.code)} view ${i+1}"><div class="meta"><div class="source" title="${escape(u)}">${escape(u)}</div><div class="actions"><button data-action="left" data-p="${n}" data-i="${i}" ${!i?'disabled':''} aria-label="Move image earlier">←</button><button data-action="right" data-p="${n}" data-i="${i}" ${i===p.images.length-1?'disabled':''} aria-label="Move image later">→</button><button data-action="hero" data-p="${n}" data-i="${i}" ${!i?'disabled':''}>Hero</button><button data-action="delete" data-p="${n}" data-i="${i}" aria-label="Delete image">×</button></div></div></article>`).join('')}</div>`:`<p class="muted">No images added yet. ${escape(p.status||'Try lookup or add direct image URLs.')}</p>`}${candidateMarkup(p,n)}<div class="productfoot"><button data-action="lookup" data-p="${n}">⌕ Search images</button><button data-action="urls" data-p="${n}">+ Image URLs</button><button data-action="cdn" data-p="${n}">Try Vans CDN pattern</button><a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent('Vans '+p.code)}"><button>Search Google Images ↗</button></a><button data-action="remove" data-p="${n}">Remove product</button></div></section>`}).join(''):'<section class="panel empty"><div class="icon">▧</div><h2>Your next image batch starts here.</h2><p>Add item codes or upload a catalog to create your workspace.</p><p class="muted" style="margin-top:16px">Drag images to reorder, or use the arrows. The first image becomes your hero.</p></section>';if(!$('#previewpanel').hidden)preview()}function get(code,handle){code=String(code).trim().toUpperCase();let p=products.find(p=>p.code===code);if(!p){p={code,handle:handle||code.toLowerCase(),images:[]};products.push(p)}else if(handle)p.handle=String(handle);return p}function check(url){return new Promise(resolve=>{if(!safe(url))return resolve(false);const im=new Image();let timer=setTimeout(()=>{im.src='';resolve(false)},10000);im.onload=()=>{clearTimeout(timer);resolve(im.naturalWidth>50&&im.naturalHeight>50)};im.onerror=()=>{clearTimeout(timer);resolve(false)};im.src=url})}async function addUrls(p,urls){for(let i=0;i<urls.length;i+=4){const batch=urls.slice(i,i+4);const valid=await Promise.all(batch.map(u=>!p.images.includes(u)?check(u):false));batch.forEach((u,j)=>{if(valid[j]&&!p.images.includes(u))p.images.push(u)})}}// Gallery URLs from the official Vans US product page, in display order.
 const officialVansGalleries = new Map([
   ["VN000MP6BLK", [
     "https://assets.vans.com/images/t_img/c_fill%2Cg_center%2Cf_auto%2Ch_573%2Ce_unsharp_mask%3A100%2Cw_458/dpr_2.0/v1740197656/VN000MP6BLK-HERO/Bail-Shoulder-Bag-VANS-HERO.png",
@@ -51,10 +54,10 @@ const vansMalaysiaGalleries = new Map([
   ]]
 ]);
 
-async function cdnLookup(product) {
+async function cdnLookup(product, renderChanges = true) {
   busy++;
   product.status = "Checking Vans image addresses…";
-  render();
+  if (renderChanges) render();
   try {
     const code = product.code.replace(/[^A-Z0-9]/g, "");
     if (!/^VN[A-Z0-9]{6,14}$/.test(code)) {
@@ -75,7 +78,7 @@ async function cdnLookup(product) {
       "No images loaded from the checked Vans addresses. You can add direct image URLs.";
   } finally {
     busy--;
-    render();
+    if (renderChanges) render();
   }
 }
 $('#add').onclick=async()=>{if(busy)return;let codes=[...new Set($('#codes').value.split(/[\n,;\t]+/).map(s=>s.trim()).filter(Boolean))];if(!codes.length)return say('Paste at least one item code.');$('#codes').value='';for(let code of codes){let p=get(code);await lookup(p)}say(browserOnly ? 'Image checks finished. Review any images found and add missing views as needed.' : 'Search finished. Review candidates under each product; click Keep for the images you want.')};$('#filter').oninput=render;$('#products').onchange=e=>{if(e.target.dataset.handle!==undefined){products[+e.target.dataset.handle].handle=e.target.value.trim();save();window.Runs?.add('Edited a product handle', { items: 1 })}};$('#products').onclick=async e=>{if(busy)return;const b=e.target.closest('[data-action]');if(!b)return;let p=products[+b.dataset.p],i=+b.dataset.i,a=b.dataset.action;if(a==='lookup')return lookup(p);if(a==='cdn')return cdnLookup(p);if(a==='keep'){const r=candidates.get(p.code)?.[i];if(!r)return;busy++;render();if(await check(r.url)){if(!p.images.includes(r.url))p.images.push(r.url);window.Runs?.add('Kept an image', { items: 1 });say('Image kept. Move it first to make it the hero.')}else say('The original image could not load. It was not added to the export.');busy--;render();return}if(a==='dismiss'){candidates.get(p.code)?.splice(i,1);window.Runs?.add('Dismissed an image candidate', { items: 1 });render();return}if(a==='urls'){urlProduct=p;$('#urltext').value='';$('#urls').showModal();return}if(a==='remove')products.splice(+b.dataset.p,1);if(a==='delete')p.images.splice(i,1);if(a==='hero')p.images.unshift(...p.images.splice(i,1));if(a==='left'&&i>0)[p.images[i-1],p.images[i]]=[p.images[i],p.images[i-1]];if(a==='right'&&i<p.images.length-1)[p.images[i+1],p.images[i]]=[p.images[i],p.images[i+1]];
@@ -114,5 +117,40 @@ if(browserOnly){
 
 $('#logout').onclick=async()=>{try{const response=await fetch('/api/logout',{method:'POST'});if(!response.ok)throw Error();location.replace('/login');}catch{say('Logout could not complete. Please try again.')}};
 if(!browserOnly) window.addEventListener('pageshow',async()=>{try{const response=await fetch('/api/config');if(response.status===401)location.replace('/login');}catch{}});
+
+const searchMissing = $("#search-missing");
+if (searchMissing) searchMissing.onclick = async () => {
+  if (busy) return;
+  const pending = products.filter(product => !product.images.length);
+  if (!pending.length) return;
+  const started = Date.now();
+  const progress = $("#batch-image-progress");
+  let checked = 0;
+  let found = 0;
+  busy++;
+  render();
+  progress.hidden = false;
+  try {
+    for (let index = 0; index < pending.length; index += 2) {
+      progress.textContent = "Checking Vans images · " + checked + " of " + pending.length + " products checked";
+      await Promise.all(pending.slice(index, index + 2).map(async product => {
+        try {
+          await cdnLookup(product, false);
+          if (product.images.length) found++;
+        } catch {
+          product.status = "Image lookup failed. Try searching this product again.";
+        }
+        checked++;
+      }));
+      if (checked % 10 === 0) render();
+    }
+    progress.textContent = found + " of " + checked + " products found images. " +
+      (checked - found) + " still need images.";
+    window.Runs?.add("Checked missing Vans images", { items: checked, started });
+  } finally {
+    busy--;
+    render();
+  }
+};
 
 receiveListingBatch();
