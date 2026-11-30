@@ -118,6 +118,14 @@ input[type=file]{max-width:100%}
       <label class="t" for="worker">Worker URL</label>
       <p class="hint">Provide your Cloudflare Worker URL to enable storefront lookup.</p>
       <input type="text" id="worker" placeholder="https://vans-fetch.yourname.workers.dev">
+      <details>
+        <summary>Automatic indexed search setup</summary>
+        <label class="t" for="indexed-worker">Search Worker URL</label>
+        <input type="url" id="indexed-worker" placeholder="https://vans-indexed-search.yourname.workers.dev">
+        <label class="t" for="indexed-token">Search access token</label>
+        <input type="password" id="indexed-token" autocomplete="off">
+        <p class="hint">Searches official Vans pages automatically for codes missed by the storefront lookup. The access token stays in this page until you reload.</p>
+      </details>
       <details class="source-order">
         <summary>Search order <span class="hint" id="source-count"></span></summary>
         <div class="source-order-content">
@@ -291,12 +299,51 @@ async function lookup(site, code){
   return null;
 }
 
+async function lookupIndexed(endpoint, token, code){
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {"Content-Type": "application/json", Authorization: "Bearer " + token},
+    body: JSON.stringify({code}),
+    signal: AbortSignal.timeout(25000)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Indexed search unavailable.");
+  const product = data.product;
+  if (!product || product.code !== code) return null;
+  const site = SITES.find(candidate => storefrontUrl(product.url, candidate));
+  if (!site) return null;
+  return {
+    site: site.id + " · Indexed",
+    url: storefrontUrl(product.url, site).href,
+    title: product.title,
+    body: product.paragraphs.map(text => `<p>${esc(text)}</p>`).join(""),
+    pdp: product.features.length ? `<ul>${product.features.map(text => `<li>${esc(text)}</li>`).join("")}</ul>` : ""
+  };
+}
+
+try { $("#indexed-worker").value = localStorage.getItem("pdf_indexed_worker") || ""; } catch {}
+$("#indexed-worker").addEventListener("change", event => {
+  try { localStorage.setItem("pdf_indexed_worker", event.target.value.trim()); } catch {}
+});
+
 /* ---------- Run ---------- */
 $("#run").addEventListener("click", async ()=>{
-  if(!$("#worker").value.trim()) return alert("Paste your Worker URL first.");
+  const indexedEndpoint = $("#indexed-worker").value.trim();
+  const indexedToken = $("#indexed-token").value.trim();
+  const storefrontEnabled = Boolean($("#worker").value.trim());
+  if (indexedEndpoint || indexedToken) {
+    let url;
+    try { url = new URL(indexedEndpoint); } catch {}
+    if (url?.protocol !== "https:" || !indexedToken) {
+      return alert("Enter an HTTPS search Worker URL and its access token.");
+    }
+  }
+  if (!storefrontEnabled && !indexedEndpoint) return alert("Set up a storefront Worker or an indexed search Worker.");
+  const indexedResults = new Map();
+  let indexedFailure = "";
   const input=parseInput($("#codes").value);
   if(!input.length) return alert("Add at least one item code that starts with VN.");
-  const sites=SITES.filter(s=>s.on), both=$("#both").checked;
+  const sites=storefrontEnabled ? SITES.filter(s=>s.on) : [], both=$("#both").checked;
   rows=input.map(r=>({...r,cands:[],pick:0,done:false}));
   $("#run").disabled=true; $("#results").hidden=false; step(1); draw();
   for(let i=0;i<rows.length;i++){
@@ -307,7 +354,19 @@ $("#run").addEventListener("click", async ()=>{
       if(!both && rows[i].cands.length) break;
       await wait(300);
     }
-    rows[i].done=true; draw();
+    const row = rows[i];
+    if (!row.cands.length && indexedEndpoint) {
+      try {
+        if (indexedFailure) throw new Error(indexedFailure);
+        if (!indexedResults.has(row.code)) indexedResults.set(row.code, await lookupIndexed(indexedEndpoint, indexedToken, row.code));
+        const candidate = indexedResults.get(row.code);
+        if (candidate) row.cands.push({...candidate});
+      } catch (error) {
+        indexedFailure = error.message;
+        row.lookupError = indexedFailure;
+      }
+    }
+    row.done=true; draw();
   }
   $("#progress").textContent="Done"; $("#barfill").style.width="100%"; $("#run").disabled=false; step(2); draw();
 });
@@ -315,7 +374,9 @@ $("#run").addEventListener("click", async ()=>{
 /* ---------- Preview table ---------- */
 function status(r){
   if(!r.done) return '<span class="badge b-warn">Searching</span>';
+  if (r.lookupError && !r.cands.length) return `<span class="badge b-warn">Indexed search unavailable</span><div>${esc(r.lookupError)}</div>`;
   const c=r.cands[r.pick]; if(!c) return '<span class="badge b-bad">Not found</span>';
+  if (c.site.endsWith(" · Indexed") && (!c.body || !c.pdp)) return '<span class="badge b-warn">Review missing content</span>';
   return c.pdp?'<span class="badge b-ok">Found</span>':'<span class="badge b-warn">No bullets</span>';
 }
 function globalSearchUrl(code){
