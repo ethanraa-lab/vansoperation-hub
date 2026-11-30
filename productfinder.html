@@ -75,6 +75,15 @@ td textarea{min-height:96px;font-size:13px}
 input[type=file]{max-width:100%}
 .prev{white-space:pre-wrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.source-order{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:#fafbfc}
+.source-order summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;font-size:14px;font-weight:700;list-style:none;border-radius:12px}
+.source-order summary::-webkit-details-marker{display:none}
+.source-order summary:hover{background:#f1f3f6}
+.source-order summary::after{content:"";width:7px;height:7px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 0}
+.source-order[open] summary::after{transform:rotate(225deg);margin-bottom:0}
+.source-order .hint{margin-left:auto;font-weight:400}
+.source-order-content{padding:0 12px 12px}
+.source-order-content .row{font-size:13px}
 </style>
 </head>
 <body data-page="product-detail">
@@ -106,9 +115,13 @@ input[type=file]{max-width:100%}
       <label class="t" for="worker">Worker URL</label>
       <p class="hint">Provide your Cloudflare Worker URL to enable storefront lookup.</p>
       <input type="text" id="worker" placeholder="https://vans-fetch.yourname.workers.dev">
-      <label class="t" style="margin-top:18px">Search order</label>
-      <ul class="sites" id="sites"></ul>
-      <div class="row"><label><input type="checkbox" id="both"> Fetch both US and UK so I can pick per product</label></div>
+      <details class="source-order">
+        <summary>Search order <span class="hint" id="source-count"></span></summary>
+        <div class="source-order-content">
+          <ul class="sites" id="sites"></ul>
+          <div class="row"><label><input type="checkbox" id="both"> Fetch both US and UK so I can pick per product</label></div>
+        </div>
+      </details>
     </section>
   </div>
 
@@ -154,7 +167,11 @@ const step=n=>document.querySelectorAll('#steps li').forEach((li,i)=>li.classNam
 /* ---------- Settings UI ---------- */
 try { $("#worker").value = localStorage.getItem("pdf_worker") || ""; } catch(e){}
 $("#worker").addEventListener("change", e => { try{localStorage.setItem("pdf_worker", e.target.value.trim());}catch(_){} });
+function updateSourceCount(){
+  $("#source-count").textContent = SITES.filter(site => site.on).length + " enabled";
+}
 function drawSites(){
+  updateSourceCount();
   $("#sites").innerHTML = SITES.map((s,i)=>`<li><input type="checkbox" ${s.on?"checked":""} data-i="${i}" aria-label="Use ${s.name}"><span class="n">${s.name}</span>
     <button data-up="${i}" aria-label="Move ${s.name} up" ${i===0?"disabled":""}>&uarr;</button><button data-dn="${i}" aria-label="Move ${s.name} down" ${i===SITES.length-1?"disabled":""}>&darr;</button></li>`).join("");
 }
@@ -163,7 +180,10 @@ $("#sites").addEventListener("click", e=>{
   const i=+(b.dataset.up ?? b.dataset.dn), j = b.dataset.up!==undefined ? i-1 : i+1;
   [SITES[i],SITES[j]]=[SITES[j],SITES[i]]; drawSites();
 });
-$("#sites").addEventListener("change", e=>{ if(e.target.dataset.i) SITES[+e.target.dataset.i].on = e.target.checked; });
+$("#sites").addEventListener("change", e=>{ if(e.target.dataset.i !== undefined) {
+  SITES[+e.target.dataset.i].on = e.target.checked;
+  updateSourceCount();
+} });
 drawSites();
 
 /* ---------- Input ---------- */
