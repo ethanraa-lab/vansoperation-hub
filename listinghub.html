@@ -205,7 +205,9 @@ body:has(.detail-dialog[open]){overflow:hidden}
 <main>
 <div class="hub-title">
   <div><span class="hint"><a href="index.html">Dashboard</a> / Vans Listing Hub</span><h1>Vans Listing Hub</h1><p>Merge SAP and DAM data into the Matrixify product import template.</p></div>
+  <button class="btn gh" id="new-batch" type="button" disabled>+ New batch</button>
 </div>
+<p id="batch-status" class="hint" role="status" hidden></p>
 <nav class="steps" id="stp" aria-label="Steps"></nav>
 <section class="pane" id="s1">
   <div class="two">
@@ -269,6 +271,8 @@ const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 const qa = s => esc(s).replace(/"/g, "&quot;");
 const proper = s => String(s).toLowerCase().replace(/(^|[\s\/-])([a-z])/g, (m,a,b) => a + b.toUpperCase());
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+let batchGeneration = 0;
+let generatedMapping = null;
 let SAP = null, SAPNAME = "", SAPKEYS = new Set(), DAMF = [], OUT = [], STEP = 1, Q = "";
 
 async function readSheet(file) {
@@ -355,6 +359,7 @@ $("mapT").addEventListener("change", e => {
     $("mapT").querySelector(`select[data-t][data-i="${i}"]`)?.focus({preventScroll:true});
   } else m.v = e.target.value;
   renderAct();
+  saveBatch();
 });
 $("mapT").addEventListener("input", e => { if (e.target.type === "text") MAP[+e.target.dataset.i].v = e.target.value; });
 const PKEY = "vlh-preset-v1", pm = t => { $("pMsg").textContent = t; };
@@ -362,8 +367,8 @@ function loadMap(a) { if (!Array.isArray(a)) return false; const d = defMap(); a
 try { const sv = localStorage.getItem(PKEY); if (sv) loadMap(JSON.parse(sv)); } catch (e) {}
 $("pSave").onclick = () => { try { localStorage.setItem(PKEY, JSON.stringify(MAP)); pm("Preset saved in this browser."); window.Runs?.add("Saved listing mapping preset"); } catch (e) { pm("Could not save: browser storage is blocked."); } };
 $("pExp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(MAP, null, 1)], { type: "application/json" })); a.download = "listing-hub-preset.json"; a.click(); window.Runs?.add("Exported listing mapping preset", { file: a.download }); };
-$("pImp").onchange = async e => { try { if (loadMap(JSON.parse(await e.target.files[0].text()))) { renderMap(); pm("Preset imported."); window.Runs?.add("Imported listing mapping preset", { file: e.target.files[0].name }); } } catch (x) { pm("This is not a valid preset file."); } e.target.value = ""; };
-$("pReset").onclick = () => { MAP = defMap(); renderMap(); pm("Reset to default."); window.Runs?.add("Reset listing mapping preset"); };
+$("pImp").onchange = async e => { const generation = batchGeneration; const file = e.target.files[0]; if (!file) return; try { const preset = JSON.parse(await file.text()); if (generation !== batchGeneration) return; if (loadMap(preset)) { renderMap(); saveBatch(); pm("Preset imported."); window.Runs?.add("Imported listing mapping preset", { file: file.name }); } } catch (x) { pm("This is not a valid preset file."); } e.target.value = ""; };
+$("pReset").onclick = () => { MAP = defMap(); renderMap(); saveBatch(); pm("Reset to default."); window.Runs?.add("Reset listing mapping preset"); };
 
 /* ---- steps ---- */
 function renderStep() {
@@ -371,7 +376,7 @@ function renderStep() {
   $("stp").innerHTML = ["Upload and match","Mapping","Preview"].map((t, i) => { const n = i + 1, ok = n === 1 || (n === 2 ? ready : OUT.length > 0);
     return `<button class="st ${n === STEP ? "on" : ""} ${n < STEP ? "done" : ""}" data-g="${n}" ${ok ? "" : "disabled"}><span>${n < STEP ? "✓" : n}</span>${t}</button>`; }).join("");
 }
-function goTo(n) { STEP = n; for (let i = 1; i <= 3; i++) $("s" + i).hidden = i !== n; if (n === 2) renderMap(); renderStep(); renderAct(); window.scrollTo(0, 0); }
+function goTo(n) { STEP = n; for (let i = 1; i <= 3; i++) $("s" + i).hidden = i !== n; if (n === 2) renderMap(); renderStep(); renderAct(); window.scrollTo(0, 0); saveBatch(); }
 const parents = () => SAP ? new Set(SAP.map(r => r["parent sku"] || r["old article number"])).size : 0;
 const usable = () => SAP && DAMF.some(f => f.det && f.det.id && f.det.title);
 const imageWorkbenchUrl = "./vans_image.html";
@@ -415,9 +420,9 @@ function refresh() {
 }
 document.addEventListener("click", e => {
   const x = e.target.closest("[data-x]"), g = e.target.closest("[data-g]"), o = e.target.closest("[data-o]");
-  if (x) { const k = x.dataset.x; if (k === "s") { SAP = null; SAPKEYS = new Set(); $("eS").innerHTML = ""; } else DAMF.splice(+k.slice(1), 1); OUT = []; detectAll(); refresh(); }
+  if (x) { const k = x.dataset.x; if (k === "s") { SAP = null; SAPKEYS = new Set(); $("eS").innerHTML = ""; } else DAMF.splice(+k.slice(1), 1); OUT = []; generatedMapping = null; detectAll(); refresh(); saveBatch(); }
   if (g && !g.disabled) goTo(+g.dataset.g);
-  if (o) { const f = DAMF[+o.dataset.o], d = f.det || {}; f.open = !(f.open ?? !(d.id && d.title)); renderDam(); }
+  if (o) { const f = DAMF[+o.dataset.o], d = f.det || {}; f.open = !(f.open ?? !(d.id && d.title)); renderDam(); saveBatch(); }
 });
 
 /* ---- file rows: SAP and DAM, with expandable column preview ---- */
@@ -439,38 +444,45 @@ function renderDam() {
       <div class="fb" ${open ? "" : "hidden"}>${bad}<div class="roles">${sels}</div><div class="tw sm"><table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table></div></div></div>`;
   }).join("");
 }
-$("chD").addEventListener("change", e => { const t = e.target; if (t.dataset.f === undefined) return; DAMF[+t.dataset.f].det[t.dataset.r] = t.value; renderDam(); renderAct(); });
+$("chD").addEventListener("change", e => { const t = e.target; if (t.dataset.f === undefined) return; DAMF[+t.dataset.f].det[t.dataset.r] = t.value; renderDam(); renderAct(); saveBatch(); });
 
 /* ---- load files ---- */
 async function loadSap(f) {
+  const generation = batchGeneration;
   const started = Date.now();
   try {
   const raw = await readSheet(f);
+  if (generation !== batchGeneration) return;
   SAP = raw.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [norm(k), String(v).trim()]))); SAPNAME = f.name;
   const have = new Set(Object.keys(SAP[0] || {})), miss = NEED.filter(n => !have.has(n));
   SAPKEYS = new Set(SAP.map(r => (r["old article number"] || "").slice(0, 11).toUpperCase()));
   $("eS").innerHTML = miss.length ? `<div class="msg bad">Missing SAP columns: ${esc(miss.join(", "))}</div>` : "";
-  OUT = []; detectAll(); refresh();
+  OUT = []; generatedMapping = null; detectAll(); refresh(); saveBatch();
   window.Runs?.add("Imported SAP workbook", { items: raw.length, file: f.name, started,
     status: miss.length || !raw.length ? "Needs review" : "Completed" });
   } catch (error) {
+    if (generation !== batchGeneration) return;
     window.Runs?.add("SAP import failed", { file: f.name, status: "Failed", started });
     $("eS").textContent = error.message || "Could not read the SAP workbook.";
   }
 }
 async function addDam(list) {
+  if (!list.length) return;
+  const generation = batchGeneration;
   for (const f of list) {
     const started = Date.now();
     try {
       const rows = await readSheet(f);
+      if (generation !== batchGeneration) return;
       if (rows.length) DAMF.push({ name: f.name, rows, det: null });
       window.Runs?.add("Imported DAM workbook", { file: f.name, items: rows.length, started,
         status: rows.length ? "Completed" : "Needs review" });
     } catch {
+      if (generation !== batchGeneration) return;
       window.Runs?.add("DAM import failed", { file: f.name, status: "Failed", started });
     }
   }
-  OUT = []; detectAll(); refresh();
+  OUT = []; generatedMapping = null; detectAll(); refresh(); saveBatch();
 }
 $("fS").onchange = e => { if (e.target.files[0]) loadSap(e.target.files[0]); e.target.value = ""; };
 $("fD").onchange = e => { addDam([...e.target.files]); e.target.value = ""; };
@@ -633,6 +645,7 @@ function run() {
   const started = Date.now();
   try {
     build();
+    generatedMapping = { map: MAP.map(item => ({ ...item })), roles: DAMF.map(file => ({ ...file.det })) };
     goTo(3);
     window.Runs?.add("Ran listing mapping and preview", { items: OUT.length, started });
   } catch (error) {
@@ -648,7 +661,100 @@ function download() {
   XLSX.writeFile(wb, file);
   window.Runs?.add("Downloaded Matrixify listing workbook", { items: OUT.length, file });
 }
-refresh(); goTo(1);
+const batchDatabase = new Promise((resolve, reject) => {
+  const request = indexedDB.open("vans-listing-hub", 1);
+  request.onupgradeneeded = () => request.result.createObjectStore("workspace");
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+  request.onblocked = () => reject(new Error("Batch storage is blocked."));
+});
+let restoringBatch = true;
+
+function batchStatus(message) {
+  $("batch-status").textContent = message;
+  $("batch-status").hidden = !message;
+}
+
+async function batchTransaction(mode, operation) {
+  const database = await batchDatabase;
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction("workspace", mode);
+    const request = operation(transaction.objectStore("workspace"));
+    transaction.oncomplete = () => resolve(request.result);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+function saveBatch() {
+  if (restoringBatch) return;
+  batchTransaction("readwrite", store => store.put({
+    sap: SAP, sapName: SAPNAME, dam: DAMF, map: MAP, step: STEP, generatedMapping
+  }, "current")).catch(() => batchStatus("The browser could not save this batch. Keep this tab open to retain your work."));
+}
+
+async function restoreBatch() {
+  const workspace = document.querySelector("main");
+  const footer = document.querySelector(".act");
+  workspace.inert = footer.inert = true;
+  let step = 1;
+  try {
+    const saved = await batchTransaction("readonly", store => store.get("current"));
+    if (saved) {
+      SAP = saved.sap;
+      SAPNAME = saved.sapName;
+      DAMF = saved.dam;
+      loadMap(saved.map);
+      SAPKEYS = new Set((SAP || []).map(row => (row["old article number"] || "").slice(0, 11).toUpperCase()));
+      const available = new Set(Object.keys(SAP?.[0] || {}));
+      const missing = SAP ? NEED.filter(name => !available.has(name)) : [];
+      $("eS").textContent = missing.length ? "Missing SAP columns: " + missing.join(", ") : "";
+      generatedMapping = saved.generatedMapping;
+      if (generatedMapping && SAP && DAMF.length) {
+        const currentMap = MAP;
+        const currentFiles = DAMF;
+        try {
+          MAP = generatedMapping.map;
+          DAMF = currentFiles.map((file, index) => ({ ...file, det: generatedMapping.roles[index] }));
+          build();
+        } finally {
+          MAP = currentMap;
+          DAMF = currentFiles;
+        }
+      }
+      step = saved.step === 3 && generatedMapping ? 3 : saved.step >= 2 && usable() ? 2 : 1;
+    }
+  } catch {
+    batchStatus("The browser could not restore the saved batch.");
+  } finally {
+    refresh();
+    goTo(step);
+    restoringBatch = false;
+    workspace.inert = footer.inert = false;
+    $("new-batch").disabled = false;
+  }
+}
+
+$("new-batch").onclick = () => {
+  if ((SAP || DAMF.length || STEP !== 1) && !window.confirm("Start a new batch? The current batch will be cleared.")) return;
+  batchGeneration++;
+  SAP = null;
+  SAPNAME = "";
+  SAPKEYS = new Set();
+  DAMF = [];
+  OUT = [];
+  generatedMapping = null;
+  Q = "";
+  MAP = defMap();
+  try {
+    const preset = localStorage.getItem(PKEY);
+    if (preset) loadMap(JSON.parse(preset));
+  } catch {}
+  for (const id of ["eS", "pMsg", "rep", "pv"]) $(id).textContent = "";
+  batchStatus("");
+  refresh();
+  goTo(1);
+};
+restoreBatch();
 </script>
 </body>
 </html>
