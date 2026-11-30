@@ -476,6 +476,10 @@
           aria-label="Filter by item code"
         /><span class="count" id="counts"></span>
       </div>
+      <div class="toolbar">
+        <button id="search-missing" class="primary" type="button" disabled>Search missing images</button>
+        <span id="batch-image-progress" role="status" aria-live="polite" hidden></span>
+      </div>
       <div id="searchconfig" class="notice" role="status">
         Checking image search configuration…
       </div>
@@ -522,6 +526,6 @@
   </dialog>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="./shell.js?v=file-activity-1"></script>
-  <script src="./public/app.js?v=vans-gallery-2"></script>
+  <script src="./public/app.js?v=batch-image-search-1"></script>
 </body>
 </html>
