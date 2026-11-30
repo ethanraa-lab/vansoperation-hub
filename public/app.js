@@ -24,7 +24,8 @@ function receiveListingBatch() {
       previous.get(JSON.stringify([handle, code])) || {handle, code, images: []});
     render();
     window.Runs?.add('Received listing products', { items: products.length });
-    say('Loaded ' + products.length + ' products from Listing Hub. Use Search missing images to look up the whole batch.');
+    say('Loaded ' + products.length + ' products from Listing Hub. Searching for missing images in this batch.');
+    return true;
   } catch {
     say('The Listing Hub batch could not be read. Open it again from Listing Hub.');
   }
@@ -119,7 +120,7 @@ $('#logout').onclick=async()=>{try{const response=await fetch('/api/logout',{met
 if(!browserOnly) window.addEventListener('pageshow',async()=>{try{const response=await fetch('/api/config');if(response.status===401)location.replace('/login');}catch{}});
 
 const searchMissing = $("#search-missing");
-if (searchMissing) searchMissing.onclick = async () => {
+async function searchMissingImages() {
   if (busy) return;
   const pending = products.filter(product => !product.images.length);
   if (!pending.length) return;
@@ -151,6 +152,7 @@ if (searchMissing) searchMissing.onclick = async () => {
     busy--;
     render();
   }
-};
+}
 
-receiveListingBatch();
+if (searchMissing) searchMissing.onclick = searchMissingImages;
+if (receiveListingBatch() && searchMissing) void searchMissingImages();
