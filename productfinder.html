@@ -377,9 +377,20 @@ $("#rows").addEventListener("submit", async event => {
   button.disabled = true;
   message.textContent = "Checking the item code…";
   try {
-    const product = verifiedProduct(await getPage(url.href), url.href, site, row.code);
+    const page = await getPage(url.href);
+    if (Number(page?.status) === 403) {
+      message.textContent = "The Vans storefront denied the automated request (HTTP 403). You can open the product link in your browser to review the details.";
+      return;
+    }
+    if (!canReadPage(page)) {
+      const status = Number(page?.status);
+      const statusText = status >= 400 && status < 600 ? ` (HTTP ${status})` : "";
+      message.textContent = `The Worker could not load the Vans product page${statusText}.`;
+      return;
+    }
+    const product = verifiedProduct(page, url.href, site, row.code);
     if (!product) {
-      message.textContent = "The page was unavailable or the exact item code could not be verified.";
+      message.textContent = `The retrieved page could not be verified as a product page for ${row.code}.`;
       return;
     }
     if (!rows.includes(row) || row.cands.length) return;
