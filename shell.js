@@ -24,7 +24,7 @@
     collections: { label: "Collection Standardizer",    icon: "sparkle", href: "collections.html",      desc: "Compare MY and SG collection rules and export SG changes" },
     images:      { label: "Vans Image Workbench",     icon: "image",   href: "vans_image.html",           desc: "Find and arrange product images by item code." },
     "product-detail": { label: "Vans Product Detail", icon: "grid", href: "productfinder.html", desc: "Find Vans titles, descriptions and PDP details" },
-    sku:         { label: "Vans Shopify SKU Mapping", icon: "link",    href: "soon.html?p=sku",              desc: "Map and sync SKUs with eRetail." },
+    sku:         { label: "Vans Shopify Stock Sync", icon: "link",    href: "soon.html?p=sku",              desc: "Map and sync SKUs with eRetail." },
     history:     { label: "Run History",              icon: "history", href: "soon.html?p=history",          desc: "Review activity recorded by the hub." },
     settings:    { label: "Settings",                 icon: "sliders", href: "soon.html?p=settings",         desc: "Mapping presets, channel codes and naming rules in one place." }
   };
