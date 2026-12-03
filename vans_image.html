@@ -393,6 +393,16 @@
       line-height: 1.05;
     }
     .workbench .image-heading h1 { font-size: clamp(32px, 4vw, 58px); }
+    .image-export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .image-export-actions button {
+      flex: 1 1 auto;
+      white-space: nowrap;
+    }
     .image-heading-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .workbench .layout { padding: 0; grid-template-columns: minmax(220px, 275px) minmax(0, 1fr); }
     .workbench .layout > section { min-width: 0; }
@@ -421,7 +431,6 @@
       </div>
       <div class="image-heading-actions">
         <button id="logout" hidden>Log out</button>
-        <button class="primary" id="export">Export Excel</button>
       </div>
     </header>
   <div class="layout">
@@ -456,6 +465,10 @@
       <button id="preview" class="full" style="margin-top: 15px">
         Preview export rows
       </button>
+      <div class="image-export-actions">
+        <button class="primary" id="export" type="button">Export Excel</button>
+        <button id="new-batch" type="button">+ New batch</button>
+      </div>
       <div class="divider"></div>
       <button id="backup" class="full">Save workspace JSON</button
       ><label class="muted"
@@ -526,6 +539,6 @@
   </dialog>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="./shell.js?v=file-activity-1"></script>
-  <script src="./public/app.js?v=batch-image-search-2"></script>
+  <script src="./public/app.js?v=image-batch-actions-1"></script>
 </body>
 </html>
