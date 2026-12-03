@@ -34,7 +34,7 @@ const $=s=>document.querySelector(s);let products=[],book,importRows=[],urlProdu
   const savedBatch = sessionStorage.getItem(listingBatchKey);
   listingBatch = savedBatch !== null;
   products = JSON.parse(listingBatch ? savedBatch : localStorage.getItem('vans-workbench-v1') || '[]');
-}catch{}const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const safe=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};function say(s){$('#status').textContent=s}function save(){try{if (listingBatch) sessionStorage.setItem(listingBatchKey, JSON.stringify(products)); else localStorage.setItem('vans-workbench-v1',JSON.stringify(products))}catch{say('Browser storage is full. Save a workspace JSON copy.')}}function rows(){return products.flatMap(p=>p.images.map((x,i)=>({'Handle':p.handle,'Item Code':p.code,'Image Position':i+1,'Image Src':x,'Image Alt Text':p.code+'- '+(i===0?'hero view':'Alt '+i)})))}function render(){save();const batchButton=$('#search-missing');if(batchButton)batchButton.disabled=busy>0||!products.some(p=>!p.images.length);$('#add').disabled=busy>0;$('#new-batch').disabled=busy>0;$('#import').disabled=busy>0;$('#file').disabled=busy>0;$('#restore').disabled=busy>0;$('#counts').textContent=products.length+' products · '+rows().length+' images';$('#export').disabled=!rows().length||busy>0;const filter=$('#filter').value.toLowerCase();$('#products').innerHTML=products.length?products.filter(p=>p.code.toLowerCase().includes(filter)).map(p=>{let n=products.indexOf(p);return `<section class="panel product"><div class="producthead"><span class="code">${escape(p.code)}</span><span class="tag">${p.images.length} views</span><label style="margin:0;flex:1">Handle<input data-handle="${n}" value="${escape(p.handle)}" aria-label="Handle for ${escape(p.code)}"></label></div>${p.status?`<p class="muted" role="status">${escape(p.status)}</p>`:""}${p.images.length?`<div class="grid">${p.images.map((u,i)=>`<article class="imagecard" draggable="true" data-p="${n}" data-i="${i}"><span class="badge">${i===0?'01 / HERO':String(i+1).padStart(2,'0')+' / ALT '+i}</span><img src="${escape(u)}" alt="${escape(p.code)} view ${i+1}"><div class="meta"><div class="source" title="${escape(u)}">${escape(u)}</div><div class="actions"><button data-action="left" data-p="${n}" data-i="${i}" ${!i?'disabled':''} aria-label="Move image earlier">←</button><button data-action="right" data-p="${n}" data-i="${i}" ${i===p.images.length-1?'disabled':''} aria-label="Move image later">→</button><button data-action="hero" data-p="${n}" data-i="${i}" ${!i?'disabled':''}>Hero</button><button data-action="delete" data-p="${n}" data-i="${i}" aria-label="Delete image">×</button></div></div></article>`).join('')}</div>`:`<p class="muted">No images added yet. ${escape(p.status||'Try lookup or add direct image URLs.')}</p>`}${candidateMarkup(p,n)}<div class="productfoot"><button data-action="lookup" data-p="${n}">⌕ Search images</button><button data-action="urls" data-p="${n}">+ Image URLs</button><button data-action="cdn" data-p="${n}">Try Vans CDN pattern</button><a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent('Vans '+p.code)}"><button>Search Google Images ↗</button></a><button data-action="remove" data-p="${n}">Remove product</button></div></section>`}).join(''):'<section class="panel empty"><div class="icon">▧</div><h2>Your next image batch starts here.</h2><p>Add item codes or upload a catalog to create your workspace.</p><p class="muted" style="margin-top:16px">Drag images to reorder, or use the arrows. The first image becomes your hero.</p></section>';if(!$('#previewpanel').hidden)preview()}function get(code,handle){code=String(code).trim().toUpperCase();let p=products.find(p=>p.code===code);if(!p){p={code,handle:handle||code.toLowerCase(),images:[]};products.push(p)}else if(handle)p.handle=String(handle);return p}function check(url){return new Promise(resolve=>{if(!safe(url))return resolve(false);const im=new Image();let timer=setTimeout(()=>{im.src='';resolve(false)},10000);im.onload=()=>{clearTimeout(timer);resolve(im.naturalWidth>50&&im.naturalHeight>50)};im.onerror=()=>{clearTimeout(timer);resolve(false)};im.src=url})}async function addUrls(p,urls){for(let i=0;i<urls.length;i+=4){const batch=urls.slice(i,i+4);const valid=await Promise.all(batch.map(u=>!p.images.includes(u)?check(u):false));batch.forEach((u,j)=>{if(valid[j]&&!p.images.includes(u))p.images.push(u)})}}// Gallery URLs from the official Vans US product page, in display order.
+}catch{}const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const safe=u=>{try{return new URL(u).protocol==='https:'}catch{return false}};function say(s){$('#status').textContent=s}function save(){try{if (listingBatch) sessionStorage.setItem(listingBatchKey, JSON.stringify(products)); else localStorage.setItem('vans-workbench-v1',JSON.stringify(products))}catch{say('Browser storage is full. Save a workspace JSON copy.')}}function rows(){return products.flatMap(p=>p.images.map((x,i)=>({'Handle':p.handle,'Item Code':p.code,'Image Position':i+1,'Image Src':x,'Image Alt Text':p.code+'- '+(i===0?'hero view':'Alt '+i)})))}function render(){save();const batchButton=$('#search-missing');if(batchButton)batchButton.disabled=busy>0||!products.some(p=>!p.images.length);$('#add').disabled=busy>0;$('#new-batch').disabled=busy>0;$('#import').disabled=busy>0;$('#file').disabled=busy>0;$('#restore').disabled=busy>0;$('#counts').textContent=products.length+' products · '+rows().length+' images';$('#export').disabled=!rows().length||busy>0;const filter=$('#filter').value.toLowerCase();$('#products').innerHTML=products.length?products.filter(p=>p.code.toLowerCase().includes(filter)).map(p=>{let n=products.indexOf(p);return `<section class="panel product"><div class="producthead"><span class="code">${escape(p.code)}</span><span class="tag">${p.images.length} views</span><label style="margin:0;flex:1">Handle<input data-handle="${n}" value="${escape(p.handle)}" aria-label="Handle for ${escape(p.code)}"></label></div>${p.status?`<p class="muted" role="status">${escape(p.status)}</p>`:""}${p.images.length?`<div class="grid">${p.images.map((u,i)=>`<article class="imagecard" draggable="true" data-p="${n}" data-i="${i}"><span class="badge">${i===0?'01 / HERO':String(i+1).padStart(2,'0')+' / ALT '+i}</span><img src="${escape(u)}" alt="${escape(p.code)} view ${i+1}"><div class="meta"><div class="source" title="${escape(u)}">${escape(u)}</div><div class="actions"><button data-action="left" data-p="${n}" data-i="${i}" ${!i?'disabled':''} aria-label="Move image earlier">←</button><button data-action="right" data-p="${n}" data-i="${i}" ${i===p.images.length-1?'disabled':''} aria-label="Move image later">→</button><button data-action="hero" data-p="${n}" data-i="${i}" ${!i?'disabled':''}>Hero</button><button data-action="delete" data-p="${n}" data-i="${i}" aria-label="Delete image">×</button></div></div></article>`).join('')}</div>`:`<p class="muted">No images added yet. ${escape(p.status||'Try lookup or add direct image URLs.')}</p>`}${candidateMarkup(p,n)}<div class="productfoot"><button data-action="lookup" data-p="${n}">⌕ Search images</button><button data-action="urls" data-p="${n}">+ Image URLs</button><button data-action="cdn" data-p="${n}">Search regional galleries</button><a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent('Vans '+p.code)}"><button>Search Google Images ↗</button></a><button data-action="remove" data-p="${n}">Remove product</button></div></section>`}).join(''):'<section class="panel empty"><div class="icon">▧</div><h2>Your next image batch starts here.</h2><p>Add item codes or upload a catalog to create your workspace.</p><p class="muted" style="margin-top:16px">Drag images to reorder, or use the arrows. The first image becomes your hero.</p></section>';if(!$('#previewpanel').hidden)preview()}function get(code,handle){code=String(code).trim().toUpperCase();let p=products.find(p=>p.code===code);if(!p){p={code,handle:handle||code.toLowerCase(),images:[]};products.push(p)}else if(handle)p.handle=String(handle);return p}function check(url){return new Promise(resolve=>{if(!safe(url))return resolve(false);const im=new Image();let timer=setTimeout(()=>{im.src='';resolve(false)},10000);im.onload=()=>{clearTimeout(timer);resolve(im.naturalWidth>50&&im.naturalHeight>50)};im.onerror=()=>{clearTimeout(timer);resolve(false)};im.src=url})}async function addUrls(p,urls,validate=check){for(let i=0;i<urls.length;i+=4){const batch=urls.slice(i,i+4);const valid=await Promise.all(batch.map(u=>!p.images.includes(u)?validate(u):false));batch.forEach((u,j)=>{if(valid[j]&&!p.images.includes(u))p.images.push(u)})}}// Gallery URLs from the official Vans US product page, in display order.
 const officialVansGalleries = new Map([
   ["VN000MP6BLK", [
     "https://assets.vans.com/images/t_img/c_fill%2Cg_center%2Cf_auto%2Ch_573%2Ce_unsharp_mask%3A100%2Cw_458/dpr_2.0/v1740197656/VN000MP6BLK-HERO/Bail-Shoulder-Bag-VANS-HERO.png",
@@ -55,33 +55,106 @@ const vansMalaysiaGalleries = new Map([
   ]]
 ]);
 
+
+const placeholderReference=[238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 237, 218, 229, 206, 204, 204, 204, 204, 216, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 192, 187, 168, 182, 177, 178, 170, 204, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 214, 155, 166, 163, 161, 158, 171, 196, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 234, 213, 215, 214, 216, 215, 212, 223, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238, 238];
+function placeholderPixels(data){let total=0,bad=0;for(let i=0;i<placeholderReference.length;i++){const grey=(data[i*4]+data[i*4+1]+data[i*4+2])/3;const delta=Math.abs(grey-placeholderReference[i]);total+=delta;if(delta>25)bad++;}return total/placeholderReference.length<4&&bad<30;}
+async function checkRegionalImage(url){
+ if(!safe(url))return false;
+ return new Promise(resolve=>{
+ const image=new Image();const official=/^https:\/\/(assets\.vans\.(com|eu)|img\.vans\.com)\//.test(url);
+ const timer=setTimeout(()=>{image.src='';resolve(false)},10000);
+ if(official)image.crossOrigin='anonymous';
+ image.onerror=()=>{clearTimeout(timer);resolve(false)};
+ image.onload=()=>{clearTimeout(timer);if(image.naturalWidth<=50||image.naturalHeight<=50)return resolve(false);
+ // Australia serves a fixed 412 x 515 fallback for unavailable images.
+ if(['www.vans.com.au','www.vans.co.nz'].includes(new URL(url).hostname)&&image.naturalWidth===412&&image.naturalHeight===515)return resolve(false);
+ if(!official)return resolve(true);
+ try{const canvas=document.createElement('canvas');canvas.width=32;canvas.height=40;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,32,40);resolve(!placeholderPixels(ctx.getImageData(0,0,32,40).data));}catch{resolve(false);}
+ };image.src=url;
+ });
+}
+
+function australiaImages(code){
+ const base='https://www.vans.com.au/media/catalog/product/v/n/';
+ // Verified gallery filenames: Australian galleries do not share one naming convention.
+ const galleries={VN000DC4BA2:['vn000dc4ba2_blk_01_1.jpg','vn000dc4ba2_blk_02_1.jpg','vn000dc4ba2_blk_03_1.jpg','vn000dc4ba2_blk_04_1.jpg','vn000dc4ba2_blk_05_1.jpg','vn000dc4ba2_blk_06_1.jpg'],VN000CXZBKA:['vn000cxzbka_blk_01_1.jpg','vn000cxzbka_blk_02_1.jpg','vn000cxzbka_blk_03_1.jpg','vn000cxzbka_blk_04_1.jpg','vn000cxzbka_blk_05_1.jpg','vn000cxzbka_blk_06_1.jpg'],VN000D49BZW:['vn000d49bzw_blk_01_1.jpg','vn000d49bzw_blk_02_1.jpg','vn000d49bzw_blk_03_1.jpg','vn000d49bzw_blk_04_1.jpg','vn000d49bzw_blk_05_1.jpg','vn000d49bzw_blk_06_1.jpg','vn000d49bzw_blk_02.jpg','vn000d49bzw_blk_01.jpg'],VN000D0SCKK:['vn000d0sckk_bkw_01.jpg','vn000d0sckk_bkw_02.jpg','vn000d0sckk_bkw_03.jpg','vn000d0sckk_bkw_04.jpg','vn000d0sckk_bkw_05.jpg','vn000d0sckk_bkw_06.jpg'],VN0009QJKOU:['vn0009qjkou_blk_01_1.jpg','vn0009qjkou_blk_02_1.jpg','vn0009qjkou_blk_04_1.jpg','vn0009qjkou_blk_03_1.jpg','vn0009qjkou_blk_05_1.jpg','vn0009qjkou_blk_06_1.jpg'],VN0A2Z4ABA2:['vn0a2z4aba2_blk_01_1.jpg','vn0a2z4aba2_blk_02_1.jpg','vn0a2z4aba2_blk_04_1.jpg','vn0a2z4aba2_blk_03_1.jpg','vn0a2z4aba2_blk_05_1.jpg','vn0a2z4aba2_blk_06_1.jpg','vn0a2z4aba2_blk_02.jpg','vn0a2z4aba2_blk_01.jpg']};
+ const filenames=galleries[code]||Array.from({length:10},(_,i)=>code.toLowerCase()+'-alt'+(40+i)+'.jpg');
+ return filenames.map(name=>base+name+'?width=1000');
+}
+
+async function australasiaImages(code,host){
+ // Only full style codes are used; never remove colour digits or use partial matches.
+ code=String(code).trim().toUpperCase();
+ if(!/^VN[A-Z0-9]{6,14}$/.test(code))return [];
+ const base='https://'+host+'/media/catalog/product/v/n/',lower=code.toLowerCase();
+ if(host==='www.vans.com.au'){
+  const known=australiaImages(code);
+  // Retain galleries verified directly against product pages.
+  if(known.some(url=>!url.includes('-alt')))return known;
+ }
+ const families=[
+  n=>lower+'-alt'+(39+n)+'.jpg',
+  n=>lower+'_blk_'+String(n).padStart(2,'0')+'_1.jpg',
+  n=>lower+'_blk_'+String(n).padStart(2,'0')+'.jpg',
+  n=>lower+'_bkw_'+String(n).padStart(2,'0')+'.jpg',
+  n=>lower+'_bkw_'+String(n).padStart(2,'0')+'_1.jpg'
+ ];
+ const found=[];
+ for(let i=0;i<families.length;i+=4){
+  const group=families.slice(i,i+4);
+  const ok=await Promise.all(group.map(f=>checkRegionalImage(base+f(1)+'?width=1000')));
+  group.forEach((f,j)=>{if(ok[j])found.push(...Array.from({length:8},(_,n)=>base+f(n+1)+'?width=1000'));});
+ }
+ return [...new Set(found)];
+}
+
+function regionalSources(code){
+ const views=['HERO',...Array.from({length:8},(_,i)=>'ALT'+(i+1))];
+ return [
+ {label:'US',urls:views.map(v=>'https://assets.vans.com/images/t_img/f_auto,q_auto,w_1000/'+code+'-'+v+'/vans.png')},
+ {label:'Europe / UK / Finland',urls:views.map(v=>'https://assets.vans.eu/images/t_img/f_auto,q_auto,w_1000/'+code+'-'+v+'/vans.jpg')},
+ {label:'Australia',resolve:()=>australasiaImages(code,'www.vans.com.au')},
+ {label:'New Zealand',resolve:()=>australasiaImages(code,'www.vans.co.nz')},
+ {label:'Korea',urls:views.map(v=>'https://img.vans.com/image/upload/t_Vans-Korea-gallery-660x660px/'+code+'-'+v+'.jpg')},
+ {label:'Japan',urls:Array.from({length:10},(_,i)=>'https://img.vans.com/image/upload/t_Vans-Japan-NormalPDP-1600x2000px/'+code+'-ALT'+(40+i)+'.jpg')}
+ ];
+}
 async function cdnLookup(product, renderChanges = true) {
   busy++;
   product.status = "Checking Vans image addresses…";
   if (renderChanges) render();
   try {
-    const code = product.code.replace(/[^A-Z0-9]/g, "");
+    const code = product.code.trim().toUpperCase();
     if (!/^VN[A-Z0-9]{6,14}$/.test(code)) {
       product.status = "Enter a Vans style code or add direct image URLs.";
       return;
     }
-    const japan = Array.from({length: 6}, (_, i) =>
-      "https://img.vans.com/image/upload/t_Vans-Japan-NormalPDP-1600x2000px/" + code + "-ALT" + (40 + i) + ".jpg");
-    const legacy = ["HERO", ...Array.from({length: 8}, (_, i) => "ALT" + (i + 1))]
-      .map(view => "https://images.vans.com/is/image/Vans/" + code + "-" + view + "?wid=1600");
-    const galleries = [vansMalaysiaGalleries.get(code), officialVansGalleries.get(code), japan, legacy];
-    for (const gallery of galleries) {
-      if (!gallery) continue;
-      await addUrls(product, gallery);
-      if (gallery.some(url => product.images.includes(url))) break;
+
+    const sources = regionalSources(code);
+    sources.unshift(
+      { label: "Known Vans MY gallery", urls: vansMalaysiaGalleries.get(code) || [] },
+      { label: "Known Vans US gallery", urls: officialVansGalleries.get(code) || [] }
+    );
+    const found = [];
+    for (const source of sources) {
+      product.status = "Checking " + source.label + " images…";
+      if (renderChanges) render();
+      const before = product.images.length;
+      const urls = source.resolve ? await source.resolve() : source.urls;
+      await addUrls(product, urls, checkRegionalImage);
+      if (product.images.length > before) found.push(source.label);
     }
-    product.status = product.images.length ? "Review the product, colour, and image order." :
-      "No images loaded from the checked Vans addresses. You can add direct image URLs.";
+    product.status = found.length
+      ? "Images found from " + found.join(", ") + ". Review colour and remove repeated views before export."
+      : "No new images loaded from the supported Vans filename formats. You can add direct image URLs.";
+  } catch {
+    product.status = "The regional search could not finish. Retry or add direct image URLs.";
   } finally {
     busy--;
     if (renderChanges) render();
   }
 }
+
 $('#add').onclick=async()=>{if(busy)return;let codes=[...new Set($('#codes').value.split(/[\n,;\t]+/).map(s=>s.trim()).filter(Boolean))];if(!codes.length)return say('Paste at least one item code.');$('#codes').value='';for(let code of codes){let p=get(code);await lookup(p)}say(browserOnly ? 'Image checks finished. Review any images found and add missing views as needed.' : 'Search finished. Review candidates under each product; click Keep for the images you want.')};$('#filter').oninput=render;$('#products').onchange=e=>{if(e.target.dataset.handle!==undefined){products[+e.target.dataset.handle].handle=e.target.value.trim();save();window.Runs?.add('Edited a product handle', { items: 1 })}};$('#products').onclick=async e=>{if(busy)return;const b=e.target.closest('[data-action]');if(!b)return;let p=products[+b.dataset.p],i=+b.dataset.i,a=b.dataset.action;if(a==='lookup')return lookup(p);if(a==='cdn')return cdnLookup(p);if(a==='keep'){const r=candidates.get(p.code)?.[i];if(!r)return;busy++;render();if(await check(r.url)){if(!p.images.includes(r.url))p.images.push(r.url);window.Runs?.add('Kept an image', { items: 1 });say('Image kept. Move it first to make it the hero.')}else say('The original image could not load. It was not added to the export.');busy--;render();return}if(a==='dismiss'){candidates.get(p.code)?.splice(i,1);window.Runs?.add('Dismissed an image candidate', { items: 1 });render();return}if(a==='urls'){urlProduct=p;$('#urltext').value='';$('#urls').showModal();return}if(a==='remove')products.splice(+b.dataset.p,1);if(a==='delete')p.images.splice(i,1);if(a==='hero')p.images.unshift(...p.images.splice(i,1));if(a==='left'&&i>0)[p.images[i-1],p.images[i]]=[p.images[i],p.images[i-1]];if(a==='right'&&i<p.images.length-1)[p.images[i+1],p.images[i]]=[p.images[i],p.images[i+1]];
 const activity = { remove: 'Removed a product', delete: 'Removed an image', hero: 'Changed the hero image', left: 'Reordered images', right: 'Reordered images' }[a];
 if (activity) window.Runs?.add(activity, { items: 1 });
@@ -139,7 +212,7 @@ async function lookup(p){
 async function configurationStatus(){try{const response=await fetch('/api/config');if(response.status===401){location.replace('/login');return;}if(!response.ok)throw Error();configuration=await response.json();$('#searchconfig').textContent=configuration.imageSearchConfigured?'Image search is configured · Brave Search. Item codes are sent to Brave when you start a search.':'Image search needs setup: add BRAVE_SEARCH_API_KEY to your local .env file, then restart. Catalog image URLs, manual URLs and Excel export work without it.';}catch{$('#searchconfig').textContent='Cannot reach the local server. Start the app using npm start, then open http://localhost:3000.';}}
 if(browserOnly){
  $('#logout').hidden = true;
- $('#searchconfig').textContent = 'Checks known official Vans galleries and image addresses, including Vans Japan. You can also add direct image URLs.';
+ $('#searchconfig').textContent = 'Checks official Vans image sources in the US, Europe, UK, Finland, Australia, New Zealand, Korea, and Japan. You can also add direct image URLs.';
 }else {
  $('#logout').hidden = false;
  configurationStatus();
