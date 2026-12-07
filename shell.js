@@ -25,15 +25,26 @@
     images:      { label: "Vans Image Workbench",     icon: "image",   href: "vans_image.html",           desc: "Find and arrange product images by item code." },
     "product-detail": { label: "Vans Product Detail", icon: "grid", href: "productfinder.html", desc: "Find Vans titles, descriptions and PDP details" },
     sku:         { label: "Vans Shopify Stock Sync", icon: "link",    href: "soon.html?p=sku",              desc: "Map and sync SKUs with eRetail." },
+    "timberland-images": { label: "Timberland Image Workbench", icon: "image", href: "https://ethanraa-lab.github.io/timberland-images/", desc: "Find Timberland product images by item code." },
+    "timberland-stock": { label: "Timberland Shopify Stock Sync", icon: "link", href: "soon.html?p=timberland-stock", desc: "Prepare Timberland stock-sync files after confirming the channel mapping." },
+    "columbia-images": { label: "Columbia Image Workbench", icon: "image", href: "soon.html?p=columbia-images", desc: "Find Columbia product images by item code once image sources are verified." },
+    "columbia-stock": { label: "Columbia Shopify Stock Sync", icon: "link", href: "soon.html?p=columbia-stock", desc: "Prepare Columbia stock-sync files after confirming the channel mapping." },
     history:     { label: "Run History",              icon: "history", href: "soon.html?p=history",          desc: "Review activity recorded by the hub." },
     settings:    { label: "Settings",                 icon: "sliders", href: "soon.html?p=settings",         desc: "Mapping presets, channel codes and naming rules in one place." }
   };
-  const GROUPS = [["Workspace", ["dashboard", "batches"]], ["Tools", ["hub", "collections", "images", "product-detail", "duplicates", "sku"]], ["System", ["history", "settings"]]];
+  const GROUPS = [
+    ["Workspace", ["dashboard", "batches"]],
+    ["Vans", ["hub", "collections", "images", "product-detail", "sku"]],
+    ["Timberland", ["timberland-images", "timberland-stock"]],
+    ["Columbia", ["columbia-images", "columbia-stock"]],
+    ["Shared tools", ["duplicates"]],
+    ["System", ["history", "settings"]]
+  ];
   const cur = document.body.dataset.page, P = window.PAGES;
   document.body.insertAdjacentHTML("afterbegin", ICONS);
   const side = document.getElementById("side");
   if (side) side.innerHTML =
-    `<a class="brand" href="${P.dashboard.href}" aria-label="Dotcom Operations Hub, go to dashboard" title="Dashboard"><div class="mark" aria-hidden="true"></div><div class="sidebar-label"><b>Dotcom<br>Operations Hub</b></div></a><button type="button" id="sidebar-pin" aria-controls="sidebar-nav" aria-pressed="false" aria-label="Keep sidebar expanded" title="Keep sidebar expanded">⇥</button><nav id="sidebar-nav" aria-label="Main">` +
+    `<a class="brand" href="${P.dashboard.href}" aria-label="Dotcom Tools Hub, go to dashboard" title="Dashboard"><div class="mark" aria-hidden="true"></div><div class="sidebar-label"><b>Dotcom<br>Tools Hub</b></div></a><button type="button" id="sidebar-pin" aria-controls="sidebar-nav" aria-pressed="false" aria-label="Keep sidebar expanded" title="Keep sidebar expanded">⇥</button><nav id="sidebar-nav" aria-label="Main">` +
     GROUPS.map(([g, ids], i) => `<div class="grp"${i ? "" : ' style="padding-top:0"'}>${g}</div>` + ids.map(id =>
       `<a href="${P[id].href}" aria-label="${P[id].label}" title="${P[id].label}"${id === cur ? ' aria-current="page"' : ""}><svg class="i"><use href="#${P[id].icon}"/></svg><span class="sidebar-label">${P[id].label}</span></a>`).join("")).join("") +
     `</nav><div class="me"><div class="av">EC</div><div class="sidebar-label"><b style="color:#fff;font-weight:600">E-commerce team</b><small>Internal workspace</small></div></div>`;
@@ -94,7 +105,7 @@
       const now = Date.now();
       const records = this.get();
       records.unshift({
-        time: now, tool: P[cur]?.label || "Dotcom Operations Hub", activity, items, market, status, file,
+        time: now, tool: P[cur]?.label || "Dotcom Tools Hub", activity, items, market, status, file,
         seconds: started ? Math.max(0, (now - started) / 1000) : null
       });
       try {
