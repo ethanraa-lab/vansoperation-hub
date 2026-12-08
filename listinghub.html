@@ -145,8 +145,6 @@ body[data-page="hub"].sidebar-rail:not(.sidebar-pinned) .actin{max-width:none}
 }
 .detail-dialog[open] .detail-scroll tbody tr:nth-child(-n+6){animation:detail-row .27s ease-out both;animation-delay:calc(.13s + var(--row-step,0) * .032s)}
 @keyframes detail-row{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-#detail-copy.copied{background:var(--ok);animation:detail-copied .42s ease-out}
-@keyframes detail-copied{0%,100%{transform:scale(1)}40%{transform:scale(1.12)}72%{transform:scale(.98)}}
 @keyframes detail-fade{from{opacity:0}to{opacity:1}}
 .detail-head,.detail-foot{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;flex:none}
 .detail-head{border-bottom:1px solid var(--line)}
@@ -160,7 +158,7 @@ body[data-page="hub"].sidebar-rail:not(.sidebar-pinned) .actin{max-width:none}
 .detail-close{min-width:32px}
 body:has(.detail-dialog[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){
-  .detail-dialog[open],.detail-dialog::backdrop,.detail-dialog[open] .detail-scroll tbody tr:nth-child(-n+6),#detail-copy.copied{animation:none}
+  .detail-dialog[open],.detail-dialog::backdrop,.detail-dialog[open] .detail-scroll tbody tr:nth-child(-n+6){animation:none}
   #s3 .stat,#s3 .stat::after{transition:none}
   #s3 .stat:hover,#s3 .stat:hover::after{transform:none}
 }
@@ -254,7 +252,7 @@ body:has(.detail-dialog[open]){overflow:hidden}
   <div class="detail-scroll" tabindex="0" role="region" aria-labelledby="detail-title">
     <table id="detail-table"></table><p class="hint detail-empty" id="detail-empty" hidden>No records in this category.</p>
   </div>
-  <div class="detail-foot"><span id="detail-status" class="hint" role="status"></span><button type="button" class="btn sm" id="detail-copy">Copy all rows</button></div>
+  <div class="detail-foot"><span id="detail-status" class="hint" role="status"></span><button type="button" class="btn sm" id="detail-export">Export Excel</button></div>
 </dialog>
 <script src="./shell.js?v=product-review-1"></script>
 <script>
@@ -526,8 +524,6 @@ document.querySelectorAll("#s3 [data-detail]").forEach(button => {
   button.onclick = () => {
     const detail = summaryDetails[button.dataset.detail];
     selectedDetail = detail;
-    $("detail-copy").classList.remove("copied");
-    $("detail-copy").textContent = "Copy all rows";
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       button.querySelector(".detail-ripple")?.remove();
       const ripple = document.createElement("span");
@@ -543,7 +539,7 @@ document.querySelectorAll("#s3 [data-detail]").forEach(button => {
     $("detail-status").textContent = "";
     $("detail-empty").hidden = !!detail.rows.length;
     $("detail-table").hidden = !detail.rows.length;
-    $("detail-copy").disabled = !detail.rows.length;
+    $("detail-export").disabled = !detail.rows.length;
     $("detail-table").innerHTML = "<thead><tr>" + detail.headers.map(h => `<th scope="col">${esc(h)}</th>`).join("") +
       "</tr></thead><tbody>" + detail.rows.map((row, index) => (index < 6 ? `<tr style="--row-step:${index}">` : "<tr>") +
         row.map(value => `<td>${esc(value ?? "")}</td>`).join("") + "</tr>").join("") + "</tbody>";
@@ -551,41 +547,21 @@ document.querySelectorAll("#s3 [data-detail]").forEach(button => {
     detailDialog.querySelector(".detail-scroll").scrollTop = 0;
   };
 });
-function showCopiedFeedback() {
-  const button = $("detail-copy");
-  button.classList.add("copied");
-  button.textContent = "✓ Copied";
-  $("detail-status").textContent = "Copied. Paste into Excel or a text editor.";
-}
-$("detail-copy").onclick = async () => {
+$("detail-export").onclick = () => {
   const detail = selectedDetail;
-  const text = [detail.headers, ...detail.rows].map(row =>
-    row.map(value => String(value ?? "").replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n");
+  if (!detail?.rows.length) return;
   try {
-    if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
-    await navigator.clipboard.writeText(text);
-    if (selectedDetail === detail && detailDialog.open) showCopiedFeedback();
+    const file = "Vans_" + detail.title.replace(/[^a-z0-9]+/gi, "_").replace(/_+$/, "") + ".xlsx";
+    const workbook = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet([detail.headers, ...detail.rows]);
+    XLSX.utils.book_append_sheet(workbook, sheet, "Summary");
+    XLSX.writeFile(workbook, file);
+    $("detail-status").textContent = "Exported " + detail.rows.length.toLocaleString() + " records.";
+    window.Runs?.add("Exported listing summary", { file, items: detail.rows.length });
   } catch {
-    if (selectedDetail !== detail || !detailDialog.open) return;
-    detailDialog.querySelector("textarea")?.remove();
-    const input = document.createElement("textarea");
-    input.setAttribute("aria-label", "Summary rows to copy");
-    input.value = text;
-    input.style.cssText = "width:100%;height:5em";
-    detailDialog.querySelector(".detail-scroll").prepend(input);
-    input.select();
-    let copied = false;
-    try { copied = document.execCommand("copy"); } catch {}
-    if (copied) {
-      input.remove();
-      $("detail-copy").focus();
-      showCopiedFeedback();
-    } else {
-      $("detail-status").textContent = "Press Ctrl+C or Cmd+C to copy the selected rows.";
-    }
+    $("detail-status").textContent = "Could not export the summary. Please try again.";
   }
 };
-detailDialog.addEventListener("close", () => detailDialog.querySelector("textarea")?.remove());
 
 /* ---- build ---- */
 function build() {
