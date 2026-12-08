@@ -322,9 +322,17 @@ const DEFMETA = { plp_gender:["sap","mh5"],seasons:["sap","season code"],theme:[
   ah1_silloute:["sap","ah1"],ah2_sub_silloutte:["sap","ah2"],masterstyle:["sap","old article number"],isreturnable:["fixed",'["Yes"]'],iscancellable:["fixed",'["Yes"]'],pdp_details:["rule","pdp_html"] };
 const defMap = () => HEADERS.map(h => { const m = h.match(/^Metafield: custom\.(\w+)/), d = (m ? DEFMETA[m[1]] : DEF[h]) || ["blank", ""]; return { h, t: d[0], v: d[1] }; });
 let MAP = defMap();
+const SEASON_NAMES = new Map([
+  ["core", "Core"], ["fall", "Fall"], ["holi", "Holiday"],
+  ["spri", "Spring"], ["summ", "Summer"]
+]);
 function formatMappedValue(header, value) {
+  if (header === "Type") return String(value ?? "").trim().toUpperCase();
+  if (header === "Metafield: custom.seasons [single_line_text_field]") {
+    const season = String(value ?? "").trim();
+    return SEASON_NAMES.get(season.toLowerCase()) ?? proper(season);
+  }
   if (header === "Metafield: custom.plp_gender [single_line_text_field]" ||
-      header === "Metafield: custom.seasons [single_line_text_field]" ||
       header === "Metafield: custom.franchise [single_line_text_field]" ||
       header === "Metafield: custom.silhouette [single_line_text_field]" ||
       header === "Metafield: custom.kids_gender [single_line_text_field]" ||
