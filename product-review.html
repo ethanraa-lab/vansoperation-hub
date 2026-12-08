@@ -57,13 +57,60 @@
 .review-legend[hidden]{display:none}
 #review-duplicate-chart button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
 @media(max-width:460px){.status-layout{grid-template-columns:1fr}.status-ring{max-width:140px}}
+
+/* Review dashboard surfaces and chart controls. */
+body[data-page="product-review"]{background:#f4f7fc}
+body[data-page="product-review"] main{max-width:1440px}
+.review-hero{position:relative;isolation:isolate;overflow:hidden;min-height:154px;align-items:center;margin-bottom:18px;padding:clamp(23px,4vw,43px);border-radius:24px;background:#172b51;color:white}
+.review-hero::after{content:"";position:absolute;z-index:-1;inset:0 0 0 58%;background:repeating-linear-gradient(135deg,transparent 0 18px,#ffffff14 18px 19px);mask-image:linear-gradient(90deg,transparent,#000)}
+.review-hero h1{font-size:clamp(29px,4vw,49px);letter-spacing:-.055em}
+.review-hero .sub{color:#d4e0f4;margin-bottom:0;max-width:58ch}
+.review-panel{padding:clamp(17px,2.2vw,26px);border-radius:19px;box-shadow:0 3px 10px #14294f06}
+.review-panel h2{font-size:19px;letter-spacing:-.035em}
+.review-intake{border-top:3px solid #5278cd}
+.review-controls{gap:14px;margin-top:13px}
+.review-controls label:first-child{flex:2 1 230px;min-width:0}
+.review-controls label:nth-child(2){flex:1 1 135px;min-width:0}
+.review-controls input,.review-controls select{width:100%;min-height:43px;border-radius:10px;background:#f7f9fd;color:inherit}
+.review-controls input::file-selector-button{border:0;border-radius:6px;background:#e4ecfc;color:#224582;padding:4px 9px;font:700 12px var(--sans);cursor:pointer}
+.review-controls .btn{min-height:43px;justify-content:center}
+.review-controls .btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+.review-intake .review-message{margin-bottom:0;font-size:13px;overflow-wrap:anywhere}
+.review-grid,.review-stats{gap:14px}
+.review-grid>.review-panel{margin-bottom:0}
+.review-grid{margin-bottom:14px}
+.review-stats>.review-panel{border-top:3px solid #5578c7}
+.review-stats>.review-panel:nth-child(2){border-top-color:#258979}
+.review-stats>.review-panel:nth-child(3){border-top-color:#8257a9}
+.review-stats strong{font-size:clamp(28px,4vw,39px);letter-spacing:-.055em;line-height:1.18;font-variant-numeric:tabular-nums}
+.review-stats span{font-size:13px;color:var(--muted);font-weight:700}
+.status-ring{outline:1px solid #14294f0b;outline-offset:5px}
+.status-ring-center{box-shadow:0 0 0 3px #fff}
+.status-layout{margin-top:18px}
+.status-key button{min-height:32px}
+.review-bar,.status-key button,.season-column{transition:background-color .15s,border-color .15s}
+.review-bar{margin:3px 0}
+.review-bar strong,.status-key strong,.season-column strong{font-variant-numeric:tabular-nums}
+.chart-control{font-size:12px;font-weight:700;flex-wrap:wrap}
+.chart-control select{background:#f7f9fd}
+.review-fields{gap:6px}
+.review-fields label{border:1px solid var(--line);border-radius:999px;padding:4px 8px;color:var(--text);font-size:12px;white-space:nowrap}
+.review-fields label:has(input:checked){background:#edf3ff}
+.review-fields input{accent-color:#2855a9;vertical-align:middle}
+.review-table th{font-size:12px}
+.review-table tbody tr:nth-child(even){background:#f8faff}
+.review-table td{overflow-wrap:anywhere}
+.review-panel a{color:#244eaa;text-decoration:underline;text-underline-offset:3px}
+#review-detail{scroll-margin-top:16px}
+@media(max-width:760px){.review-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.review-stats>.review-panel{padding:10px}.review-stats span{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.review-bar,.status-key button,.season-column{transition:none}}
 </style>
 </head>
 <body data-page="product-review">
 <aside id="side"></aside>
 <main>
-<header class="top"><div><h1>Matrixify Product Review</h1><p class="sub">Review product status, seasons, and data issues in a Matrixify Products export.</p></div></header>
-<section class="review-panel">
+<header class="top review-hero"><div><h1>Matrixify Product Review</h1><p class="sub">Review product status, seasons, and data issues in a Matrixify Products export.</p></div></header>
+<section class="review-panel review-intake">
 <h2>Choose a Products export</h2>
 <div class="review-controls">
 <label>Excel or CSV<input id="review-file" type="file" accept=".xlsx,.xls,.csv"></label>
