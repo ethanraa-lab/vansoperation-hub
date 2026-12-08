@@ -326,7 +326,12 @@ const defMap = () => HEADERS.map(h => { const m = h.match(/^Metafield: custom\.(
 let MAP = defMap();
 function formatMappedValue(header, value) {
   if (header === "Metafield: custom.plp_gender [single_line_text_field]" ||
-      header === "Metafield: custom.seasons [single_line_text_field]") {
+      header === "Metafield: custom.seasons [single_line_text_field]" ||
+      header === "Metafield: custom.franchise [single_line_text_field]" ||
+      header === "Metafield: custom.silhouette [single_line_text_field]" ||
+      header === "Metafield: custom.kids_gender [single_line_text_field]" ||
+      header === "Metafield: custom.ah1_silloute [single_line_text_field]" ||
+      header === "Metafield: custom.ah2_sub_silloutte [single_line_text_field]") {
     return proper(String(value ?? "").trim());
   }
   if (header === "Metafield: custom.masterstyle [single_line_text_field]") {
