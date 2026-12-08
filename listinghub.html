@@ -606,7 +606,12 @@ function build() {
       else { if (bcSeen.has(bc)) { dupBc++; summaryDetails.sI.rows.push(["Duplicate barcode", parent, `${bc} · ${r["article code"]}`]); } bcSeen.add(bc); }
       if (skuSeen.has(r["article code"])) { dupSku++; summaryDetails.sI.rows.push(["Duplicate variant SKU", parent, r["article code"]]); } skuSeen.add(r["article code"]);
       const c = { r, t, parent, title, handle, body, pdp, fr, sz, bc, i }, row = {};
-      HEADERS.forEach((h, k) => { row[h] = formatMappedValue(h, evalMap(MAP[k], c)); }); OUT.push(row);
+      HEADERS.forEach((h, k) => { row[h] = formatMappedValue(h, evalMap(MAP[k], c)); });
+      const plpGender = row["Metafield: custom.plp_gender [single_line_text_field]"];
+      if (plpGender === "Mens" || plpGender === "Womens") {
+        row["Metafield: custom.kids_gender [single_line_text_field]"] = "";
+      }
+      OUT.push(row);
       summaryDetails.sV.rows.push([parent, row["Variant SKU"], row["Option2 Value"], row["Variant Barcodes"]]);
     });
   }
