@@ -176,30 +176,70 @@ function initProductReview() {
       item.prepend(dot);
       return item;
     }));
-    get("status").replaceChildren(...reviewStatuses.map(([label, color]) => {
+    const statusLayout = element("div", undefined, "status-layout");
+    const ring = element("div", undefined, "status-ring");
+    ring.setAttribute("aria-hidden", "true");
+    const center = element("div", undefined, "status-ring-center");
+    center.append(element("strong", number(products.length)), element("small", "Products"));
+    ring.append(center);
+    const key = element("div", undefined, "status-key");
+    const stops = [];
+    let offset = 0;
+    for (const [label, color] of reviewStatuses) {
       const group = products.filter(product => product.status === label);
       const pct = products.length ? group.length * 100 / products.length : 0;
-      return bar(label, group.length, pct, color, () => showProducts(label, group), " · " + pct.toFixed(1) + "%");
-    }));
+      if (group.length) {
+        stops.push(color + " " + offset + "% " + (offset + pct) + "%");
+        offset += pct;
+      }
+      const item = button(undefined, () => showProducts(label, group));
+      const caption = element("span", label), dot = element("i", undefined, "review-dot");
+      dot.style.setProperty("--bar", color);
+      caption.prepend(dot);
+      item.append(caption, element("strong", number(group.length) + " · " + pct.toFixed(1) + "%"));
+      item.disabled = !group.length;
+      key.append(item);
+    }
+    ring.style.background = stops.length === 1 ? stops[0].split(" ")[0] : stops.length ? "conic-gradient(" + stops.join(", ") + ")" : "var(--accent-soft)";
+    statusLayout.append(ring, key);
+    get("status").replaceChildren(statusLayout);
     const seasons = Map.groupBy(products, p => p.season);
     const maxSeason = Math.max(1, ...Array.from(seasons.values(), items => items.length));
-    get("seasons").replaceChildren(...[...seasons].sort(([a], [b]) => a.localeCompare(b)).map(([label, items]) => {
-      const node = element("div", undefined, "season-row");
-      const track = element("div", undefined, "season-track");
-      track.style.width = (items.length * 100 / maxSeason) + "%";
-      for (const [status, color] of reviewStatuses) {
-        const group = items.filter(product => product.status === status);
-        if (!group.length) continue;
-        const segment = button("", () => showProducts(label + " · " + status, group));
-        segment.style.flex = String(group.length);
-        segment.style.setProperty("--bar", color);
-        segment.title = status + " · " + group.length;
-        segment.setAttribute("aria-label", label + " · " + segment.title);
-        track.append(segment);
-      }
-      node.append(button(label + " · " + items.length, () => showProducts(label, items), "season-total"), track);
-      return node;
-    }));
+    const sortedSeasons = [...seasons].sort(([a], [b]) => a.localeCompare(b));
+    const seasonView = get("season-view");
+    function drawSeasons() {
+      const columns = seasonView.value === "columns";
+      get("legend").hidden = columns;
+      get("seasons").classList.toggle("season-columns", columns);
+      get("seasons").replaceChildren(...sortedSeasons.map(([label, items]) => {
+        if (columns) {
+          const column = button(undefined, () => showProducts(label, items), "season-column");
+          const track = element("span", undefined, "season-column-track");
+          const fill = element("span", undefined, "season-column-fill");
+          fill.style.height = (items.length * 100 / maxSeason) + "%";
+          track.append(fill);
+          column.append(element("strong", number(items.length)), track, element("span", label, "season-column-label"));
+          return column;
+        }
+        const node = element("div", undefined, "season-row");
+        const track = element("div", undefined, "season-track");
+        track.style.width = (items.length * 100 / maxSeason) + "%";
+        for (const [status, color] of reviewStatuses) {
+          const group = items.filter(product => product.status === status);
+          if (!group.length) continue;
+          const segment = button("", () => showProducts(label + " · " + status, group));
+          segment.style.flex = String(group.length);
+          segment.style.setProperty("--bar", color);
+          segment.title = status + " · " + group.length;
+          segment.setAttribute("aria-label", label + " · " + segment.title);
+          track.append(segment);
+        }
+        node.append(button(label + " · " + items.length, () => showProducts(label, items), "season-total"), track);
+        return node;
+      }));
+    }
+    seasonView.onchange = drawSeasons;
+    drawSeasons();
 
     const fieldChoices = missing.filter(field => field.available).map(field => {
       const label = element("label"), checkbox = element("input");
@@ -226,15 +266,31 @@ function initProductReview() {
     get("unavailable").textContent = unavailable.length ? "Columns unavailable in this export: " + unavailable.join(", ") : "";
     drawMissing();
     get("duplicate-count").textContent = number(duplicates.length) + " duplicate identifier groups";
-    table(get("duplicates"), ["Check", "Identifier", "Records"], duplicates.map(issue => [
-      button(issue.check, () => detail(issue.check + " · " + issue.value,
-        ["Excel row", "Title", "Handle", "Product ID", "Variant ID", "SKU", "Barcode"],
-        issue.rows.map(row => {
-          const record = rowIndex.get(row);
-          return [String(row), ...["title", "handle", "id", "variant id", "variant sku", "variant barcode"].map(key => record?.get(key))];
-        }))),
-      issue.value, number(issue.count)
-    ]));
+    const duplicateGroups = [...Map.groupBy(duplicates, issue => issue.check)]
+      .sort((a, b) => b[1].length - a[1].length);
+    const maxDuplicates = Math.max(1, ...duplicateGroups.map(([, items]) => items.length));
+    function drawDuplicateTable(items) {
+      table(get("duplicates"), ["Check", "Identifier", "Records"], items.map(issue => [
+        button(issue.check, () => detail(issue.check + " · " + issue.value,
+          ["Excel row", "Title", "Handle", "Product ID", "Variant ID", "SKU", "Barcode"],
+          issue.rows.map(row => {
+            const record = rowIndex.get(row);
+            return [String(row), ...["title", "handle", "id", "variant id", "variant sku", "variant barcode"].map(key => record?.get(key))];
+          }))),
+        issue.value, number(issue.count)
+      ]));
+    }
+    const duplicateChart = get("duplicate-chart");
+    duplicateChart.replaceChildren(...duplicateGroups.map(([label, items]) =>
+      bar(label, items.length, items.length * 100 / maxDuplicates, "#7748a4", event => {
+        const current = event.currentTarget;
+        const selected = current.getAttribute("aria-pressed") === "true";
+        for (const control of duplicateChart.children) control.setAttribute("aria-pressed", "false");
+        if (!selected) current.setAttribute("aria-pressed", "true");
+        drawDuplicateTable(selected ? duplicates : items);
+      })));
+    for (const control of duplicateChart.children) control.setAttribute("aria-pressed", "false");
+    drawDuplicateTable(duplicates);
     get("detail").hidden = true;
     get("results").hidden = false;
   }
