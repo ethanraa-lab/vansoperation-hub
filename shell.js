@@ -17,7 +17,7 @@
   <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
 </svg>`;
   window.PAGES = {
-    dashboard:   { label: "Dashboard",                icon: "home",    href: "index.html",                   desc: "" },
+    dashboard:   { label: "Dashboard",                icon: "home",    href: "workspace.html",                   desc: "" },
     batches:     { label: "Listing Batches",          icon: "layers",  href: "soon.html?p=batches",          desc: "Track every listing batch from SAP and DAM data to Shopify import." },
     hub:         { label: "Vans Listing Hub",         icon: "grid",    href: "listinghub.html",              desc: "Merge SAP and DAM for Matrixify" },
     duplicates:  { label: "Matrixify Duplicate Checker", icon: "layers", href: "duplicates.html", desc: "Check Matrixify exports for duplicate records" },

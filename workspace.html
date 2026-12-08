@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotcom Tools Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css?v=welcome-1">
+<style>
+/* Dashboard styling lives here so the other tools can keep their shared theme. */
+body[data-page="dashboard"]{
+  background:radial-gradient(ellipse at 86% 0,#eef1ff 0,transparent 28rem),#f5f6fa;
+  grid-template-columns:252px minmax(0,1fr);
+}
+main{min-width:0;max-width:1500px;padding:40px clamp(22px,4vw,64px) 60px}
+.top{align-items:center;margin-bottom:25px}
+h1{font-size:clamp(36px,4vw,54px);letter-spacing:-.065em}
+.sub{flex-wrap:wrap;gap:8px 12px}
+.pill{background:#e6eaff;color:#3144aa}
+.top .btn{min-height:44px}
+h2{font-size:19px;font-weight:800;letter-spacing:-.035em;margin:30px 0 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+
+.hero{
+  isolation:isolate;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;gap:24px;padding:clamp(23px,3vw,38px);margin:0 0 15px;color:white;border-radius:22px;
+  background:radial-gradient(ellipse at 95% 5%,#26347a,transparent 58%),linear-gradient(125deg,#0b0f20,#161b39);
+}
+.hero::after{
+  content:"";position:absolute;inset:0 0 0 43%;z-index:-1;opacity:.15;pointer-events:none;
+  background:conic-gradient(#b6c1ff 25%,transparent 0 50%,#b6c1ff 0 75%,transparent 0) 0 0/40px 40px;
+  mask-image:linear-gradient(105deg,transparent,#000);
+}
+.eyebrow{font:700 11px var(--sans);letter-spacing:.15em;text-transform:uppercase;color:#b9c5ff}
+.hero h3{margin:8px 0 4px;font-size:clamp(24px,3.25vw,43px);line-height:1.12;letter-spacing:-.05em}
+.hero p{margin:0;color:#c4cee8}
+.bar{height:7px;border-radius:99px;background:#ffffff29;margin:18px 0 13px;overflow:hidden;max-width:520px}
+.bar i{display:block;height:100%;width:84%;border-radius:99px;background:linear-gradient(90deg,#6477ff,#abb7ff);animation:grow .9s ease-out both}
+.steps,.tags{display:flex;gap:6px;flex-wrap:wrap}
+.step{font-size:12px;font-weight:650;padding:4px 10px;border-radius:99px;border:1px solid #ffffff40;color:#cbd4ee;display:inline-flex;gap:6px;align-items:center}
+.step.done{color:#fff}
+.step.now{background:#e7ebff;color:#233273;border-color:#e7ebff}
+.step svg{width:13px;height:13px}
+.btn.light{background:#fff;color:var(--ink);justify-self:start}
+.btn.light:hover{background:#ecefff}
+
+.kpis,.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi,.tool,.tw{background:var(--card);border:1px solid #e1e5ef;border-radius:16px}
+.kpi{padding:15px 16px;display:grid;grid-template-columns:32px minmax(0,1fr);gap:3px 9px;align-items:center}
+.kpi .ic{width:32px;height:32px;border-radius:9px;background:var(--accent-soft);color:#354bd8;display:grid;place-items:center}
+.kpi p,.tool p{margin:0;color:var(--muted)}
+.kpi strong{grid-column:1/-1;font-size:clamp(27px,3.2vw,37px);font-weight:800;letter-spacing:-.05em;line-height:1.15;font-variant-numeric:tabular-nums}
+.kpi strong em{font-size:14px;font-style:normal;font-weight:650;color:var(--muted);margin-left:4px}
+.kpi small{grid-column:1/-1;color:var(--muted);font-size:12px}
+.tool{padding:16px;display:flex;flex-direction:column;gap:7px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.tool:hover,.tool:focus-visible{transform:translateY(-2px);border-color:#a8b3f4;box-shadow:0 10px 24px -16px #2b398a80}
+.tool .ic{width:38px;height:38px;border-radius:10px;background:#edf0ff;color:#3449ce;display:grid;place-items:center;margin-bottom:3px}
+.tool b{font-size:15px;line-height:1.35;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tool b svg{width:15px;color:#5365cb}
+.tags{margin-top:4px}
+.tag{font:500 11px var(--mono);padding:3px 6px;border-radius:5px;background:#eef0f5;color:#3b4458}
+
+.seg{display:inline-flex;background:#e9ecf6;border-radius:10px;padding:3px}
+.seg button{font:650 12px var(--sans);border:0;background:none;padding:6px 10px;border-radius:7px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#293eb0;box-shadow:0 1px 4px #161f491a}
+.tw{overflow:auto}
+#recent-runs-scroll th{position:sticky;top:0;z-index:1}
+table{width:100%;border-collapse:collapse;min-width:610px}
+th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:11px 15px;border-bottom:1px solid var(--line);background:#f8f9fd}
+td{padding:12px 15px;border-bottom:1px solid #eef0f4}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#f9faff}
+.mono{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.ok{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:var(--ok);background:var(--ok-bg);padding:3px 9px;border-radius:99px}
+.ok::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+@media(max-width:1200px){.kpis,.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){body[data-page="dashboard"]{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:590px){main{padding:23px 16px 38px}.hero{grid-template-columns:1fr;gap:16px}.kpi,.tool{padding:12px}.kpi{grid-template-columns:1fr}.sub{align-items:flex-start}}
+@media(max-width:360px){.tools{grid-template-columns:1fr}}
+.brand-options{display:inline-flex;margin-bottom:14px}
+[data-brand-section][hidden]{display:none}
+.welcome-link{background:#fff;color:var(--accent);border:1px solid var(--line)}
+</style>
+</head>
+<body data-page="dashboard">
+<aside id="side"></aside>
+<main>
+  <div class="top rise">
+    <div>
+      <h1>Workspace</h1>
+      <div class="sub">E-commerce tools for Vans, Timberland, and Columbia.</div>
+    </div>
+    <a class="btn welcome-link" href="index.html?welcome=1">Welcome page</a>
+  </div>
+
+  <div id="brands" class="seg brand-options" role="group" aria-label="Filter by brand">
+    <button type="button" data-brand="all" aria-pressed="true">All brands</button><button type="button" data-brand="vans" aria-pressed="false">Vans</button><button type="button" data-brand="timberland" aria-pressed="false">Timberland</button><button type="button" data-brand="columbia" aria-pressed="false">Columbia</button>
+  </div>
+  <div id="tools"></div>
+  <h2 data-brand-section="vans">Vans</h2>
+  <section class="tools" data-brand-section="vans" aria-label="Vans tools">
+    <a class="tool" href="listinghub.html" data-link="hub"><div class="ic"><svg class="i"><use href="#grid"/></svg></div><b>Vans Listing Hub<svg class="i"><use href="#arrow"/></svg></b><p>Merge SAP and DAM for Matrixify</p></a>
+    <a class="tool" href="collections.html" data-link="collections"><div class="ic"><svg class="i"><use href="#sparkle"/></svg></div><b>Collection Standardizer<svg class="i"><use href="#arrow"/></svg></b><p>Compare MY and SG collection rules and export SG changes</p></a>
+    <a class="tool" href="vans_image.html" data-link="images"><div class="ic"><svg class="i"><use href="#image"/></svg></div><b>Vans Image Workbench<svg class="i"><use href="#arrow"/></svg></b><p>Find and arrange product images</p></a>
+    <a class="tool" href="productfinder.html" data-link="product-detail"><div class="ic"><svg class="i"><use href="#grid"/></svg></div><b>Vans Product Detail<svg class="i"><use href="#arrow"/></svg></b><p>Find Vans titles, descriptions and PDP details</p></a>
+    <a class="tool" href="soon.html?p=sku" data-link="sku"><div class="ic"><svg class="i"><use href="#link"/></svg></div><b>Vans Shopify Stock Sync<svg class="i"><use href="#arrow"/></svg></b><p>Planned · Map and sync with eRetail</p><div class="tags"><span class="tag">MY · M23</span><span class="tag">SG · M18</span></div></a>
+  </section>
+
+  <h2 data-brand-section="timberland">Timberland</h2>
+  <section class="tools" data-brand-section="timberland" aria-label="Timberland tools">
+    <a class="tool" href="https://ethanraa-lab.github.io/timberland-images/" data-link="timberland-images"><div class="ic"><svg class="i"><use href="#image"/></svg></div><b>Image Workbench<svg class="i"><use href="#arrow"/></svg></b><p>Find images by item code · Opens standalone tool</p></a>
+    <a class="tool" href="soon.html?p=timberland-stock" data-link="timberland-stock"><div class="ic"><svg class="i"><use href="#link"/></svg></div><b>Shopify Stock Sync<svg class="i"><use href="#arrow"/></svg></b><p>Planned · Prepare stock-sync files</p></a>
+  </section>
+
+  <h2 data-brand-section="columbia">Columbia</h2>
+  <section class="tools" data-brand-section="columbia" aria-label="Columbia tools">
+    <a class="tool" href="soon.html?p=columbia-images" data-link="columbia-images"><div class="ic"><svg class="i"><use href="#image"/></svg></div><b>Image Workbench<svg class="i"><use href="#arrow"/></svg></b><p>Planned · Find images by item code</p></a>
+    <a class="tool" href="soon.html?p=columbia-stock" data-link="columbia-stock"><div class="ic"><svg class="i"><use href="#link"/></svg></div><b>Shopify Stock Sync<svg class="i"><use href="#arrow"/></svg></b><p>Planned · Prepare stock-sync files</p></a>
+  </section>
+
+  <h2>Shared tools</h2>
+  <section class="tools" aria-label="Shared tools tools">
+    <a class="tool" href="duplicates.html" data-link="duplicates"><div class="ic"><svg class="i"><use href="#layers"/></svg></div><b>Matrixify Duplicate Checker<svg class="i"><use href="#arrow"/></svg></b><p>Check Matrixify exports for duplicate records</p></a>
+  </section>
+
+  <h2>Recent runs
+    <span class="seg" role="group" aria-label="Filter by market">
+      <button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="MY">Malaysia</button><button aria-pressed="false" data-f="SG">Singapore</button>
+    </span>
+  </h2>
+  <div class="tw" id="recent-runs-scroll" tabindex="0" role="region" aria-label="Recent runs">
+    <table>
+      <thead><tr><th>Time (MYT)</th><th>Tool</th><th>Activity</th><th>File</th><th>Market</th><th>Items</th><th>Status</th><th>Duration</th></tr></thead>
+      <tbody id="runs"></tbody>
+    </table>
+  </div>
+  <p><a class="btn" href="soon.html?p=history">View full run history</a></p>
+</main>
+<script src="shell.js?v=welcome-1"></script>
+<script>
+(function () {
+  const brandButtons = Array.from(document.querySelectorAll('[data-brand]'));
+  const brandSections = document.querySelectorAll('[data-brand-section]');
+  function showBrand(selected) {
+    for (const button of brandButtons) button.setAttribute('aria-pressed', String(button.dataset.brand === selected));
+    for (const section of brandSections) section.hidden = selected !== 'all' && section.dataset.brandSection !== selected;
+  }
+  const requestedBrand = new URLSearchParams(location.search).get('brand');
+  showBrand(brandButtons.some(button => button.dataset.brand === requestedBrand) ? requestedBrand : 'all');
+  for (const button of brandButtons) button.addEventListener('click', () => showBrand(button.dataset.brand));
+
+  let flt = "all";
+  const viewport = document.getElementById("recent-runs-scroll");
+  const tbody = document.getElementById("runs");
+  const table = tbody.closest("table");
+  function fitRows() {
+    const fourthRow = tbody.rows[3];
+    viewport.style.maxHeight = fourthRow && tbody.rows.length > 4
+      ? Math.ceil(fourthRow.getBoundingClientRect().bottom - table.getBoundingClientRect().top +
+          viewport.offsetHeight - viewport.clientHeight) + "px"
+      : "";
+  }
+  function render() {
+    Runs.render(tbody, { market: flt });
+    viewport.scrollTop = 0;
+    fitRows();
+  }
+  new ResizeObserver(fitRows).observe(table);
+  window.addEventListener("pageshow", render);
+  window.addEventListener("storage", render);
+  const btns = document.querySelectorAll(".seg button");
+  btns.forEach(b => b.onclick = () => { btns.forEach(x => x.setAttribute("aria-pressed", x === b)); flt = b.dataset.f; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

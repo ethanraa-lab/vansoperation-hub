@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <link rel="stylesheet" href="./shared.css" />
+  <link rel="stylesheet" href="./shared.css?v=welcome-1" />
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1"
@@ -419,6 +419,10 @@
       .workbench .layout { grid-template-columns: minmax(0, 1fr); }
       .workbench .side { position: static; max-height: none; }
     }
+    .workbench { --paper:var(--canvas); --paper-light:var(--card); --paper-line:var(--line); color:var(--text); }
+    .workbench .top h1 { font-family:var(--sans); font-weight:800; }
+    .workbench .upload, .workbench .notice, .workbench .empty { background:var(--accent-soft); border-color:var(--line); color:var(--text); }
+    .workbench #add, .workbench #searchconfig { background:var(--ink); border-color:var(--ink); }
   </style>
 </head>
 <body data-page="images">
@@ -538,7 +542,7 @@
     </div>
   </dialog>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="./shell.js?v=multi-brand-1"></script>
+  <script src="./shell.js?v=welcome-1"></script>
   <script src="./public/app.js?v=regional-images-1"></script>
 </body>
 </html>

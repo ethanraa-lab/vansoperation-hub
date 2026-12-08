@@ -2,10 +2,10 @@
 
 /* Shared by every page: variables, sidebar, page header, buttons. */
 :root{
-  --ink:#0B0D12; --ink-2:#161A24; --canvas:#F2F3F6; --card:#fff; --line:#E2E5EB; --text:#10141F; --muted:#677084;
-  --accent:#3D5AFE; --accent-soft:#E8ECFF; --ok:#0F7A43; --ok-bg:#E3F5EB;
+  --ink:#14213e; --ink-2:#203253; --canvas:#f4f7fc; --card:#fff; --line:#dce5f2; --text:#152441; --muted:#677084;
+  --accent:#214db0; --accent-soft:#eaf0ff; --ok:#0F7A43; --ok-bg:#E3F5EB;
   --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
-;--tint:#E8ECFF;--okbg:#E3F5EB;--warn:#8F5200;--warnbg:#FFF1D6;--bad:#B3261E;--badbg:#FDE7E5}
+;--tint:#eaf0ff;--okbg:#E3F5EB;--warn:#8F5200;--warnbg:#FFF1D6;--bad:#B3261E;--badbg:#FDE7E5}
 *{box-sizing:border-box}
 body{margin:0;background:var(--canvas);color:var(--text);font:14px/1.5 var(--sans);display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh;overflow-y:auto}
 a{color:inherit;text-decoration:none}
@@ -102,3 +102,5 @@ nav a[aria-current=page]::before{display:none}}
   body.sidebar-rail #sidebar-nav { grid-column: 1 / -1; margin-top: 10px; }
   body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav { display: none; }
 }
+
+#sidebar-nav a[aria-current=page] { background:#253d68; }
