@@ -336,13 +336,26 @@ function formatMappedValue(header, value) {
 }
 const evalMap = (m, c) => m.t === "fixed" ? m.v : m.t === "sap" ? (c.r[m.v] ?? "") : m.t === "rule" ? (RULEFN[m.v] || (() => ""))(c) : "";
 
+const FIXED_CHOICES = { Status: ["Active", "Draft", "Unlisted", "Archived"], Published: ["TRUE", "FALSE"] };
 function renderMap() {
   const cols = SAP && SAP[0] ? Object.keys(SAP[0]) : NEED; let shown = 0;
   const rows = MAP.map((m, i) => {
     if (Q && !(m.h + " " + m.t + " " + m.v).toLowerCase().includes(Q)) return ""; shown++;
     const ts = ["blank","fixed","sap","rule"].map(t => `<option ${t === m.t ? "selected" : ""}>${t}</option>`).join("");
     let v = "";
-    if (m.t === "fixed") v = `<input type="text" data-i="${i}" value="${qa(m.v)}">`;
+    if (m.t === "fixed") {
+      const choices = Object.hasOwn(FIXED_CHOICES, m.h) ? FIXED_CHOICES[m.h] : null;
+      if (choices) {
+        const savedValue = String(m.v ?? "");
+        const savedOption = choices.includes(savedValue) ? "" :
+          `<option value="${qa(savedValue)}" selected disabled>${savedValue ? qa(savedValue) + " (saved value)" : "Select a value"}</option>`;
+        v = `<select data-i="${i}" aria-label="${qa(m.h)} value">${savedOption}${choices.map(choice =>
+          `<option value="${choice}" ${choice === savedValue ? "selected" : ""}>${choice}</option>`
+        ).join("")}</select>`;
+      } else {
+        v = `<input type="text" data-i="${i}" value="${qa(m.v)}">`;
+      }
+    }
     else if (m.t === "sap") v = `<select data-i="${i}">${cols.map(c => `<option ${c === m.v ? "selected" : ""}>${qa(c)}</option>`).join("")}</select>`;
     else if (m.t === "rule") v = `<select data-i="${i}">${Object.entries(RULES).map(([k, l]) => `<option value="${k}" ${k === m.v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
     return `<tr data-source="${qa(m.t)}"><td>${esc(m.h.replace(/ \[.*\]/, ""))}</td><td><select data-i="${i}" data-t="1">${ts}</select></td><td>${v}</td></tr>`;
@@ -354,7 +367,8 @@ $("q").oninput = e => { Q = e.target.value.trim().toLowerCase(); renderMap(); };
 $("mapT").addEventListener("change", e => {
   const i = +e.target.dataset.i, m = MAP[i]; if (isNaN(i)) return;
   if (e.target.dataset.t) { m.t = e.target.value;
-    m.v = m.t === "sap" ? "article code" : m.t === "rule" ? "handle" : "";
+    m.v = m.t === "sap" ? "article code" : m.t === "rule" ? "handle" :
+      m.t === "fixed" && Object.hasOwn(FIXED_CHOICES, m.h) ? DEF[m.h][1] : "";
     renderMap();
     $("mapT").querySelector(`select[data-t][data-i="${i}"]`)?.focus({preventScroll:true});
   } else m.v = e.target.value;
