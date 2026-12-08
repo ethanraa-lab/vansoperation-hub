@@ -208,4 +208,4 @@ function initialize() {
   };
 }
 
-if (typeof document !== "undefined") initialize();
+if (typeof document !== "undefined" && document.getElementById("workbook")) initialize();

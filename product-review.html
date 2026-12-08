@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrixify Product Review · Dotcom Tools Hub</title>
+<link rel="stylesheet" href="shared.css?v=welcome-1">
+<style>
+.review-panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;min-width:0}
+.review-panel h2{margin:0 0 8px;font-size:19px}
+.review-grid,.review-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.review-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.review-stats strong{display:block;font-size:28px}
+.review-controls,.review-fields,.review-legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.review-controls label{display:grid;gap:4px;font-weight:700;max-width:100%}
+.review-controls input,.review-controls select{max-width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:white}
+.review-controls .btn{align-self:end}
+.review-message,.review-legend{color:var(--muted)}
+.review-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;width:100%;text-align:left;margin:7px 0;padding:7px;border:1px solid transparent;border-radius:8px;background:white;font:inherit;color:inherit;cursor:pointer}
+.review-bar:hover,.review-bar:focus-visible{background:var(--accent-soft)}
+.review-track,.season-track{display:flex;grid-column:1/-1;height:12px;background:#edf2fa;border-radius:9px}
+.review-fill,.season-track button,.review-dot{background:var(--bar)}
+.review-fill{border-radius:9px}
+.season-track button{min-width:5px;border:0;cursor:pointer;padding:0}
+.season-track button:hover{filter:brightness(.8)}
+.season-track button:first-child{border-radius:9px 0 0 9px}
+.season-track button:last-child{border-radius:0 9px 9px 0}
+.review-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.season-row{margin:11px 0}
+.season-total{border:0;background:transparent;color:var(--accent);font:inherit;cursor:pointer;padding:0 0 5px}
+.review-table{overflow:auto;max-height:380px;border:1px solid var(--line);border-radius:9px}
+.review-table table{width:100%;border-collapse:collapse}
+.review-table th,.review-table td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left}
+.review-table th{position:sticky;top:0;background:var(--canvas);white-space:nowrap}
+.review-table button{font:inherit;color:var(--accent);border:0;background:none;cursor:pointer;text-align:left}
+@media(max-width:760px){.review-grid,.review-stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-page="product-review">
+<aside id="side"></aside>
+<main>
+<header class="top"><div><h1>Matrixify Product Review</h1><p class="sub">Review product status, seasons, and data issues in a Matrixify Products export.</p></div></header>
+<section class="review-panel">
+<h2>Choose a Products export</h2>
+<div class="review-controls">
+<label>Excel or CSV<input id="review-file" type="file" accept=".xlsx,.xls,.csv"></label>
+<label>Worksheet<select id="review-sheet" disabled></select></label>
+<button type="button" class="btn" id="review-run" disabled>Review products</button>
+</div>
+<p id="review-message" class="review-message" role="status">Your file is read in this browser.</p>
+</section>
+<div id="review-results" hidden>
+<div class="review-stats" id="review-stats"></div>
+<div class="review-grid">
+<section class="review-panel"><h2>Product status · Online Store</h2><div id="review-status"></div></section>
+<section class="review-panel"><h2>Products by season</h2><p class="review-message">Select a season or a status segment to review its products.</p><div class="review-legend" id="review-legend"></div><div id="review-seasons"></div></section>
+<section class="review-panel"><h2>Missing data</h2><div class="review-fields" id="review-fields"></div><p id="review-unavailable" class="review-message"></p><div id="review-missing"></div></section>
+<section class="review-panel"><h2>Duplicate identifiers</h2><p id="review-duplicate-count"></p><div class="review-table" id="review-duplicates"></div><p><a href="duplicates.html">Open Duplicate Checker for other sheets</a></p></section>
+</div>
+<section class="review-panel" id="review-detail" tabindex="-1" hidden>
+<h2 id="review-detail-title"></h2><div class="review-table" id="review-detail-table"></div>
+</section>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="shell.js?v=product-review-1"></script>
+<script src="duplicates.js?v=product-review-1"></script>
+<script src="product-review.js"></script>
+</body>
+</html>

@@ -20,6 +20,7 @@
     dashboard:   { label: "Dashboard",                icon: "home",    href: "workspace.html",                   desc: "" },
     batches:     { label: "Listing Batches",          icon: "layers",  href: "soon.html?p=batches",          desc: "Track every listing batch from SAP and DAM data to Shopify import." },
     hub:         { label: "Vans Listing Hub",         icon: "grid",    href: "listinghub.html",              desc: "Merge SAP and DAM for Matrixify" },
+    "product-review": { label: "Matrixify Product Review", icon: "layers", href: "product-review.html", desc: "Review product status, seasons, missing fields, and duplicate identifiers" },
     duplicates:  { label: "Matrixify Duplicate Checker", icon: "layers", href: "duplicates.html", desc: "Check Matrixify exports for duplicate records" },
     collections: { label: "Collection Standardizer",    icon: "sparkle", href: "collections.html",      desc: "Compare MY and SG collection rules and export SG changes" },
     images:      { label: "Vans Image Workbench",     icon: "image",   href: "vans_image.html",           desc: "Find and arrange product images by item code." },
@@ -37,7 +38,7 @@
     ["Vans", ["hub", "collections", "images", "product-detail", "sku"]],
     ["Timberland", ["timberland-images", "timberland-stock"]],
     ["Columbia", ["columbia-images", "columbia-stock"]],
-    ["Shared tools", ["duplicates"]],
+    ["Shared tools", ["product-review", "duplicates"]],
     ["System", ["history", "settings"]]
   ];
   const cur = document.body.dataset.page, P = window.PAGES;
