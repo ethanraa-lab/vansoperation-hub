@@ -131,12 +131,30 @@ html{scroll-behavior:smooth}
 @keyframes home-flow{0%{opacity:0;transform:translateY(0)}30%,70%{opacity:1}100%{opacity:0;transform:translateY(17px)}}
 @media(max-width:860px){.home-hero{grid-template-columns:1fr}.home-flow{justify-self:start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.home-hero *{animation:none!important}.flow-lane span{display:none}}
+
+/* Full-height Home section */
+body[data-page="dashboard"] main{--workspace-gutter:clamp(20px,4vw,62px);max-width:none;padding:0 var(--workspace-gutter) 60px}
+.home-hero{margin-inline:calc(-1 * var(--workspace-gutter));margin-bottom:44px;border-radius:0;min-height:100svh;padding:clamp(28px,6vw,100px);background:#080e1a}
+.home-copy,.home-flow{z-index:1}
+.home-atmosphere{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 65% 55%,#192c50,transparent 68%)}
+.home-atmosphere span{position:absolute;width:64%;height:68%;border-radius:50%;filter:blur(clamp(35px,7vw,100px));opacity:.75;animation:home-aurora 14s ease-in-out infinite alternate;will-change:transform}
+.home-atmosphere span:nth-child(1){top:-27%;left:29%;background:#315cb3}
+.home-atmosphere span:nth-child(2){top:45%;left:47%;background:#145c74;animation-delay:-6s}
+.home-atmosphere span:nth-child(3){top:50%;left:-27%;background:#333b8f;animation-delay:-10s;opacity:.63}
+.home-hero::before{z-index:0;background:radial-gradient(circle,#a5c4ff44 1px,transparent 1.5px) 0 0/25px 25px;mask-image:radial-gradient(ellipse at 72% 51%,#000,transparent 77%);animation:home-grid 12s linear infinite}
+.home-flow{padding:clamp(12px,2vw,24px);border:1px solid #b9d3ff42;border-radius:20px;background:#101d35bd;box-shadow:0 24px 65px #03081766;backdrop-filter:blur(12px)}
+.flow-lane span{animation-iteration-count:infinite}
+@keyframes home-aurora{from{transform:translate3d(-9%,-10%,0) scale(.91)}to{transform:translate3d(15%,13%,0) scale(1.21)}}
+@keyframes home-grid{to{background-position:50px 25px}}
+@media(max-width:860px){.home-hero{gap:26px;align-content:center;padding-block:46px}}
+@media(prefers-reduced-motion:reduce){.home-hero::before{animation:none}}
 </style>
 </head>
 <body data-page="dashboard">
 <aside id="side"></aside>
 <main>
   <section class="home-hero" id="home" aria-labelledby="home-title">
+    <div class="home-atmosphere" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="home-copy">
       <p class="home-brands"><span>Vans</span><span>Timberland</span><span>Columbia</span></p>
       <h1 id="home-title">Less manual work.<br><em>More ready to go.</em></h1>
@@ -159,7 +177,7 @@ html{scroll-behavior:smooth}
       </div>
     </figure>
   </section>
-  <header class="top" id="workspace">
+  <header class="top" id="workspace" tabindex="-1">
     <div><h2 class="workspace-title">Workspace</h2><p class="sub">E-commerce tools for Vans, Timberland, and Columbia.</p></div>
     <button type="button" class="btn workspace-help" data-guide="overview"><span aria-hidden="true">?</span> How to use</button>
   </header>
@@ -265,7 +283,7 @@ html{scroll-behavior:smooth}
     <footer class="guide-foot"><form method="dialog"><button type="submit">Close</button></form><a id="guide-action" class="btn" hidden></a></footer>
   </dialog>
 </main>
-<script src="shell.js?v=sidebar-glass-1"></script>
+<script src="shell.js?v=hero-home-2"></script>
 <script>
 (function () {
   const guides = {
