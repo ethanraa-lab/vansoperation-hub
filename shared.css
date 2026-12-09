@@ -187,7 +187,7 @@ body.sidebar-rail #side::before { content:""; position:absolute; z-index:-1; ins
 body.sidebar-rail #side::before { background:rgba(5,5,5,.97); }
 #side .nav-brand-row #sidebar-pin { background:#242424; border-color:#383838; }
 #side .nav-brand-row #sidebar-pin:hover { background:#353535; }
-#sidebar-nav a[aria-current=page], #sidebar-nav details:has([aria-current=page]) > summary { background:#fff; color:#101010; }
+#sidebar-nav a[aria-current=page], #sidebar-nav details:has([aria-current=page]) > summary { background:rgba(255,255,255,.88); color:#101010; }
 #sidebar-nav a[aria-current=page] .i, #sidebar-nav details:has([aria-current=page]) > summary .i { color:#101010; }
 #sidebar-nav details:has([aria-current=page]) > summary .nav-chevron { border-color:#101010; }
 @media (min-width:901px) {
@@ -202,5 +202,5 @@ body.sidebar-rail #side::before { background:rgba(5,5,5,.97); }
   body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav > a:hover,
   body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav summary:hover { background:#353535; }
   body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav > a[aria-current=page],
-  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav details:has([aria-current=page]) > summary { background:#fff; }
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav details:has([aria-current=page]) > summary { background:rgba(255,255,255,.88); }
 }
