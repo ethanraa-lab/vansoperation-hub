@@ -17,7 +17,7 @@
   <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
 </svg>`;
   window.PAGES = {
-    dashboard:   { label: "Dashboard",                icon: "home",    href: "workspace.html#workspace",                   desc: "" },
+    dashboard:   { label: "Dashboard",                icon: "grid",    href: "workspace.html#workspace",                   desc: "" },
     batches:     { label: "Listing Batches",          icon: "layers",  href: "soon.html?p=batches",          desc: "Track every listing batch from SAP and DAM data to Shopify import." },
     hub:         { label: "Vans Listing Hub",         icon: "grid",    href: "listinghub.html",              desc: "Merge SAP and DAM for Matrixify" },
     "product-review": { label: "Matrixify Product Review", icon: "layers", href: "product-review.html", desc: "Review product status, seasons, missing fields, and duplicate identifiers" },
@@ -44,10 +44,12 @@
   const planned = new Set(["columbia-images", "marketplace-stock"]);
   const stockPages = ["sku", "timberland-stock", "columbia-stock"];
   const cur = document.body.dataset.page, P = window.PAGES;
-  const active = stockPages.includes(cur) ? "marketplace-stock" : cur;
-  document.body.insertAdjacentHTML("afterbegin", ICONS);
+  const sectionPage = cur === "dashboard";
+  const active = sectionPage ? (location.hash && location.hash !== "#home" ? "dashboard" : "home") :
+    stockPages.includes(cur) ? "marketplace-stock" : cur;
+  document.body.insertAdjacentHTML("afterbegin", sectionPage ? ICONS.replace('id="home"', 'id="nav-home"') : ICONS);
   const side = document.getElementById("side");
-  const icon = name => `<svg class="i" aria-hidden="true"><use href="#${name}"/></svg>`;
+  const icon = name => `<svg class="i" aria-hidden="true"><use href="#${sectionPage && name === "home" ? "nav-home" : name}"/></svg>`;
   const link = (id, label = P[id].label) =>
     `<a href="${P[id].href}" title="${label}" aria-label="${label}${planned.has(id) ? ", planned" : ""}"${id === active ? ' aria-current="page"' : ""}>${icon(P[id].icon)}<span class="sidebar-label">${label}</span>${planned.has(id) ? '<small class="sidebar-label nav-planned">Planned</small>' : ""}</a>`;
   if (side) {
@@ -129,9 +131,10 @@
     window.addEventListener("pageshow", restorePin);
   }
 
-  if (side && cur === "dashboard") {
-    const home = side.querySelector('a[href="workspace.html#home"]');
-    const workspace = side.querySelector('a[href="workspace.html#workspace"]');
+  if (side && sectionPage) {
+    const nav = side.querySelector("#sidebar-nav");
+    const home = nav.querySelector('a[href="workspace.html#home"]');
+    const workspace = nav.querySelector('a[href="workspace.html#workspace"]');
     function syncSectionLink() {
       const inHome = !location.hash || location.hash === "#home";
       home.removeAttribute("aria-current");
