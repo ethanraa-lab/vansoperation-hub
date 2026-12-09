@@ -74,18 +74,7 @@
 
     const desktop = matchMedia("(min-width: 901px)");
     const groups = [...side.querySelectorAll(".nav-group")];
-    const rail = () => desktop.matches && !document.body.matches(".sidebar-pinned, .sidebar-hover-open");
-    function setHoverOpen(open) {
-      const classes = document.body.classList;
-      if (classes.contains("sidebar-hover-open") === open) return;
-      classes.toggle("sidebar-hover-open", open);
-      syncGroups();
-    }
-    side.addEventListener("pointermove", event => {
-      if (event.pointerType === "mouse" && rail() &&
-          !event.target.closest("a, button, summary, .nav-children")) setHoverOpen(true);
-    });
-    side.addEventListener("pointerleave", () => setHoverOpen(false));
+    const rail = () => desktop.matches && !document.body.classList.contains("sidebar-pinned");
     function syncGroups() {
       for (const group of groups) group.open = !rail() && Boolean(group.querySelector('[aria-current="page"]'));
     }
@@ -115,13 +104,9 @@
     document.addEventListener("pointerdown", event => {
       if (rail() && !event.target.closest(".nav-group")) for (const group of groups) group.open = false;
     });
-    desktop.addEventListener("change", () => {
-      setHoverOpen(false);
-      syncGroups();
-    });
+    desktop.addEventListener("change", syncGroups);
 
     function setPinned(pinned) {
-      document.body.classList.remove("sidebar-hover-open");
       document.body.classList.toggle("sidebar-pinned", pinned);
       pin.setAttribute("aria-pressed", String(pinned));
       pin.title = pinned ? "Unpin sidebar" : "Keep sidebar expanded";
