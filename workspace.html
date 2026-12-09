@@ -9,58 +9,45 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared.css?v=sidebar-glass-1">
 <style>
-/* Dashboard styling lives here so the other tools can keep their shared theme. */
-body[data-page="dashboard"]{
-  background:radial-gradient(ellipse at 86% 0,#eef1ff 0,transparent 28rem),#f5f6fa;
-  grid-template-columns:252px minmax(0,1fr);
-}
-main{min-width:0;max-width:1500px;padding:40px clamp(22px,4vw,64px) 60px}
-.top{align-items:center;margin-bottom:25px}
-h1{font-size:clamp(36px,4vw,54px);letter-spacing:-.065em}
-.sub{flex-wrap:wrap;gap:8px 12px}
-.pill{background:#e6eaff;color:#3144aa}
-.top .btn{min-height:44px}
-h2{font-size:19px;font-weight:800;letter-spacing:-.035em;margin:30px 0 12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
-
-.hero{
-  isolation:isolate;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;
-  align-items:end;gap:24px;padding:clamp(23px,3vw,38px);margin:0 0 15px;color:white;border-radius:22px;
-  background:radial-gradient(ellipse at 95% 5%,#26347a,transparent 58%),linear-gradient(125deg,#0b0f20,#161b39);
-}
-.hero::after{
-  content:"";position:absolute;inset:0 0 0 43%;z-index:-1;opacity:.15;pointer-events:none;
-  background:conic-gradient(#b6c1ff 25%,transparent 0 50%,#b6c1ff 0 75%,transparent 0) 0 0/40px 40px;
-  mask-image:linear-gradient(105deg,transparent,#000);
-}
-.eyebrow{font:700 11px var(--sans);letter-spacing:.15em;text-transform:uppercase;color:#b9c5ff}
-.hero h3{margin:8px 0 4px;font-size:clamp(24px,3.25vw,43px);line-height:1.12;letter-spacing:-.05em}
-.hero p{margin:0;color:#c4cee8}
-.bar{height:7px;border-radius:99px;background:#ffffff29;margin:18px 0 13px;overflow:hidden;max-width:520px}
-.bar i{display:block;height:100%;width:84%;border-radius:99px;background:linear-gradient(90deg,#6477ff,#abb7ff);animation:grow .9s ease-out both}
-.steps,.tags{display:flex;gap:6px;flex-wrap:wrap}
-.step{font-size:12px;font-weight:650;padding:4px 10px;border-radius:99px;border:1px solid #ffffff40;color:#cbd4ee;display:inline-flex;gap:6px;align-items:center}
-.step.done{color:#fff}
-.step.now{background:#e7ebff;color:#233273;border-color:#e7ebff}
-.step svg{width:13px;height:13px}
-.btn.light{background:#fff;color:var(--ink);justify-self:start}
-.btn.light:hover{background:#ecefff}
-
-.kpis,.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.kpi,.tool,.tw{background:var(--card);border:1px solid #e1e5ef;border-radius:16px}
-.kpi{padding:15px 16px;display:grid;grid-template-columns:32px minmax(0,1fr);gap:3px 9px;align-items:center}
-.kpi .ic{width:32px;height:32px;border-radius:9px;background:var(--accent-soft);color:#354bd8;display:grid;place-items:center}
-.kpi p,.tool p{margin:0;color:var(--muted)}
-.kpi strong{grid-column:1/-1;font-size:clamp(27px,3.2vw,37px);font-weight:800;letter-spacing:-.05em;line-height:1.15;font-variant-numeric:tabular-nums}
-.kpi strong em{font-size:14px;font-style:normal;font-weight:650;color:var(--muted);margin-left:4px}
-.kpi small{grid-column:1/-1;color:var(--muted);font-size:12px}
-.tool{padding:16px;display:flex;flex-direction:column;gap:7px;transition:transform .18s,box-shadow .18s,border-color .18s}
-.tool:hover,.tool:focus-visible{transform:translateY(-2px);border-color:#a8b3f4;box-shadow:0 10px 24px -16px #2b398a80}
-.tool .ic{width:38px;height:38px;border-radius:10px;background:#edf0ff;color:#3449ce;display:grid;place-items:center;margin-bottom:3px}
-.tool b{font-size:15px;line-height:1.35;display:flex;justify-content:space-between;align-items:center;gap:6px}
-.tool b svg{width:15px;color:#5365cb}
-.tags{margin-top:4px}
-.tag{font:500 11px var(--mono);padding:3px 6px;border-radius:5px;background:#eef0f5;color:#3b4458}
-
+body[data-page="dashboard"]{background:#f3f5f9}
+body[data-page="dashboard"] main{min-width:0;max-width:1550px;padding:38px clamp(20px,4vw,62px) 60px}
+.top{align-items:flex-start;margin-bottom:32px}
+h1{font-size:clamp(34px,4vw,50px);letter-spacing:-.055em}
+.sub{margin:8px 0 0}
+.workspace-help{background:#fff;color:var(--accent);border:1px solid currentColor}
+.workspace-help span{display:grid;place-items:center;background:var(--accent);color:white;width:21px;height:21px;border-radius:50%}
+.tool-section{margin:0 0 32px;scroll-margin-top:18px}
+.tool-section header{margin-bottom:13px}
+h2{font-size:22px;font-weight:800;letter-spacing:-.035em;margin:0 0 5px}
+.tool-section h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tool-section h2 small{font-size:12px;letter-spacing:0;font-weight:650;color:var(--muted)}
+.tool-section header p,.tool p,.runs-tools p{margin:0;color:var(--muted)}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.tool,.runs-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 9px #18254a09}
+.tool{padding:17px;min-width:0;min-height:209px;display:flex;flex-direction:column;gap:7px;transition:box-shadow .18s,border-color .18s}
+.tool:hover,.tool:focus-within,.tool.brand-target{border-color:#aabce3;box-shadow:0 8px 20px #18254a13}
+.tool-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.tool .ic{width:41px;height:41px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.tool h3{margin:0;font-size:16px;line-height:1.35;letter-spacing:-.025em}
+.availability{padding:4px 9px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+.availability.ready{background:var(--ok-bg);color:var(--ok)}
+.availability.planned{background:#e8edf4;color:#35445c}
+.tool-brand,.standalone{color:var(--muted);font-size:12px;font-weight:700}
+.tool-brand::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--brand-dot)}
+.vans{--brand-dot:#c42339}.timberland{--brand-dot:#a96716}.columbia{--brand-dot:#2a6ac9}
+.tool footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:11px;border-top:1px solid var(--line)}
+.tool p,.tool .standalone{margin-bottom:6px}
+.tool footer a,.guide-button,.history-link a{display:inline-flex;align-items:center;gap:6px;font:750 13px var(--sans);color:var(--accent)}
+.guide-button{cursor:pointer;border:0;background:none;color:var(--muted);padding:4px 0}
+.tool footer a:hover,.guide-button:hover,.history-link a:hover{text-decoration:underline}
+.runs-card{padding:15px;margin-top:12px}
+.runs-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.history-link{margin:12px 0 0}
+#tool-guide{width:min(480px,calc(100% - 32px));padding:22px;border:1px solid var(--line);border-radius:16px;color:var(--text);box-shadow:0 16px 46px #07193030}
+#tool-guide::backdrop{background:#11203870}
+#tool-guide form{float:right;margin-left:10px}
+#tool-guide button{border:1px solid var(--line);border-radius:8px;background:white;color:var(--text);font:inherit;cursor:pointer}
+#tool-guide li + li{margin-top:8px}
 .seg{display:inline-flex;background:#e9ecf6;border-radius:10px;padding:3px}
 .seg button{font:650 12px var(--sans);border:0;background:none;padding:6px 10px;border-radius:7px;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed=true]{background:#fff;color:#293eb0;box-shadow:0 1px 4px #161f491a}
@@ -74,82 +61,208 @@ tbody tr:hover td{background:#f9faff}
 .mono{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
 .ok{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:var(--ok);background:var(--ok-bg);padding:3px 9px;border-radius:99px}
 .ok::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-@media(max-width:1200px){.kpis,.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.tw{border:1px solid var(--line);border-radius:10px}
+@media(max-width:1100px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){body[data-page="dashboard"]{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:590px){main{padding:23px 16px 38px}.hero{grid-template-columns:1fr;gap:16px}.kpi,.tool{padding:12px}.kpi{grid-template-columns:1fr}.sub{align-items:flex-start}}
-@media(max-width:360px){.tools{grid-template-columns:1fr}}
-.brand-options{display:inline-flex;margin-bottom:14px}
-[data-brand-section][hidden]{display:none}
-.welcome-link{background:#fff;color:var(--accent);border:1px solid var(--line)}
+@media(max-width:620px){.tools{grid-template-columns:1fr}.top{margin-bottom:24px}}
+@media(prefers-reduced-motion:reduce){.tool{transition:none}}
 </style>
 </head>
 <body data-page="dashboard">
 <aside id="side"></aside>
 <main>
-  <div class="top rise">
-    <div>
-      <h1>Workspace</h1>
-      <div class="sub">E-commerce tools for Vans, Timberland, and Columbia.</div>
+  <header class="top">
+    <div><h1>Workspace</h1><p class="sub">E-commerce tools for Vans, Timberland, and Columbia.</p></div>
+    <button type="button" class="btn workspace-help" data-guide="overview"><span aria-hidden="true">?</span> How to use</button>
+  </header>
+  <div id="tools">
+  <section class="tool-section"  aria-labelledby="group-0">
+    <header><h2 id="group-0"><svg class="i" aria-hidden="true"><use href="#layers"/></svg> Shopify <small>5 tools</small></h2><p>Prepare and check products, collections, and details for the Shopify stores.</p></header>
+    <div class="tools">
+      <article class="tool" data-brand-card="vans">
+        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#grid"/></svg></span><span class="availability ready">✓ Ready to use</span></div>
+        <h3>Vans Listing Hub</h3><span class="tool-brand vans">Vans</span>
+        <p>Merge SAP and DAM for Matrixify.</p>
+        <footer><button type="button" class="guide-button" data-guide="hub" aria-label="How to use Vans Listing Hub"><span aria-hidden="true">ⓘ</span> How to use</button><a href="listinghub.html" data-link="hub" aria-label="Open Vans Listing Hub">Open <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+      </article>
+      <article class="tool">
+        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#layers"/></svg></span><span class="availability ready">✓ Ready to use</span></div>
+        <h3>Collection Standardizer</h3>
+        <p>Compare MY and SG collection rules and export SG changes.</p>
+        <footer><button type="button" class="guide-button" data-guide="collections" aria-label="How to use Collection Standardizer"><span aria-hidden="true">ⓘ</span> How to use</button><a href="collections.html" data-link="collections" aria-label="Open Collection Standardizer">Open <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+      </article>
+      <article class="tool" data-brand-card="vans">
+        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#grid"/></svg></span><span class="availability ready">✓ Ready to use</span></div>
+        <h3>Vans Product Detail</h3><span class="tool-brand vans">Vans</span>
+        <p>Find Vans titles, descriptions, and PDP details.</p>
+        <footer><button type="button" class="guide-button" data-guide="product-detail" aria-label="How to use Vans Product Detail"><span aria-hidden="true">ⓘ</span> How to use</button><a href="productfinder.html" data-link="product-detail" aria-label="Open Vans Product Detail">Open <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+      </article>
+      <article class="tool">
+        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#done"/></svg></span><span class="availability ready">✓ Ready to use</span></div>
+        <h3>Matrixify Product Review</h3>
+        <p>Review product status, seasons, missing fields, and duplicate identifiers.</p>
+        <footer><button type="button" class="guide-button" data-guide="product-review" aria-label="How to use Matrixify Product Review"><span aria-hidden="true">ⓘ</span> How to use</button><a href="product-review.html" data-link="product-review" aria-label="Open Matrixify Product Review">Open <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+      </article>
+      <article class="tool">
+        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#layers"/></svg></span><span class="availability ready">✓ Ready to use</span></div>
+        <h3>Matrixify Duplicate Checker</h3>
+        <p>Check Matrixify exports for duplicate records.</p>
+        <footer><button type="button" class="guide-button" data-guide="duplicates" aria-label="How to use Matrixify Duplicate Checker"><span aria-hidden="true">ⓘ</span> How to use</button><a href="duplicates.html" data-link="duplicates" aria-label="Open Matrixify Duplicate Checker">Open <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+      </article>
     </div>
-    <a class="btn welcome-link" href="index.html?welcome=1">Welcome page</a>
+  </section>
+  <section class="tool-section" id="brands" aria-labelledby="group-1">
+    <header><h2 id="group-1"><svg class="i" aria-hidden="true"><use href="#image"/></svg> Image Workbench <small>3 tools</small></h2><p>Find and arrange product images by item code. One workbench for each brand.</p></header>
+    <div class="tools">
+      <article class="tool" data-brand-card="vans">
+        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#image"/></svg></span><span class="availability ready">✓ Ready to use</span></div>
+        <h3>Vans Image Workbench</h3><span class="tool-brand vans">Vans</span>
+        <p>Find and arrange Vans product images.</p>
+        <footer><button type="button" class="guide-button" data-guide="images" aria-label="How to use Vans Image Workbench"><span aria-hidden="true">ⓘ</span> How to use</button><a href="vans_image.html" data-link="images" aria-label="Open Vans Image Workbench">Open <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+      </article>
+      <article class="tool" data-brand-card="timberland">
+        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#image"/></svg></span><span class="availability ready">✓ Ready to use</span></div>
+        <h3>Timberland Image Workbench</h3><span class="tool-brand timberland">Timberland</span>
+        <p>Find Timberland images by item code.</p><small class="standalone">Opens as a separate tool</small>
+        <footer><button type="button" class="guide-button" data-guide="timberland-images" aria-label="How to use Timberland Image Workbench"><span aria-hidden="true">ⓘ</span> How to use</button><a href="https://ethanraa-lab.github.io/timberland-images/" data-link="timberland-images" aria-label="Open Timberland Image Workbench">Open <span aria-hidden="true">↗</span></a></footer>
+      </article>
+      <article class="tool" data-brand-card="columbia">
+        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#image"/></svg></span><span class="availability planned">Planned</span></div>
+        <h3>Columbia Image Workbench</h3><span class="tool-brand columbia">Columbia</span>
+        <p>Find Columbia images by item code.</p>
+        <footer><button type="button" class="guide-button" data-guide="columbia-images" aria-label="How to use Columbia Image Workbench"><span aria-hidden="true">ⓘ</span> How to use</button><a href="soon.html?p=columbia-images" data-link="columbia-images" aria-label="View plan for Columbia Image Workbench">View plan <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+      </article>
+    </div>
+  </section>
+  <section class="tool-section"  aria-labelledby="group-2">
+    <header><h2 id="group-2"><svg class="i" aria-hidden="true"><use href="#link"/></svg> Shared tools <small>1 tool</small></h2><p>Tools used across brands.</p></header>
+    <div class="tools">
+      <article class="tool">
+        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#link"/></svg></span><span class="availability planned">Planned</span></div>
+        <h3>Marketplace Stock Sync</h3>
+        <p>Prepare stock-sync files from marketplace exports.</p>
+        <footer><button type="button" class="guide-button" data-guide="marketplace-stock" aria-label="How to use Marketplace Stock Sync"><span aria-hidden="true">ⓘ</span> How to use</button><a href="soon.html?p=marketplace-stock" data-link="marketplace-stock" aria-label="View plan for Marketplace Stock Sync">View plan <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+      </article>
+    </div>
+  </section>
   </div>
-
-  <div id="brands" class="seg brand-options" role="group" aria-label="Filter by brand">
-    <button type="button" data-brand="all" aria-pressed="true">All brands</button><button type="button" data-brand="vans" aria-pressed="false">Vans</button><button type="button" data-brand="timberland" aria-pressed="false">Timberland</button><button type="button" data-brand="columbia" aria-pressed="false">Columbia</button>
-  </div>
-  <div id="tools"></div>
-  <h2 data-brand-section="vans">Vans</h2>
-  <section class="tools" data-brand-section="vans" aria-label="Vans tools">
-    <a class="tool" href="listinghub.html" data-link="hub"><div class="ic"><svg class="i"><use href="#grid"/></svg></div><b>Vans Listing Hub<svg class="i"><use href="#arrow"/></svg></b><p>Merge SAP and DAM for Matrixify</p></a>
-    <a class="tool" href="collections.html" data-link="collections"><div class="ic"><svg class="i"><use href="#sparkle"/></svg></div><b>Collection Standardizer<svg class="i"><use href="#arrow"/></svg></b><p>Compare MY and SG collection rules and export SG changes</p></a>
-    <a class="tool" href="vans_image.html" data-link="images"><div class="ic"><svg class="i"><use href="#image"/></svg></div><b>Vans Image Workbench<svg class="i"><use href="#arrow"/></svg></b><p>Find and arrange product images</p></a>
-    <a class="tool" href="productfinder.html" data-link="product-detail"><div class="ic"><svg class="i"><use href="#grid"/></svg></div><b>Vans Product Detail<svg class="i"><use href="#arrow"/></svg></b><p>Find Vans titles, descriptions and PDP details</p></a>
-    <a class="tool" href="soon.html?p=sku" data-link="sku"><div class="ic"><svg class="i"><use href="#link"/></svg></div><b>Vans Shopify Stock Sync<svg class="i"><use href="#arrow"/></svg></b><p>Planned · Map and sync with eRetail</p><div class="tags"><span class="tag">MY · M23</span><span class="tag">SG · M18</span></div></a>
-  </section>
-
-  <h2 data-brand-section="timberland">Timberland</h2>
-  <section class="tools" data-brand-section="timberland" aria-label="Timberland tools">
-    <a class="tool" href="https://ethanraa-lab.github.io/timberland-images/" data-link="timberland-images"><div class="ic"><svg class="i"><use href="#image"/></svg></div><b>Image Workbench<svg class="i"><use href="#arrow"/></svg></b><p>Find images by item code · Opens standalone tool</p></a>
-    <a class="tool" href="soon.html?p=timberland-stock" data-link="timberland-stock"><div class="ic"><svg class="i"><use href="#link"/></svg></div><b>Shopify Stock Sync<svg class="i"><use href="#arrow"/></svg></b><p>Planned · Prepare stock-sync files</p></a>
-  </section>
-
-  <h2 data-brand-section="columbia">Columbia</h2>
-  <section class="tools" data-brand-section="columbia" aria-label="Columbia tools">
-    <a class="tool" href="soon.html?p=columbia-images" data-link="columbia-images"><div class="ic"><svg class="i"><use href="#image"/></svg></div><b>Image Workbench<svg class="i"><use href="#arrow"/></svg></b><p>Planned · Find images by item code</p></a>
-    <a class="tool" href="soon.html?p=columbia-stock" data-link="columbia-stock"><div class="ic"><svg class="i"><use href="#link"/></svg></div><b>Shopify Stock Sync<svg class="i"><use href="#arrow"/></svg></b><p>Planned · Prepare stock-sync files</p></a>
-  </section>
-
-  <h2>Shared tools</h2>
-  <section class="tools" aria-label="Shared tools tools">
-    <a class="tool" href="product-review.html" data-link="product-review"><div class="ic"><svg class="i"><use href="#layers"/></svg></div><b>Matrixify Product Review<svg class="i"><use href="#arrow"/></svg></b><p>Review product status, seasons, missing fields, and duplicate identifiers</p></a>
-    <a class="tool" href="duplicates.html" data-link="duplicates"><div class="ic"><svg class="i"><use href="#layers"/></svg></div><b>Matrixify Duplicate Checker<svg class="i"><use href="#arrow"/></svg></b><p>Check Matrixify exports for duplicate records</p></a>
-  </section>
-
-  <h2>Recent runs
+  <section class="recent-runs" aria-labelledby="recent-title"><h2 id="recent-title">Recent runs</h2>
+  <div class="runs-card">
+    <div class="runs-tools"><p>The latest activity from the tools, newest first.</p>
     <span class="seg" role="group" aria-label="Filter by market">
       <button aria-pressed="true" data-f="all">All</button><button aria-pressed="false" data-f="MY">Malaysia</button><button aria-pressed="false" data-f="SG">Singapore</button>
-    </span>
-  </h2>
+    </span></div>
   <div class="tw" id="recent-runs-scroll" tabindex="0" role="region" aria-label="Recent runs">
     <table>
       <thead><tr><th>Time (MYT)</th><th>Tool</th><th>Activity</th><th>File</th><th>Market</th><th>Items</th><th>Status</th><th>Duration</th></tr></thead>
       <tbody id="runs"></tbody>
     </table>
   </div>
-  <p><a class="btn" href="soon.html?p=history">View full run history</a></p>
+  <p class="history-link"><a href="soon.html?p=history">View full run history →</a></p>
+  </div></section>
+  <dialog id="tool-guide" aria-labelledby="guide-title"><form method="dialog"><button type="submit" aria-label="Close guide" autofocus>×</button></form><h2 id="guide-title"></h2><ol id="guide-steps"></ol></dialog>
 </main>
 <script src="shell.js?v=sidebar-glass-1"></script>
 <script>
 (function () {
-  const brandButtons = Array.from(document.querySelectorAll('[data-brand]'));
-  const brandSections = document.querySelectorAll('[data-brand-section]');
-  function showBrand(selected) {
-    for (const button of brandButtons) button.setAttribute('aria-pressed', String(button.dataset.brand === selected));
-    for (const section of brandSections) section.hidden = selected !== 'all' && section.dataset.brandSection !== selected;
+  const guides = {
+  "overview": [
+    "How to use the workspace",
+    [
+      "Choose a tool under Shopify, Image Workbench, or Shared tools.",
+      "Use the guide on each card to check the inputs and workflow.",
+      "Review your latest activity under Recent runs."
+    ]
+  ],
+  "hub": [
+    "Vans Listing Hub",
+    [
+      "Upload the SAP export and DAM files.",
+      "Check the column mappings and review the generated products.",
+      "Download the Matrixify workbook."
+    ]
+  ],
+  "collections": [
+    "Collection Standardizer",
+    [
+      "Upload the MY and SG Matrixify Collections exports.",
+      "Compare the rules and select the changes to apply to SG.",
+      "Preview and export the selected changes."
+    ]
+  ],
+  "product-detail": [
+    "Vans Product Detail",
+    [
+      "Provide item codes and parent SKUs, then configure your search source.",
+      "Run the search and review the matched product details.",
+      "Export the content you need."
+    ]
+  ],
+  "product-review": [
+    "Matrixify Product Review",
+    [
+      "Upload a Matrixify Products export and select the worksheet.",
+      "Run the review, then select a chart segment or finding to see the affected rows."
+    ]
+  ],
+  "duplicates": [
+    "Matrixify Duplicate Checker",
+    [
+      "Upload an Excel or CSV export and choose a worksheet.",
+      "Run the duplicate check, then review the identifiers and row numbers.",
+      "Download the findings report."
+    ]
+  ],
+  "images": [
+    "Vans Image Workbench",
+    [
+      "Paste VN codes or upload a catalog.",
+      "Search for images, then choose the hero image and arrange the remaining views.",
+      "Preview and export the image rows."
+    ]
+  ],
+  "timberland-images": [
+    "Timberland Image Workbench",
+    [
+      "Open the standalone Timberland workbench.",
+      "Provide Timberland item codes, review the images, and export the results."
+    ]
+  ],
+  "columbia-images": [
+    "Columbia Image Workbench",
+    [
+      "Open the plan to see what is intended for Columbia item-code lookup."
+    ]
+  ],
+  "marketplace-stock": [
+    "Marketplace Stock Sync",
+    [
+      "Open the plan to see the proposed stock-sync tools by brand."
+    ]
+  ]
+};
+  const dialog = document.getElementById("tool-guide");
+  for (const button of document.querySelectorAll("[data-guide]")) {
+    button.addEventListener("click", () => {
+      const [title, steps] = guides[button.dataset.guide];
+      document.getElementById("guide-title").textContent = title;
+      document.getElementById("guide-steps").replaceChildren(...steps.map(step => {
+        const row = document.createElement("li");
+        row.textContent = step;
+        return row;
+      }));
+      dialog.showModal();
+    });
   }
-  const requestedBrand = new URLSearchParams(location.search).get('brand');
-  showBrand(brandButtons.some(button => button.dataset.brand === requestedBrand) ? requestedBrand : 'all');
-  for (const button of brandButtons) button.addEventListener('click', () => showBrand(button.dataset.brand));
+  const brand = new URLSearchParams(location.search).get("brand");
+  if (location.hash === "#brands" && ["vans", "timberland", "columbia"].includes(brand)) {
+    const card = [...document.querySelectorAll("#brands [data-brand-card]")].find(item => item.dataset.brandCard === brand);
+    if (card) {
+      card.classList.add("brand-target");
+      requestAnimationFrame(() => card.scrollIntoView({block: "nearest"}));
+    }
+  }
 
   let flt = "all";
   const viewport = document.getElementById("recent-runs-scroll");
