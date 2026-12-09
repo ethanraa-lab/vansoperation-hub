@@ -381,10 +381,26 @@
       padding: clamp(16px, 3vw, 36px);
     }
     .workbench .image-heading {
-      padding: 4px 0 22px;
-      margin: 0 0 20px;
+      padding: 0 0 14px;
+      margin: 0 0 16px;
       border-bottom: 1px solid var(--paper-line);
-      align-items: end;
+      align-items: center;
+    }
+    .image-brand {
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 2vw, 20px);
+      min-width: 0;
+    }
+    .image-brand img {
+      width: clamp(68px, 9vw, 108px);
+      height: auto;
+      flex: none;
+    }
+    .workbench .image-heading .image-brand p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
     }
     .image-heading h1, .workbench .empty h2 {
       font-family: Georgia, "Times New Roman", serif;
@@ -392,7 +408,7 @@
       letter-spacing: -.04em;
       line-height: 1.05;
     }
-    .workbench .image-heading h1 { font-size: clamp(32px, 4vw, 58px); }
+    .workbench .image-heading h1 { font-size: 16px; letter-spacing: -.015em; margin: 0; }
     .image-export-actions {
       display: flex;
       flex-wrap: wrap;
@@ -429,9 +445,12 @@
   <aside id="side"></aside>
   <main class="workbench">
     <header class="top image-heading">
-      <div>
-        <h1>Vans Image Workbench</h1>
-        <p>Find product images, choose the hero view, and export to Matrixify.</p>
+      <div class="image-brand">
+        <img src="data:image/webp;base64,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" alt="Vans">
+        <div>
+          <h1>Image Workbench</h1>
+          <p>Find images by item code, pick a hero image, and export to Matrixify.</p>
+        </div>
       </div>
       <div class="image-heading-actions">
         <button id="logout" hidden>Log out</button>
