@@ -72,11 +72,47 @@
     const key = "ops-sidebar-pinned";
     const pin = document.getElementById("sidebar-pin");
 
+    const desktop = matchMedia("(min-width: 901px)");
+    const groups = [...side.querySelectorAll(".nav-group")];
+    const rail = () => desktop.matches && !document.body.classList.contains("sidebar-pinned");
+    function syncGroups() {
+      for (const group of groups) group.open = !rail() && Boolean(group.querySelector('[aria-current="page"]'));
+    }
+    for (const group of groups) {
+      const trigger = group.querySelector("summary");
+      group.addEventListener("pointerenter", event => {
+        if (!rail() || event.pointerType !== "mouse") return;
+        if (groups.some(other => other !== group && other.querySelector(".nav-children").contains(document.activeElement))) return;
+        for (const other of groups) other.open = other === group;
+      });
+      group.addEventListener("pointerleave", () => {
+        if (rail() && !group.querySelector(".nav-children").contains(document.activeElement)) group.open = false;
+      });
+      group.addEventListener("focusout", event => {
+        if (rail() && !group.contains(event.relatedTarget) && !group.matches(":hover")) group.open = false;
+      });
+      group.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !group.open) return;
+        event.preventDefault();
+        group.open = false;
+        trigger.focus();
+      });
+      trigger.addEventListener("click", () => {
+        if (rail()) for (const other of groups) if (other !== group) other.open = false;
+      });
+    }
+    document.addEventListener("pointerdown", event => {
+      if (rail() && !event.target.closest(".nav-group")) for (const group of groups) group.open = false;
+    });
+    desktop.addEventListener("change", syncGroups);
+
     function setPinned(pinned) {
       document.body.classList.toggle("sidebar-pinned", pinned);
       pin.setAttribute("aria-pressed", String(pinned));
       pin.title = pinned ? "Unpin sidebar" : "Keep sidebar expanded";
       pin.textContent = pinned ? "⇤" : "⇥";
+      pin.setAttribute("aria-label", pinned ? "Collapse sidebar" : "Expand sidebar");
+      syncGroups();
     }
 
     function restorePin() {

@@ -6,7 +6,7 @@
 <title>Vans Listing Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<link rel="stylesheet" href="./shared.css?v=sidebar-2">
+<link rel="stylesheet" href="./shared.css?v=sidebar-glass-1">
 <style>
 :root{--ink:#0B0D12;--canvas:#F2F3F6;--card:#fff;--line:#E2E5EB;--text:#10141F;--muted:#677084;--accent:#3D5AFE;--tint:#E8ECFF;--ok:#0F7A43;--okbg:#E3F5EB;--warn:#8F5200;--warnbg:#FFF1D6;--bad:#B3261E;--badbg:#FDE7E5;--sans:"Manrope",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
 *{box-sizing:border-box}
@@ -254,7 +254,7 @@ body:has(.detail-dialog[open]){overflow:hidden}
   </div>
   <div class="detail-foot"><span id="detail-status" class="hint" role="status"></span><button type="button" class="btn sm" id="detail-export">Export Excel</button></div>
 </dialog>
-<script src="./shell.js?v=sidebar-2"></script>
+<script src="./shell.js?v=sidebar-glass-1"></script>
 <script>
 const HEADERS = ["Handle", "Title", "Body HTML", "Vendor", "Type", "Tags", "Tags Command", "Status", "Published", "Published Scope", "Image Src", "Image Command", "Image Position", "Option1 Name", "Option1 Value", "Option2 Name", "Option2 Value", "Variant Position", "Variant SKU", "Variant Barcodes", "Variant Image", "Variant Price", "Variant Compare At Price", "Variant Taxable", "Variant Inventory Tracker", "Variant Inventory Policy", "Variant Fulfillment Service", "Variant Requires Shipping", "Variant Shipping Profile", "Metafield: custom.plp_gender [single_line_text_field]", "Metafield: custom.seasons [single_line_text_field]", "Metafield: custom.theme [single_line_text_field]", "Metafield: custom.franchise [single_line_text_field]", "Metafield: custom.year [single_line_text_field]", "Metafield: custom.parent_sku [single_line_text_field]", "Metafield: custom.silhouette [single_line_text_field]", "Metafield: custom.color_sku [single_line_text_field]", "Metafield: custom.kids_gender [single_line_text_field]", "Metafield: custom.kids_age_group [single_line_text_field]", "Metafield: custom.mh2 [single_line_text_field]", "Metafield: custom.mh4 [single_line_text_field]", "Metafield: custom.ah1_silloute [single_line_text_field]", "Metafield: custom.ah2_sub_silloutte [single_line_text_field]", "Metafield: custom.masterstyle [single_line_text_field]", "Metafield: custom.product_subtitle [single_line_text_field]", "Metafield: custom.isreturnable [list.single_line_text_field]", "Metafield: custom.iscancellable [list.single_line_text_field]", "Metafield: custom.pdp_details [rich_text_field]"];
 const KIDS_AGE_GROUP = "Metafield: custom.kids_age_group [single_line_text_field]";
