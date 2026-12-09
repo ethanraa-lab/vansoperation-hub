@@ -106,76 +106,65 @@ tbody tr:hover td{background:#f9faff}
 html{scroll-behavior:smooth}
 #workspace{scroll-margin-top:24px}
 .workspace-title{font-size:clamp(32px,4vw,50px);line-height:1.1;letter-spacing:-.055em}
-.home-hero{min-width:0;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(22px,5vw,64px);margin-bottom:38px;padding:clamp(24px,5vw,66px);border-radius:24px;background:#121722;color:#fff}
-.home-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 88% 25%,#233857 0,transparent 58%),radial-gradient(#a8b7d130 1px,transparent 1px) 0 0/21px 21px;mask-image:linear-gradient(90deg,transparent 12%,#000)}
-.home-copy h1{font-size:clamp(34px,5vw,70px);line-height:1.04;letter-spacing:-.065em;margin:0}
-.home-copy h1 em{font-style:normal;color:#b8cfff}
-.home-copy>p{max-width:43ch;color:#d0d9e8;margin:16px 0 22px}
-.home-copy .home-brands{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
-.home-brands span{padding:4px 9px;border:1px solid #ffffff38;border-radius:20px;color:#e0e9fa;font-size:12px;font-weight:700}
-.home-action{background:#f5f7ff;color:#182643}
-.home-action span{color:#3157aa}
-.home-flow{width:100%;max-width:520px;margin:0;justify-self:center;display:grid;justify-items:center;min-width:0}
-.flow-stage{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.flow-input,.flow-output{animation:home-arrive .65s both;padding:10px 7px;border:1px solid #ffffff29;border-radius:10px;background:#ffffff0e;text-align:center;font-size:11px;overflow-wrap:anywhere}
-.flow-input:nth-child(2),.flow-output:nth-child(2){animation-delay:.16s}
-.flow-input:nth-child(3),.flow-output:nth-child(3){animation-delay:.32s}
-.flow-input span,.flow-input small{display:block;color:#c2d0e7;margin-bottom:3px}
-.flow-input small{margin:3px 0 0;font-size:10px}
-.flow-hub{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:11px;background:#e8efff;color:#182643;font-size:13px;box-shadow:0 0 24px #739ce846;animation:home-arrive .65s .25s both}
-.flow-lane{height:24px;width:2px;position:relative;background:#8ca8d660}
-.flow-lane span{position:absolute;inset:0 -1px auto;height:7px;background:#c2d4fd;border-radius:8px;animation:home-flow 1.65s ease-in-out 3 both}
-.flow-lane-out span{animation-delay:.38s}
-.flow-output span{color:#b8cfff;display:block;font-size:10px;margin-bottom:3px}
-@keyframes home-arrive{from{opacity:0;transform:translateY(9px)}}
-@keyframes home-flow{0%{opacity:0;transform:translateY(0)}30%,70%{opacity:1}100%{opacity:0;transform:translateY(17px)}}
-@media(max-width:860px){.home-hero{grid-template-columns:1fr}.home-flow{justify-self:start}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.home-hero *{animation:none!important}.flow-lane span{display:none}}
-
-/* Full-height Home section */
-body[data-page="dashboard"] main{--workspace-gutter:clamp(20px,4vw,62px);max-width:none;padding:0 var(--workspace-gutter) 60px}
-.home-hero{margin-inline:calc(-1 * var(--workspace-gutter));margin-bottom:44px;border-radius:0;min-height:100svh;padding:clamp(28px,6vw,100px);background:#080e1a}
-.home-copy,.home-flow{z-index:1}
-.home-atmosphere{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 65% 55%,#192c50,transparent 68%)}
-.home-atmosphere span{position:absolute;width:64%;height:68%;border-radius:50%;filter:blur(clamp(35px,7vw,100px));opacity:.75;animation:home-aurora 14s ease-in-out infinite alternate;will-change:transform}
-.home-atmosphere span:nth-child(1){top:-27%;left:29%;background:#315cb3}
-.home-atmosphere span:nth-child(2){top:45%;left:47%;background:#145c74;animation-delay:-6s}
-.home-atmosphere span:nth-child(3){top:50%;left:-27%;background:#333b8f;animation-delay:-10s;opacity:.63}
-.home-hero::before{z-index:0;background:radial-gradient(circle,#a5c4ff44 1px,transparent 1.5px) 0 0/25px 25px;mask-image:radial-gradient(ellipse at 72% 51%,#000,transparent 77%);animation:home-grid 12s linear infinite}
-.home-flow{padding:clamp(12px,2vw,24px);border:1px solid #b9d3ff42;border-radius:20px;background:#101d35bd;box-shadow:0 24px 65px #03081766;backdrop-filter:blur(12px)}
-.flow-lane span{animation-iteration-count:infinite}
-@keyframes home-aurora{from{transform:translate3d(-9%,-10%,0) scale(.91)}to{transform:translate3d(15%,13%,0) scale(1.21)}}
-@keyframes home-grid{to{background-position:50px 25px}}
-@media(max-width:860px){.home-hero{gap:26px;align-content:center;padding-block:46px}}
-@media(prefers-reduced-motion:reduce){.home-hero::before{animation:none}}
+.home-hero{--ink:#181a16;--paper:#f6f4e9;--signal:#dfff56;--ribbon:#c8df75;position:relative;isolation:isolate;overflow:hidden;min-height:calc(100svh - 76px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);align-items:center;gap:clamp(22px,5vw,72px);padding:clamp(26px,5vw,74px);margin-bottom:38px;border:1px solid #e3e1d4;border-radius:26px;background:var(--paper);color:var(--ink)}
+.home-hero[data-brand="1"]{--signal:#ffc572;--ribbon:#eab173}
+.home-hero[data-brand="2"]{--signal:#a1d8ff;--ribbon:#a5c8e1}
+.hero-motion{position:absolute;z-index:-1;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 84% 48%,#fff9,transparent 66%)}
+.hero-motion::after{content:"";position:absolute;inset:0;background:radial-gradient(#2224 1px,transparent 1px) 0 0/18px 18px;mask-image:linear-gradient(90deg,transparent 30%,#000)}
+.hero-strips{position:absolute;inset:-55% -42% -55% 45%;display:grid;align-content:center;gap:13px;transform:rotate(-32deg)}
+.hero-strip{height:clamp(32px,7vw,90px);background:repeating-linear-gradient(90deg,var(--ribbon) 0 95px,transparent 95px 115px,var(--ribbon) 115px 166px,transparent 166px 190px);border-block:1px solid #2222;opacity:.65;animation:hero-conveyor 4s linear infinite;transition:background .3s}
+.hero-strip:nth-child(even){animation-direction:reverse;animation-duration:6s;opacity:.35}
+.hero-strip:nth-child(3){animation-duration:3s}
+@keyframes hero-conveyor{to{background-position:190px 0}}
+.home-copy{min-width:0}
+.home-copy h1{font-size:clamp(44px,6.2vw,98px);font-weight:800;line-height:.97;letter-spacing:-.09em;margin:0}
+.home-copy h1 em{font-style:normal;color:#4f5b39}
+.home-copy p{font-size:clamp(15px,1.4vw,19px);line-height:1.55;max-width:34ch;margin:23px 0;color:#42473b}
+.home-action{display:inline-flex;align-items:center;justify-content:center;gap:22px;min-height:48px;padding:0 17px;border-radius:9px;background:var(--ink);color:white;text-decoration:none;font-weight:800;transition:transform .2s}
+.home-action:hover{transform:translateY(-3px);color:white}
+.hero-stage{min-width:0;position:relative;padding:clamp(15px,2.6vw,28px);background:#191c17;color:#fff;border:1px solid #383c31;border-radius:19px;box-shadow:9px 9px 0 #2223,0 22px 42px #2223}
+.hero-picker{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:clamp(15px,3vw,29px)}
+.hero-picker button,.hero-motion-toggle{border:1px solid #fff5;background:transparent;color:#fff;font:inherit;font-size:12px;font-weight:800;border-radius:999px;padding:7px 10px;cursor:pointer}
+.hero-picker button:hover,.hero-motion-toggle:hover{border-color:var(--signal)}
+.hero-picker button[aria-pressed="true"]{background:var(--signal);border-color:var(--signal);color:var(--ink)}
+.hero-stage h2{font-size:clamp(20px,2.6vw,32px);line-height:1.12;margin:0 0 5px}
+.hero-panel[hidden]{display:none}
+.hero-panel p{font-size:14px;color:#dce0d4;margin:0 0 15px;line-height:1.5}
+.hero-panel ol{display:grid;gap:7px;padding:0;margin:0;list-style:none;counter-reset:workflow}
+.hero-panel li{counter-increment:workflow;display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:8px;background:#fff1;font-size:13px;font-weight:700}
+.hero-panel li::before{content:"0" counter(workflow);font:500 11px 'JetBrains Mono',monospace;color:var(--signal)}
+.hero-panel.is-entering{animation:hero-enter .38s cubic-bezier(.2,.8,.2,1) both}
+.hero-panel.is-entering li{animation:hero-enter .42s cubic-bezier(.2,.8,.2,1) both}
+.hero-panel.is-entering li:nth-child(2){animation-delay:.07s}
+.hero-panel.is-entering li:nth-child(3){animation-delay:.14s}
+@keyframes hero-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.hero-motion-toggle{position:absolute;bottom:12px;right:12px;background:var(--paper);color:var(--ink);border-color:#2225}
+.hero-motion-toggle:hover{border-color:var(--ink)}
+.home-hero[data-paused] .hero-strip{animation-play-state:paused}
+.home-hero[data-paused] .hero-panel,.home-hero[data-paused] .hero-panel li{animation:none}
+@media(max-width:800px){.home-hero{grid-template-columns:minmax(0,1fr);align-content:center;padding-bottom:58px}.hero-strips{inset:-40% -85% -40% 30%}.home-copy h1{font-size:clamp(40px,9vw,72px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-strip,.hero-panel.is-entering,.hero-panel.is-entering li{animation:none}.home-action{transition:none}.hero-motion-toggle{display:none}}
 </style>
 </head>
 <body data-page="dashboard">
 <aside id="side"></aside>
 <main>
-  <section class="home-hero" id="home" aria-labelledby="home-title">
-    <div class="home-atmosphere" aria-hidden="true"><span></span><span></span><span></span></div>
+  <section class="home-hero" id="home" data-brand="0" aria-labelledby="home-title">
+    <div class="hero-motion" aria-hidden="true"><div class="hero-strips"><div class="hero-strip"></div><div class="hero-strip"></div><div class="hero-strip"></div><div class="hero-strip"></div><div class="hero-strip"></div><div class="hero-strip"></div><div class="hero-strip"></div></div></div>
     <div class="home-copy">
-      <p class="home-brands"><span>Vans</span><span>Timberland</span><span>Columbia</span></p>
-      <h1 id="home-title">Less manual work.<br><em>More ready to go.</em></h1>
-      <p>Prepare Shopify listings, find product images by item code, and catch data issues before import.</p>
-      <a class="btn home-action" href="#workspace">Explore the workspace <span aria-hidden="true">↓</span></a>
+      <h1 id="home-title">Keep products<br><em>moving.</em></h1>
+      <p>Build listings, find images and check product data for Vans, Timberland and Columbia.</p>
+      <a class="home-action" href="#workspace">Explore the workspace <span aria-hidden="true">↓</span></a>
     </div>
-    <figure class="home-flow" aria-label="Vans listing files and brand item codes flow into the hub for mapping, image lookup, and review. Columbia image lookup is planned.">
-      <div class="flow-stage" aria-hidden="true">
-        <div class="flow-input"><span>Vans listing data</span><b>SAP + DAM</b></div>
-        <div class="flow-input"><span>Image lookup</span><b>Vans + Timberland</b><small>Columbia planned</small></div>
-        <div class="flow-input"><span>Data review</span><b>Matrixify exports</b></div>
+    <div class="hero-stage">
+      <div class="hero-picker" role="group" aria-label="Choose a brand workflow"><button type="button" aria-pressed="true" aria-controls="hero-brand-0">Vans</button><button type="button" aria-pressed="false" aria-controls="hero-brand-1">Timberland</button><button type="button" aria-pressed="false" aria-controls="hero-brand-2">Columbia</button></div>
+      <div aria-live="polite">
+      <section class="hero-panel" id="hero-brand-0" aria-label="Vans workflow"><h2>From SAP to Shopify</h2><p>Build a product listing from the files you already have.</p><ol><li>Combine SAP and DAM files</li><li>Check the Matrixify preview</li><li>Download the import workbook</li></ol></section>
+      <section class="hero-panel" id="hero-brand-1" aria-label="Timberland workflow" hidden><h2>From item code to gallery</h2><p>Find product imagery in the Timberland workbench.</p><ol><li>Enter Timberland item codes</li><li>Find matching product images</li><li>Review the matches</li></ol></section>
+      <section class="hero-panel" id="hero-brand-2" aria-label="Columbia workflow" hidden><h2>Review the catalogue</h2><p>Use the shared Matrixify tools to check Columbia product data.</p><ol><li>Upload a Matrixify product export</li><li>Review status, seasons and missing fields</li><li>Check duplicate identifiers</li></ol></section>
       </div>
-      <div class="flow-lane" aria-hidden="true"><span></span></div>
-      <div class="flow-hub" aria-hidden="true"><svg class="i"><use href="#layers"/></svg><b>Dotcom Tools Hub</b></div>
-      <div class="flow-lane flow-lane-out" aria-hidden="true"><span></span></div>
-      <div class="flow-stage flow-results" aria-hidden="true">
-        <div class="flow-output"><span>01</span> Mapped listings</div>
-        <div class="flow-output"><span>02</span> Ordered image rows</div>
-        <div class="flow-output"><span>03</span> Findings to review</div>
-      </div>
-    </figure>
+    </div>
+    <button class="hero-motion-toggle" type="button">Pause animation</button>
   </section>
   <header class="top" id="workspace" tabindex="-1">
     <div><h2 class="workspace-title">Workspace</h2><p class="sub">E-commerce tools for Vans, Timberland, and Columbia.</p></div>
@@ -286,6 +275,26 @@ body[data-page="dashboard"] main{--workspace-gutter:clamp(20px,4vw,62px);max-wid
 <script src="shell.js?v=hero-home-2"></script>
 <script>
 (function () {
+  const hero = document.querySelector('#home');
+  const brandButtons = [...hero.querySelectorAll('.hero-picker button')];
+  const brandPanels = [...hero.querySelectorAll('.hero-panel')];
+  brandButtons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      hero.dataset.brand = String(index);
+      brandButtons.forEach((item, position) => {
+        const selected = position === index;
+        item.setAttribute('aria-pressed', String(selected));
+        brandPanels[position].hidden = !selected;
+        brandPanels[position].classList.toggle('is-entering', selected);
+      });
+    });
+  });
+  const motionToggle = hero.querySelector('.hero-motion-toggle');
+  motionToggle.addEventListener('click', () => {
+    const paused = hero.toggleAttribute('data-paused');
+    motionToggle.textContent = paused ? 'Play animation' : 'Pause animation';
+  });
   const guides = {
   "overview": [
     [
