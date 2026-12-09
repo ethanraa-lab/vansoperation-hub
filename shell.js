@@ -3,6 +3,7 @@
 (function () {
   const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="workspace-meeting" viewBox="0 0 24 24"><circle cx="12" cy="2.55" r="1.65"/><circle cx="4.4" cy="7.6" r="1.65"/><circle cx="19.6" cy="7.6" r="1.65"/><path d="M8.2 8.45v-.9c0-1 1.7-1.7 3.8-1.7s3.8.7 3.8 1.7v.9M6.1 12.1l.9-2.4h10l.9 2.4M5.7 15.25h12.6M12 15.25v7.65M7.9 22.9l-.8-4.3c-.3-1.3-1.3-2.1-2.7-2.1h-.2v-2.4L3 13.2m2.95 9.7-1.2-4.4H2.7c-.9 0-1.4-.5-1.4-1.4v-4.6a2.1 2.1 0 0 1 4.1-.55h2.9a.84.84 0 0 1 0 1.68H4.2m11.9 9.27.8-4.3c.3-1.3 1.3-2.1 2.7-2.1h.2v-2.4l1.2-.9m-2.95 9.7 1.2-4.4h2.05c.9 0 1.4-.5 1.4-1.4v-4.6a2.1 2.1 0 0 0-4.1-.55h-2.9a.84.84 0 0 0 0 1.68h4.1M8.3 13.63h2.6L12 9.7l1.1 3.93h2.6"/></symbol>
   <symbol id="layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
   <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
   <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/></symbol>
@@ -17,7 +18,7 @@
   <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
 </svg>`;
   window.PAGES = {
-    dashboard:   { label: "Dashboard",                icon: "grid",    href: "workspace.html#workspace",                   desc: "" },
+    dashboard:   { label: "Dashboard",                icon: "workspace-meeting",    href: "workspace.html#workspace",                   desc: "" },
     batches:     { label: "Listing Batches",          icon: "layers",  href: "soon.html?p=batches",          desc: "Track every listing batch from SAP and DAM data to Shopify import." },
     hub:         { label: "Vans Listing Hub",         icon: "grid",    href: "listinghub.html",              desc: "Merge SAP and DAM for Matrixify" },
     "product-review": { label: "Matrixify Product Review", icon: "layers", href: "product-review.html", desc: "Review product status, seasons, missing fields, and duplicate identifiers" },
@@ -49,7 +50,7 @@
     stockPages.includes(cur) ? "marketplace-stock" : cur;
   document.body.insertAdjacentHTML("afterbegin", sectionPage ? ICONS.replace('id="home"', 'id="nav-home"') : ICONS);
   const side = document.getElementById("side");
-  const icon = name => `<svg class="i" aria-hidden="true"><use href="#${sectionPage && name === "home" ? "nav-home" : name}"/></svg>`;
+  const icon = name => `<svg class="i"${name === "workspace-meeting" ? ' style="stroke-width:1.15"' : ""} aria-hidden="true"><use href="#${sectionPage && name === "home" ? "nav-home" : name}"/></svg>`;
   const link = (id, label = P[id].label) =>
     `<a href="${P[id].href}" title="${label}" aria-label="${label}${planned.has(id) ? ", planned" : ""}"${id === active ? ' aria-current="page"' : ""}>${icon(P[id].icon)}<span class="sidebar-label">${label}</span>${planned.has(id) ? '<small class="sidebar-label nav-planned">Planned</small>' : ""}</a>`;
   if (side) {
