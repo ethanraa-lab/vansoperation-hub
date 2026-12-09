@@ -257,6 +257,19 @@ body:has(.detail-dialog[open]){overflow:hidden}
 <script src="./shell.js?v=product-review-1"></script>
 <script>
 const HEADERS = ["Handle", "Title", "Body HTML", "Vendor", "Type", "Tags", "Tags Command", "Status", "Published", "Published Scope", "Image Src", "Image Command", "Image Position", "Option1 Name", "Option1 Value", "Option2 Name", "Option2 Value", "Variant Position", "Variant SKU", "Variant Barcodes", "Variant Image", "Variant Price", "Variant Compare At Price", "Variant Taxable", "Variant Inventory Tracker", "Variant Inventory Policy", "Variant Fulfillment Service", "Variant Requires Shipping", "Variant Shipping Profile", "Metafield: custom.plp_gender [single_line_text_field]", "Metafield: custom.seasons [single_line_text_field]", "Metafield: custom.theme [single_line_text_field]", "Metafield: custom.franchise [single_line_text_field]", "Metafield: custom.year [single_line_text_field]", "Metafield: custom.parent_sku [single_line_text_field]", "Metafield: custom.silhouette [single_line_text_field]", "Metafield: custom.color_sku [single_line_text_field]", "Metafield: custom.kids_gender [single_line_text_field]", "Metafield: custom.kids_age_group [single_line_text_field]", "Metafield: custom.mh2 [single_line_text_field]", "Metafield: custom.mh4 [single_line_text_field]", "Metafield: custom.ah1_silloute [single_line_text_field]", "Metafield: custom.ah2_sub_silloutte [single_line_text_field]", "Metafield: custom.masterstyle [single_line_text_field]", "Metafield: custom.product_subtitle [single_line_text_field]", "Metafield: custom.isreturnable [list.single_line_text_field]", "Metafield: custom.iscancellable [list.single_line_text_field]", "Metafield: custom.pdp_details [rich_text_field]"];
+const KIDS_AGE_GROUP = "Metafield: custom.kids_age_group [single_line_text_field]";
+const AGE_GROUP_CHECK = "Check Kids Age Group";
+const OUTPUT_HEADERS = HEADERS.flatMap(header => header === KIDS_AGE_GROUP ? [header, AGE_GROUP_CHECK] : [header]);
+const KIDS_AGE_RULES = [
+  [/\binfant\b/i, "0-4 years", "Infant 0-1 Years"],
+  [/\btoddler\b/i, "0-4 years", "Toddler: 1-4 Years"],
+  [/\blittle[\s-]+kids\b/i, "4-7 years", "Kids: 4-8 Years"],
+  [/\bbig[\s-]+kids\b/i, "7-14 years", "Junior: 8-14 Years"]
+];
+function checkKidsAgeGroup(handle, ageGroup) {
+  const range = String(ageGroup ?? "").trim().toLowerCase().replace(/\s*[-–—]\s*/g, "-");
+  return KIDS_AGE_RULES.find(([pattern, age]) => age === range && pattern.test(handle ?? ""))?.[2] ?? "";
+}
 const CLS = ["mh2","mh3","mh4","mh5","ah1","ah2","ah3"];
 const NEED = ["article code","parent sku","barcode","old article number","color","size","mh2","mh3","mh4","mh5","ah1","ah2","ah3","season code","season year","theme","kids gender","kids age","ftw franchise","silo","style code"];
 const PW = /\b(shoes?|tees?|t-shirts?|hats?|caps?|socks?|pants?|jackets?|shorts?|hoodies?|crew|bags?|tops?|slip-on|sneakers?|sandals?|vests?|beanies?|shirts?|sweat\w*)\b/i;
@@ -335,6 +348,7 @@ function formatMappedValue(header, value) {
   if (header === "Metafield: custom.plp_gender [single_line_text_field]" ||
       header === "Metafield: custom.franchise [single_line_text_field]" ||
       header === "Metafield: custom.silhouette [single_line_text_field]" ||
+      header === KIDS_AGE_GROUP ||
       header === "Metafield: custom.kids_gender [single_line_text_field]" ||
       header === "Metafield: custom.ah1_silloute [single_line_text_field]" ||
       header === "Metafield: custom.mh2 [single_line_text_field]" ||
@@ -610,7 +624,10 @@ function build() {
       const plpGender = row["Metafield: custom.plp_gender [single_line_text_field]"];
       if (plpGender === "Mens" || plpGender === "Womens") {
         row["Metafield: custom.kids_gender [single_line_text_field]"] = "";
+      } else if (row["Metafield: custom.kids_gender [single_line_text_field]"] === "Unisex") {
+        row["Metafield: custom.kids_gender [single_line_text_field]"] = "Unisex Kids";
       }
+      row[AGE_GROUP_CHECK] = checkKidsAgeGroup(row.Handle, row[KIDS_AGE_GROUP]);
       OUT.push(row);
       summaryDetails.sV.rows.push([parent, row["Variant SKU"], row["Option2 Value"], row["Variant Barcodes"]]);
     });
@@ -638,14 +655,14 @@ let previewOffset = 0;
 function renderPreview(offset) {
   previewOffset = offset;
   const rows = OUT.slice(offset, offset + PREVIEW_PAGE_SIZE);
-  const headers = HEADERS.map(h => `<th scope="col">${esc(h)}</th>`).join("");
-  const body = rows.map(row => "<tr>" + HEADERS.map(h =>
+  const headers = OUTPUT_HEADERS.map(h => `<th scope="col">${esc(h)}</th>`).join("");
+  const body = rows.map(row => "<tr>" + OUTPUT_HEADERS.map(h =>
     `<td class="${/SKU|Barcode|Handle/.test(h) ? "m" : ""}">${esc(row[h] ?? "")}</td>`
   ).join("") + "</tr>").join("");
   $("pv").innerHTML = "<thead><tr>" + headers + "</tr></thead><tbody>" + body + "</tbody>";
   $("cap").textContent = rows.length
-    ? `Rows ${offset + 1}–${offset + rows.length} of ${OUT.length} · ${HEADERS.length} columns`
-    : `No rows to preview · ${HEADERS.length} columns`;
+    ? `Rows ${offset + 1}–${offset + rows.length} of ${OUT.length} · ${OUTPUT_HEADERS.length} columns`
+    : `No rows to preview · ${OUTPUT_HEADERS.length} columns`;
   $("preview-prev").disabled = offset === 0;
   $("preview-next").disabled = offset + rows.length >= OUT.length;
   $("preview-scroll").scrollTop = 0;
@@ -684,7 +701,7 @@ $("downloadVnCode").onclick = () => {
 };
 
 function download() {
-  const ws = XLSX.utils.aoa_to_sheet([HEADERS, ...OUT.map(r => HEADERS.map(h => r[h]))]);
+  const ws = XLSX.utils.aoa_to_sheet([OUTPUT_HEADERS, ...OUT.map(r => OUTPUT_HEADERS.map(h => r[h]))]);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Products");
   const file = `Vans_New_Product_Listing_${new Date().toISOString().slice(0, 10)}.xlsx`;
   XLSX.writeFile(wb, file);
