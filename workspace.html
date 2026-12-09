@@ -44,7 +44,7 @@ h2{font-size:22px;font-weight:800;letter-spacing:-.035em;margin:0 0 5px}
 .runs-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .history-link{margin:12px 0 0}
 #tool-guide{width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--text);box-shadow:0 24px 70px #07193045}
-#tool-guide.workspace-guide{width:min(945px,calc(100% - 32px))}
+#tool-guide.workspace-guide{width:min(700px,calc(100% - 32px))}
 #tool-guide::backdrop{background:#17254199}
 .guide-head,.guide-foot,.guide-content{padding:clamp(16px,3vw,30px)}
 .guide-head,.guide-heading{display:flex;align-items:center;gap:14px}
@@ -70,6 +70,15 @@ h2{font-size:22px;font-weight:800;letter-spacing:-.035em;margin:0 0 5px}
 .workspace-guide #guide-steps li{margin:0;padding:14px;border-radius:13px;background:#f2f5fa;counter-increment:guide-step}
 .workspace-guide #guide-steps li::before{content:counter(guide-step);display:grid;place-items:center;width:32px;height:32px;margin-bottom:9px;border-radius:50%;background:var(--accent);color:white;font-weight:800}
 .workspace-guide #guide-steps p{margin:5px 0 0;color:var(--muted)}
+#tool-guide.workspace-guide :is(.guide-head,.guide-content,.guide-foot){padding:16px 20px}
+.workspace-guide .guide-head h2{font-size:24px}
+.workspace-guide .guide-icon{width:40px;height:40px}
+.workspace-guide .guide-overview{gap:14px;margin-bottom:14px}
+.workspace-guide .guide-overview li{padding:6px 8px}
+.workspace-guide #guide-steps{gap:8px}
+.workspace-guide #guide-steps li{padding:10px}
+.workspace-guide #guide-steps li::before{width:25px;height:25px;margin-bottom:5px}
+.workspace-guide #guide-steps p{margin-top:3px}
 @media(max-width:600px){.guide-overview,.workspace-guide #guide-steps{grid-template-columns:1fr}}
 .seg{display:inline-flex;background:#e9ecf6;border-radius:10px;padding:3px}
 .seg button{font:650 12px var(--sans);border:0;background:none;padding:6px 10px;border-radius:7px;color:var(--muted);cursor:pointer}
