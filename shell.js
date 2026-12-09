@@ -16,14 +16,19 @@
   <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
+  <symbol id="listing-network" viewBox="0 0 24 24" stroke-width="1.35"><circle cx="11" cy="12" r="3"/><circle cx="4" cy="4" r="2.8"/><circle cx="20" cy="7.5" r="2.3"/><circle cx="19" cy="19.5" r="2.8"/><circle cx="4" cy="21" r="2"/><circle cx="11" cy="5.5" r="1.15"/><path d="m6 6 3 3.7m5 1 3.9-2m-4.8 5.5 3.8 3.5m-8.1-2.9-3.4 4.7m5.6-13v2.4"/></symbol>
+  <symbol id="collection-stack" viewBox="0 0 24 24" stroke-width="1.35"><rect x="4" y="10.5" width="16" height="10" rx="1.6" stroke-width="2"/><path d="M6 6.6h12M8 2.7h8" stroke-width="2"/></symbol>
+  <symbol id="matrixify-inspect" viewBox="0 0 24 24" stroke-width="1.35"><path d="M13 20H5l-3-3V3a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v7M2 16h4v4M5 5.5h9M5 9h9m-9 3.5h5"/><circle cx="15.9" cy="14.5" r="4.5"/><path d="m18.9 18 3.1 3.1a1 1 0 0 1-1.4 1.4l-3.2-3.2"/></symbol>
+  <symbol id="duplicate-transfer" viewBox="0 0 24 24" stroke-width="1.35"><rect x="1.5" y="2" width="16" height="11" rx="1.1"/><path d="M1.5 5h16M4 8h4v3H4zm7 0h4v3h-4zM5 15v3h5m-2-2 2 2-2 2"/><rect x="11" y="13" width="11.5" height="9" rx="1"/><path d="M11 16h11.5m-9 2h4v2h-4z"/></symbol>
+  <symbol id="marketplace-packages" viewBox="0 0 24 24" stroke-width="1.35"><path d="M2 12h9v10H2zm9 0h10v4.5M11 22h5.8M2 12l3-3h3m8 0h2l3 3M7.5 5l3-3h6l3 3v4M7.5 5h12m-12 0v6.8m4-6.8 3-3m-3 3v3.5h3V5l3-3"/><circle cx="20" cy="19.5" r="3"/><path d="m18.7 19.5 1 1 1.7-1.8"/></symbol>
 </svg>`;
   window.PAGES = {
     dashboard:   { label: "Dashboard",                icon: "workspace-meeting",    href: "workspace.html#workspace",                   desc: "" },
     batches:     { label: "Listing Batches",          icon: "layers",  href: "soon.html?p=batches",          desc: "Track every listing batch from SAP and DAM data to Shopify import." },
-    hub:         { label: "Vans Listing Hub",         icon: "grid",    href: "listinghub.html",              desc: "Merge SAP and DAM for Matrixify" },
-    "product-review": { label: "Matrixify Product Review", icon: "layers", href: "product-review.html", desc: "Review product status, seasons, missing fields, and duplicate identifiers" },
-    duplicates:  { label: "Matrixify Duplicate Checker", icon: "layers", href: "duplicates.html", desc: "Check Matrixify exports for duplicate records" },
-    collections: { label: "Collection Standardizer",    icon: "sparkle", href: "collections.html",      desc: "Compare MY and SG collection rules and export SG changes" },
+    hub:         { label: "Vans Listing Hub",         icon: "listing-network",    href: "listinghub.html",              desc: "Merge SAP and DAM for Matrixify" },
+    "product-review": { label: "Matrixify Product Review", icon: "matrixify-inspect", href: "product-review.html", desc: "Review product status, seasons, missing fields, and duplicate identifiers" },
+    duplicates:  { label: "Matrixify Duplicate Checker", icon: "duplicate-transfer", href: "duplicates.html", desc: "Check Matrixify exports for duplicate records" },
+    collections: { label: "Collection Standardizer",    icon: "collection-stack", href: "collections.html",      desc: "Compare MY and SG collection rules and export SG changes" },
     images:      { label: "Vans Image Workbench",     icon: "image",   href: "vans_image.html",           desc: "Find and arrange product images by item code." },
     "product-detail": { label: "Vans Product Detail", icon: "grid", href: "productfinder.html", desc: "Find Vans titles, descriptions and PDP details" },
     sku:         { label: "Vans Shopify Stock Sync", icon: "link",    href: "soon.html?p=sku",              desc: "Map and sync SKUs with eRetail." },
@@ -34,7 +39,7 @@
     history:     { label: "Run History",              icon: "history", href: "soon.html?p=history",          desc: "Review activity recorded by the hub." },
     settings:    { label: "Settings",                 icon: "sliders", href: "soon.html?p=settings",         desc: "Mapping presets, channel codes and naming rules in one place." }
   };
-  window.PAGES["marketplace-stock"] = { label: "Marketplace Stock Sync", icon: "link", href: "soon.html?p=marketplace-stock", desc: "Planned stock-sync tools for Vans, Timberland, and Columbia." };
+  window.PAGES["marketplace-stock"] = { label: "Marketplace Stock Sync", icon: "marketplace-packages", href: "soon.html?p=marketplace-stock", desc: "Planned stock-sync tools for Vans, Timberland, and Columbia." };
 
   window.PAGES.home = { label: "Home", icon: "home", href: "workspace.html#home" };
   const GROUPS = [
