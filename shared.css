@@ -72,7 +72,7 @@ nav a[aria-current=page]::before{display:none}}
     grid-template-columns: var(--sidebar-width) minmax(0,1fr);
     transition: grid-template-columns .2s ease;
   }
-  body.sidebar-rail:is(.sidebar-pinned, .sidebar-hover-open)[data-page] {
+  body.sidebar-rail.sidebar-pinned[data-page] {
     --sidebar-width: 252px;
     --sidebar-label-opacity: 1;
   }
@@ -94,7 +94,7 @@ nav a[aria-current=page]::before{display:none}}
   body.sidebar-rail #side { position: static; height: auto; display: grid; grid-template-columns: 1fr auto; align-items: center; }
   body.sidebar-rail #side .brand, body.sidebar-rail #sidebar-pin { margin: 0; padding-bottom: 0; }
   body.sidebar-rail #sidebar-nav { grid-column: 1 / -1; margin-top: 10px; }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav { display: none; }
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav { display: none; }
 }
 
 #sidebar-nav a[aria-current=page] { background:#253d68; }
@@ -162,19 +162,19 @@ body.sidebar-rail #side::before { content:""; position:absolute; z-index:-1; ins
 #side .me b { color:#ffffff !important; }
 #side .me small { color:#c5c5c5; }
 @media (min-width:901px) {
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #side { overflow:visible; }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #side .nav-brand-row { flex-direction:column; }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #side :is(.nav-brand-row,.me) .sidebar-label,
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav > a .sidebar-label,
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav summary .sidebar-label { display:none; }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav .grp { height:14px; overflow:hidden; padding:0; }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav .nav-group { position:relative; }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav .nav-children {
+  body.sidebar-rail:not(.sidebar-pinned) #side { overflow:visible; }
+  body.sidebar-rail:not(.sidebar-pinned) #side .nav-brand-row { flex-direction:column; }
+  body.sidebar-rail:not(.sidebar-pinned) #side :is(.nav-brand-row,.me) .sidebar-label,
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav > a .sidebar-label,
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav summary .sidebar-label { display:none; }
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav .grp { height:14px; overflow:hidden; padding:0; }
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav .nav-group { position:relative; }
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav .nav-children {
     position:absolute; top:0; left:100%; width:218px; margin:0; padding:6px;
     border:1px solid #ffffff38; border-radius:13px; background:rgba(23, 23, 23, .95);
     backdrop-filter:blur(18px); box-shadow:0 12px 32px #00000026;
   }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav .nav-children .sidebar-label { opacity:1; }
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav .nav-children .sidebar-label { opacity:1; }
 }
 @media (max-width:900px) {
   body.sidebar-rail #side { position:relative; }
@@ -191,16 +191,16 @@ body.sidebar-rail #side::before { background:rgba(5,5,5,.97); }
 #sidebar-nav a[aria-current=page] .i, #sidebar-nav details:has([aria-current=page]) > summary .i { color:#101010; }
 #sidebar-nav details:has([aria-current=page]) > summary .nav-chevron { border-color:#101010; }
 @media (min-width:901px) {
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #side { padding-inline:10px; }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #side::before { inset:6px 3px; border-radius:19px; }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #side { border-right-color:transparent; }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav > a,
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav summary {
+  body.sidebar-rail:not(.sidebar-pinned) #side { padding-inline:10px; }
+  body.sidebar-rail:not(.sidebar-pinned) #side::before { inset:6px 3px; border-radius:19px; }
+  body.sidebar-rail:not(.sidebar-pinned) #side { border-right-color:transparent; }
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav > a,
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav summary {
     width:38px; min-height:38px; justify-content:center; padding:0; margin:0 auto 6px;
     border-radius:13px; background:#242424;
   }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav > a:hover,
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav summary:hover { background:#353535; }
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav > a[aria-current=page],
-  body.sidebar-rail:not(.sidebar-pinned, .sidebar-hover-open) #sidebar-nav details:has([aria-current=page]) > summary { background:rgba(255,255,255,.88); }
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav > a:hover,
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav summary:hover { background:#353535; }
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav > a[aria-current=page],
+  body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav details:has([aria-current=page]) > summary { background:rgba(255,255,255,.88); }
 }
