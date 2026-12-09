@@ -33,7 +33,6 @@
     history:     { label: "Run History",              icon: "history", href: "soon.html?p=history",          desc: "Review activity recorded by the hub." },
     settings:    { label: "Settings",                 icon: "sliders", href: "soon.html?p=settings",         desc: "Mapping presets, channel codes and naming rules in one place." }
   };
-  window.PAGES.welcome = { label: "Home", icon: "sparkle", href: "index.html?welcome=1" };
   window.PAGES["marketplace-stock"] = { label: "Marketplace Stock Sync", icon: "link", href: "soon.html?p=marketplace-stock", desc: "Planned stock-sync tools for Vans, Timberland, and Columbia." };
 
   const GROUPS = [
@@ -57,7 +56,7 @@
         <button type="button" id="sidebar-pin" aria-controls="sidebar-nav" aria-pressed="false" aria-label="Keep sidebar expanded" title="Keep sidebar expanded">⇥</button>
       </div>
       <nav id="sidebar-nav" aria-label="Main">
-        <div class="grp">Workspace</div>${link("welcome")}${link("dashboard", "Workspace")}
+        <div class="grp">Workspace</div>${link("dashboard", "Workspace")}
         <div class="grp">Tools</div>
         ${GROUPS.map(([id, label, glyph, links]) => `
           <details class="nav-group" data-group="${id}"${links.includes(active) ? " open" : ""}>
