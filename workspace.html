@@ -255,7 +255,7 @@ html{scroll-behavior:smooth}
   </div></section>
   <dialog id="tool-guide" aria-labelledby="guide-title">
     <header class="guide-head">
-      <div class="guide-heading"><span class="guide-icon" aria-hidden="true"><svg class="i"><use id="guide-glyph" href="#home"/></svg></span><div><span class="guide-kicker">How to use</span><h2 id="guide-title"></h2></div></div>
+      <div class="guide-heading"><span class="guide-icon" aria-hidden="true"><svg class="i"><use id="guide-glyph" href="#nav-home"/></svg></span><div><span class="guide-kicker">How to use</span><h2 id="guide-title"></h2></div></div>
       <form method="dialog"><button class="guide-close-icon" type="submit" aria-label="Close guide" autofocus>×</button></form>
     </header>
     <div class="guide-content">
@@ -270,7 +270,7 @@ html{scroll-behavior:smooth}
     <footer class="guide-foot"><form method="dialog"><button type="submit">Close</button></form><a id="guide-action" class="btn" hidden></a></footer>
   </dialog>
 </main>
-<script src="shell.js?v=hero-home-2"></script>
+<script src="shell.js?v=section-nav-3"></script>
 <script>
 (function () {
   const hero = document.querySelector('#home');
@@ -474,7 +474,7 @@ html{scroll-behavior:smooth}
       const action = document.getElementById("guide-action");
       dialog.classList.add("workspace-guide");
       document.getElementById("guide-title").textContent = title;
-      document.getElementById("guide-glyph").setAttribute("href", card?.querySelector(".ic use")?.getAttribute("href") || "#home");
+      document.getElementById("guide-glyph").setAttribute("href", card?.querySelector(".ic use")?.getAttribute("href") || "#nav-home");
       document.getElementById("guide-needs").replaceChildren(...needs.map(row => guideRow("span", ...row.split("|"))));
       document.getElementById("guide-gets").replaceChildren(...gets.map(row => guideRow("span", ...row.split("|"))));
       document.getElementById("guide-steps").replaceChildren(...steps.map(row => guideRow("p", ...row.split("|"))));
