@@ -17,7 +17,7 @@
   <symbol id="done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></symbol>
 </svg>`;
   window.PAGES = {
-    dashboard:   { label: "Dashboard",                icon: "home",    href: "workspace.html",                   desc: "" },
+    dashboard:   { label: "Dashboard",                icon: "home",    href: "workspace.html#workspace",                   desc: "" },
     batches:     { label: "Listing Batches",          icon: "layers",  href: "soon.html?p=batches",          desc: "Track every listing batch from SAP and DAM data to Shopify import." },
     hub:         { label: "Vans Listing Hub",         icon: "grid",    href: "listinghub.html",              desc: "Merge SAP and DAM for Matrixify" },
     "product-review": { label: "Matrixify Product Review", icon: "layers", href: "product-review.html", desc: "Review product status, seasons, missing fields, and duplicate identifiers" },
@@ -35,6 +35,7 @@
   };
   window.PAGES["marketplace-stock"] = { label: "Marketplace Stock Sync", icon: "link", href: "soon.html?p=marketplace-stock", desc: "Planned stock-sync tools for Vans, Timberland, and Columbia." };
 
+  window.PAGES.home = { label: "Home", icon: "home", href: "workspace.html#home" };
   const GROUPS = [
     ["shopify", "Shopify", "layers", ["hub", "collections", "product-detail", "product-review", "duplicates"]],
     ["image-workbench", "Image Workbench", "image", ["images", "timberland-images", "columbia-images"]],
@@ -56,7 +57,7 @@
         <button type="button" id="sidebar-pin" aria-controls="sidebar-nav" aria-pressed="false" aria-label="Keep sidebar expanded" title="Keep sidebar expanded">⇥</button>
       </div>
       <nav id="sidebar-nav" aria-label="Main">
-        <div class="grp">Workspace</div>${link("dashboard", "Workspace")}
+        <div class="grp">Workspace</div>${link("home")}${link("dashboard", "Workspace")}
         <div class="grp">Tools</div>
         ${GROUPS.map(([id, label, glyph, links]) => `
           <details class="nav-group" data-group="${id}"${links.includes(active) ? " open" : ""}>
@@ -126,6 +127,19 @@
       try { localStorage.setItem(key, pinned ? "1" : "0"); } catch {}
     });
     window.addEventListener("pageshow", restorePin);
+  }
+
+  if (side && cur === "dashboard") {
+    const home = side.querySelector('a[href="workspace.html#home"]');
+    const workspace = side.querySelector('a[href="workspace.html#workspace"]');
+    function syncSectionLink() {
+      const inHome = !location.hash || location.hash === "#home";
+      home.removeAttribute("aria-current");
+      workspace.removeAttribute("aria-current");
+      (inHome ? home : workspace).setAttribute("aria-current", "page");
+    }
+    syncSectionLink();
+    window.addEventListener("hashchange", syncSectionLink);
   }
 
   document.querySelectorAll("[data-link]").forEach(a => { const p = P[a.dataset.link]; if (p) a.href = p.href; });
