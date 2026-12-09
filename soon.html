@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dotcom Tools Hub</title>
-  <link rel="stylesheet" href="./shared.css?v=welcome-1">
+  <link rel="stylesheet" href="./shared.css?v=sidebar-2">
   <style>
     .history-table { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
     .history-table table { width: 100%; min-width: 760px; border-collapse: collapse; }
@@ -22,6 +22,11 @@
       </div>
     </header>
     <p class="note" id="placeholder">This module is coming soon.</p>
+    <ul id="stock-brands" hidden>
+      <li><a href="soon.html?p=sku">Vans Shopify Stock Sync</a></li>
+      <li><a href="soon.html?p=timberland-stock">Timberland Shopify Stock Sync</a></li>
+      <li><a href="soon.html?p=columbia-stock">Columbia Shopify Stock Sync</a></li>
+    </ul>
     <section id="history" hidden>
       <p>Activity recorded in this browser.</p>
       <div class="history-table"><table><thead><tr><th>Time (MYT)</th><th>Tool</th><th>Activity</th><th>File</th><th>Market</th><th>Items</th><th>Status</th><th>Duration</th></tr></thead><tbody id="history-rows"></tbody></table></div>
@@ -29,11 +34,11 @@
   </main>
   <script>
     const requested = new URLSearchParams(location.search).get("p");
-    if (["batches", "sku", "history", "settings", "timberland-stock", "columbia-images", "columbia-stock"].includes(requested)) {
+    if (["batches", "marketplace-stock", "sku", "history", "settings", "timberland-stock", "columbia-images", "columbia-stock"].includes(requested)) {
       document.body.dataset.page = requested;
     }
   </script>
-  <script src="./shell.js?v=product-review-1"></script>
+  <script src="./shell.js?v=sidebar-2"></script>
   <script>
     if (document.body.dataset.page === "history") {
       document.getElementById("placeholder").hidden = true;
@@ -43,6 +48,7 @@
       window.addEventListener("storage", renderHistory);
       renderHistory();
     }
+    if (requested === "marketplace-stock") document.getElementById("stock-brands").hidden = false;
     const page = window.PAGES[document.body.dataset.page];
     if (page) {
       document.getElementById("page-title").textContent = page.label;

@@ -33,22 +33,41 @@
     history:     { label: "Run History",              icon: "history", href: "soon.html?p=history",          desc: "Review activity recorded by the hub." },
     settings:    { label: "Settings",                 icon: "sliders", href: "soon.html?p=settings",         desc: "Mapping presets, channel codes and naming rules in one place." }
   };
+  window.PAGES.welcome = { label: "Welcome page", icon: "sparkle", href: "index.html?welcome=1" };
+  window.PAGES["marketplace-stock"] = { label: "Marketplace Stock Sync", icon: "link", href: "soon.html?p=marketplace-stock", desc: "Planned stock-sync tools for Vans, Timberland, and Columbia." };
+
   const GROUPS = [
-    ["Workspace", ["dashboard", "batches"]],
-    ["Vans", ["hub", "collections", "images", "product-detail", "sku"]],
-    ["Timberland", ["timberland-images", "timberland-stock"]],
-    ["Columbia", ["columbia-images", "columbia-stock"]],
-    ["Shared tools", ["product-review", "duplicates"]],
-    ["System", ["history", "settings"]]
+    ["shopify", "Shopify", "layers", ["hub", "collections", "product-detail", "product-review", "duplicates"]],
+    ["image-workbench", "Image Workbench", "image", ["images", "timberland-images", "columbia-images"]],
+    ["shared-tools", "Shared tools", "link", ["marketplace-stock"]]
   ];
+  const planned = new Set(["columbia-images", "marketplace-stock"]);
+  const stockPages = ["sku", "timberland-stock", "columbia-stock"];
   const cur = document.body.dataset.page, P = window.PAGES;
+  const active = stockPages.includes(cur) ? "marketplace-stock" : cur;
   document.body.insertAdjacentHTML("afterbegin", ICONS);
   const side = document.getElementById("side");
-  if (side) side.innerHTML =
-    `<a class="brand" href="${P.dashboard.href}" aria-label="Dotcom Tools Hub, go to dashboard" title="Dashboard"><div class="mark" aria-hidden="true"></div><div class="sidebar-label"><b>Dotcom<br>Tools Hub</b></div></a><button type="button" id="sidebar-pin" aria-controls="sidebar-nav" aria-pressed="false" aria-label="Keep sidebar expanded" title="Keep sidebar expanded">⇥</button><nav id="sidebar-nav" aria-label="Main">` +
-    GROUPS.map(([g, ids], i) => `<div class="grp"${i ? "" : ' style="padding-top:0"'}>${g}</div>` + ids.map(id =>
-      `<a href="${P[id].href}" aria-label="${P[id].label}" title="${P[id].label}"${id === cur ? ' aria-current="page"' : ""}><svg class="i"><use href="#${P[id].icon}"/></svg><span class="sidebar-label">${P[id].label}</span></a>`).join("")).join("") +
-    `</nav><div class="me"><div class="av">EC</div><div class="sidebar-label"><b style="color:#fff;font-weight:600">E-commerce team</b><small>Internal workspace</small></div></div>`;
+  const icon = name => `<svg class="i" aria-hidden="true"><use href="#${name}"/></svg>`;
+  const link = (id, label = P[id].label) =>
+    `<a href="${P[id].href}" title="${label}" aria-label="${label}${planned.has(id) ? ", planned" : ""}"${id === active ? ' aria-current="page"' : ""}>${icon(P[id].icon)}<span class="sidebar-label">${label}</span>${planned.has(id) ? '<small class="sidebar-label nav-planned">Planned</small>' : ""}</a>`;
+  if (side) {
+    side.innerHTML = `
+      <div class="nav-brand-row">
+        <a class="brand" href="${P.dashboard.href}" aria-label="Dotcom Tools Hub workspace" title="Workspace"><div class="mark" aria-hidden="true"></div><div class="sidebar-label"><b>Dotcom<br>Tools Hub</b></div></a>
+        <button type="button" id="sidebar-pin" aria-controls="sidebar-nav" aria-pressed="false" aria-label="Keep sidebar expanded" title="Keep sidebar expanded">⇥</button>
+      </div>
+      <nav id="sidebar-nav" aria-label="Main">
+        <div class="grp">Workspace</div>${link("dashboard", "Workspace")}${link("welcome")}
+        <div class="grp">Tools</div>
+        ${GROUPS.map(([id, label, glyph, links]) => `
+          <details class="nav-group" data-group="${id}"${links.includes(active) ? " open" : ""}>
+            <summary title="${label}" aria-label="${label}, ${links.length} tools">${icon(glyph)}<span class="sidebar-label">${label}</span><span class="sidebar-label nav-count" aria-hidden="true">${links.length}</span><span class="sidebar-label nav-chevron" aria-hidden="true"></span></summary>
+            <div class="nav-children">${links.map(id => link(id)).join("")}</div>
+          </details>`).join("")}
+        <div class="grp">System</div>${link("history", "Run history")}
+      </nav>
+      <div class="me"><div class="av">EC</div><div class="sidebar-label"><b>E-commerce team</b><small>Internal workspace</small></div></div>`;
+  }
   if (side) {
     const key = "ops-sidebar-pinned";
     const pin = document.getElementById("sidebar-pin");
