@@ -43,11 +43,34 @@ h2{font-size:22px;font-weight:800;letter-spacing:-.035em;margin:0 0 5px}
 .runs-card{padding:15px;margin-top:12px}
 .runs-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .history-link{margin:12px 0 0}
-#tool-guide{width:min(480px,calc(100% - 32px));padding:22px;border:1px solid var(--line);border-radius:16px;color:var(--text);box-shadow:0 16px 46px #07193030}
-#tool-guide::backdrop{background:#11203870}
-#tool-guide form{float:right;margin-left:10px}
-#tool-guide button{border:1px solid var(--line);border-radius:8px;background:white;color:var(--text);font:inherit;cursor:pointer}
-#tool-guide li + li{margin-top:8px}
+#tool-guide{width:min(520px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--text);box-shadow:0 24px 70px #07193045}
+#tool-guide.workspace-guide{width:min(945px,calc(100% - 32px))}
+#tool-guide::backdrop{background:#17254199}
+.guide-head,.guide-foot,.guide-content{padding:clamp(16px,3vw,30px)}
+.guide-head,.guide-heading{display:flex;align-items:center;gap:14px}
+.guide-head{justify-content:space-between;border-bottom:1px solid var(--line)}
+.guide-head h2{margin:0;font-size:clamp(23px,3vw,30px)}
+.guide-kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.guide-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:13px;background:var(--accent-soft);color:var(--accent);flex:none}
+.guide-icon .i{width:22px;height:22px}
+#tool-guide button{font:750 14px var(--sans);cursor:pointer}
+.guide-close-icon{width:40px;height:40px;border:0;border-radius:50%;background:#eef2f8;color:var(--muted)}
+.guide-foot{display:flex;justify-content:flex-end;border-top:1px solid var(--line);padding-block:16px}
+.guide-foot button{padding:10px 19px;border:1px solid var(--accent);border-radius:10px;background:white;color:var(--accent)}
+.guide-close-icon:hover,.guide-foot button:hover{background:var(--accent-soft)}
+.guide-content h3{margin:0 0 10px;font-size:16px}
+.guide-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-bottom:22px}
+.guide-overview[hidden]{display:none}
+.guide-overview ul{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.guide-overview li{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;padding:9px 11px;border-radius:10px;background:#f2f5fa;font-weight:700}
+.guide-overview li span{border:1px solid var(--line);border-radius:20px;padding:2px 8px;background:white;color:var(--muted);font-size:11px;font-weight:650}
+#guide-steps{margin:0;padding-left:22px}
+#guide-steps li + li{margin-top:8px}
+.workspace-guide #guide-steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:guide-step}
+.workspace-guide #guide-steps li{margin:0;padding:14px;border-radius:13px;background:#f2f5fa;counter-increment:guide-step}
+.workspace-guide #guide-steps li::before{content:counter(guide-step);display:grid;place-items:center;width:32px;height:32px;margin-bottom:9px;border-radius:50%;background:var(--accent);color:white;font-weight:800}
+.workspace-guide #guide-steps p{margin:5px 0 0;color:var(--muted)}
+@media(max-width:600px){.guide-overview,.workspace-guide #guide-steps{grid-template-columns:1fr}}
 .seg{display:inline-flex;background:#e9ecf6;border-radius:10px;padding:3px}
 .seg button{font:650 12px var(--sans);border:0;background:none;padding:6px 10px;border-radius:7px;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed=true]{background:#fff;color:#293eb0;box-shadow:0 1px 4px #161f491a}
@@ -161,7 +184,21 @@ tbody tr:hover td{background:#f9faff}
   </div>
   <p class="history-link"><a href="soon.html?p=history">View full run history →</a></p>
   </div></section>
-  <dialog id="tool-guide" aria-labelledby="guide-title"><form method="dialog"><button type="submit" aria-label="Close guide" autofocus>×</button></form><h2 id="guide-title"></h2><ol id="guide-steps"></ol></dialog>
+  <dialog id="tool-guide" aria-labelledby="guide-title">
+    <header class="guide-head">
+      <div class="guide-heading"><span class="guide-icon" aria-hidden="true"><svg class="i"><use href="#home"/></svg></span><div><span class="guide-kicker">How to use</span><h2 id="guide-title"></h2></div></div>
+      <form method="dialog"><button class="guide-close-icon" type="submit" aria-label="Close guide" autofocus>×</button></form>
+    </header>
+    <div class="guide-content">
+      <div class="guide-overview" hidden>
+        <section><h3>What you need</h3><ul><li>A task to do <span>Shopify, images, or stock</span></li><li>Files for the tool <span>Listed in its guide</span></li></ul></section>
+        <section><h3>What you get</h3><ul><li>The tool page <span>Click Open</span></li><li>Recent runs <span>Updates as tools log activity</span></li></ul></section>
+      </div>
+      <h3 class="guide-workflow-heading" hidden>How it works</h3>
+      <ol id="guide-steps"></ol>
+    </div>
+    <footer class="guide-foot"><form method="dialog"><button type="submit">Close</button></form></footer>
+  </dialog>
 </main>
 <script src="shell.js?v=sidebar-glass-1"></script>
 <script>
@@ -245,11 +282,25 @@ tbody tr:hover td{background:#f9faff}
   const dialog = document.getElementById("tool-guide");
   for (const button of document.querySelectorAll("[data-guide]")) {
     button.addEventListener("click", () => {
+      const overview = button.dataset.guide === "overview";
       const [title, steps] = guides[button.dataset.guide];
-      document.getElementById("guide-title").textContent = title;
-      document.getElementById("guide-steps").replaceChildren(...steps.map(step => {
+      dialog.classList.toggle("workspace-guide", overview);
+      dialog.querySelector(".guide-overview").hidden = !overview;
+      dialog.querySelector(".guide-workflow-heading").hidden = !overview;
+      document.getElementById("guide-title").textContent = overview ? "Workspace" : title;
+      document.getElementById("guide-steps").replaceChildren(...steps.map((step, index) => {
         const row = document.createElement("li");
-        row.textContent = step;
+        if (overview) {
+          const headings = ["Choose a task", "Check what the tool needs", "Open the tool"];
+          const descriptions = ["Find it in the sections below.", "Click How to use on its card.", "Click Open to start."];
+          const heading = document.createElement("strong");
+          const description = document.createElement("p");
+          heading.textContent = headings[index];
+          description.textContent = descriptions[index];
+          row.append(heading, description);
+        } else {
+          row.textContent = step;
+        }
         return row;
       }));
       dialog.showModal();
