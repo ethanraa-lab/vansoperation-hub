@@ -99,6 +99,9 @@ tbody tr:hover td{background:#f9faff}
 @media(max-width:900px){body[data-page="dashboard"]{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.tools{grid-template-columns:1fr}.top{margin-bottom:24px}}
 @media(prefers-reduced-motion:reduce){.tool{transition:none}}
+.guide-foot{gap:10px;align-items:center;flex-wrap:wrap}
+#guide-action[hidden]{display:none}
+.guide-note{margin:12px 0 0;padding:8px 11px;border-radius:8px;background:#fff2d7;color:#694200;font-size:13px}
 </style>
 </head>
 <body data-page="dashboard">
@@ -195,18 +198,19 @@ tbody tr:hover td{background:#f9faff}
   </div></section>
   <dialog id="tool-guide" aria-labelledby="guide-title">
     <header class="guide-head">
-      <div class="guide-heading"><span class="guide-icon" aria-hidden="true"><svg class="i"><use href="#home"/></svg></span><div><span class="guide-kicker">How to use</span><h2 id="guide-title"></h2></div></div>
+      <div class="guide-heading"><span class="guide-icon" aria-hidden="true"><svg class="i"><use id="guide-glyph" href="#home"/></svg></span><div><span class="guide-kicker">How to use</span><h2 id="guide-title"></h2></div></div>
       <form method="dialog"><button class="guide-close-icon" type="submit" aria-label="Close guide" autofocus>×</button></form>
     </header>
     <div class="guide-content">
-      <div class="guide-overview" hidden>
-        <section><h3>What you need</h3><ul><li>A task to do <span>Shopify, images, or stock</span></li><li>Files for the tool <span>Listed in its guide</span></li></ul></section>
-        <section><h3>What you get</h3><ul><li>The tool page <span>Click Open</span></li><li>Recent runs <span>Updates as tools log activity</span></li></ul></section>
+      <div class="guide-overview">
+        <section><h3>What you need</h3><ul id="guide-needs"></ul></section>
+        <section><h3>What you get</h3><ul id="guide-gets"></ul></section>
       </div>
-      <h3 class="guide-workflow-heading" hidden>How it works</h3>
+      <h3 class="guide-workflow-heading">How it works</h3>
       <ol id="guide-steps"></ol>
+      <p id="guide-note" class="guide-note" hidden></p>
     </div>
-    <footer class="guide-foot"><form method="dialog"><button type="submit">Close</button></form></footer>
+    <footer class="guide-foot"><form method="dialog"><button type="submit">Close</button></form><a id="guide-action" class="btn" hidden></a></footer>
   </dialog>
 </main>
 <script src="shell.js?v=sidebar-glass-1"></script>
@@ -214,104 +218,195 @@ tbody tr:hover td{background:#f9faff}
 (function () {
   const guides = {
   "overview": [
-    "How to use the workspace",
     [
-      "Choose a tool under Shopify, Image Workbench, or Shared tools.",
-      "Use the guide on each card to check the inputs and workflow.",
-      "Review your latest activity under Recent runs."
+      "A task to do|Shopify, images, or stock",
+      "Files for the tool|Listed in its guide"
+    ],
+    [
+      "The tool page|Click Open",
+      "Recent runs|Activity history"
+    ],
+    [
+      "Choose a task|Find it in the sections below.",
+      "Check what the tool needs|Click How to use on its card.",
+      "Open the tool|Click Open to start."
     ]
   ],
   "hub": [
-    "Vans Listing Hub",
     [
-      "Upload the SAP export and DAM files.",
-      "Check the column mappings and review the generated products.",
-      "Download the Matrixify workbook."
+      "SAP export|Excel or CSV",
+      "One or more DAM files|Excel or CSV",
+      "Column mapping|Preset or custom"
+    ],
+    [
+      "Matrixify Products workbook|.xlsx",
+      "Summary and checks|On screen",
+      "Run log entry|Run History"
+    ],
+    [
+      "Upload files|Add the SAP export and DAM files.",
+      "Check the mapping|Review the mappings and preview the products.",
+      "Download|Export the Matrixify workbook or a summary."
     ]
   ],
   "collections": [
-    "Collection Standardizer",
     [
-      "Upload the MY and SG Matrixify Collections exports.",
-      "Compare the rules and select the changes to apply to SG.",
-      "Preview and export the selected changes."
+      "Vans MY Collections export|Matrixify",
+      "Vans SG Collections export|Matrixify"
+    ],
+    [
+      "Rule comparison|On screen",
+      "Selected SG changes|.xlsx"
+    ],
+    [
+      "Upload both exports|Choose the Malaysia and Singapore files.",
+      "Compare the rules|Review the differences and select SG changes.",
+      "Preview and export|Check the generated rows before downloading."
     ]
   ],
   "product-detail": [
-    "Vans Product Detail",
     [
-      "Provide item codes and parent SKUs, then configure your search source.",
-      "Run the search and review the matched product details.",
-      "Export the content you need."
-    ]
+      "VN codes and parent SKUs|Paste or upload",
+      "Search Worker|Configure a source"
+    ],
+    [
+      "Titles, Body HTML, and PDP details|.xlsx",
+      "Editable preview|On screen"
+    ],
+    [
+      "Enter item codes|Add the codes and parent SKUs.",
+      "Look up and review|Check the matched titles and details.",
+      "Export to Excel|Download the product content."
+    ],
+    "Some storefronts deny automated requests. Try another available source if a lookup fails."
   ],
   "product-review": [
-    "Matrixify Product Review",
     [
-      "Upload a Matrixify Products export and select the worksheet.",
-      "Run the review, then select a chart segment or finding to see the affected rows."
+      "Matrixify Products export|Excel or CSV"
+    ],
+    [
+      "Status and season breakdown|Charts",
+      "Missing fields and duplicate identifiers|Findings",
+      "Run log entry|Run History"
+    ],
+    [
+      "Upload the export|Select the Products worksheet.",
+      "Review the findings|Click a chart segment or finding to see affected rows.",
+      "Use the row details|Locate the records that need correction."
     ]
   ],
   "duplicates": [
-    "Matrixify Duplicate Checker",
     [
-      "Upload an Excel or CSV export and choose a worksheet.",
-      "Run the duplicate check, then review the identifiers and row numbers.",
-      "Download the findings report."
+      "Matrixify export|Excel or CSV"
+    ],
+    [
+      "Duplicate groups with row numbers|On screen",
+      "Findings report|.xlsx"
+    ],
+    [
+      "Upload the export|Choose the worksheet to check.",
+      "Check the duplicates|Review repeated identifiers and the matching rows.",
+      "Download the findings|Use the report to check records before making changes."
     ]
   ],
   "images": [
-    "Vans Image Workbench",
     [
-      "Paste VN codes or upload a catalog.",
-      "Search for images, then choose the hero image and arrange the remaining views.",
-      "Preview and export the image rows."
+      "VN item codes|Paste or upload",
+      "Product handles|Include in catalog or edit in tool"
+    ],
+    [
+      "Ordered image preview|On screen",
+      "Shopify image rows|.xlsx"
+    ],
+    [
+      "Add item codes|Paste codes or upload a catalog.",
+      "Review and reorder|Move the hero image to the first position.",
+      "Export image rows|Preview the rows before downloading."
     ]
   ],
   "timberland-images": [
-    "Timberland Image Workbench",
     [
-      "Open the standalone Timberland workbench.",
-      "Provide Timberland item codes, review the images, and export the results."
+      "Timberland item codes|Standalone workbench"
+    ],
+    [
+      "Image results|On screen",
+      "Image export|Excel"
+    ],
+    [
+      "Open the workbench|Launch the separate Timberland tool.",
+      "Find images|Enter item codes and review the matches.",
+      "Export results|Download the image rows."
     ]
   ],
   "columbia-images": [
-    "Columbia Image Workbench",
     [
-      "Open the plan to see what is intended for Columbia item-code lookup."
-    ]
+      "Columbia item codes|Planned input"
+    ],
+    [
+      "Product image lookup|Planned"
+    ],
+    [
+      "Provide item codes|Enter Columbia product identifiers.",
+      "Review the matches|Check images for each item.",
+      "View the plan|See the planned workbench page."
+    ],
+    "This workbench is planned."
   ],
   "marketplace-stock": [
-    "Marketplace Stock Sync",
     [
-      "Open the plan to see the proposed stock-sync tools by brand."
-    ]
+      "Marketplace export|Lazada, Shopee, or Zalora",
+      "Channel code|Brand and marketplace"
+    ],
+    [
+      "SkuChannel import files|Planned",
+      "Blank SKU report|Planned"
+    ],
+    [
+      "Pick the channel code|Choose the brand and marketplace.",
+      "Upload the export|Use the corresponding marketplace report.",
+      "Review and download|Check blank SKUs and download the prepared files."
+    ],
+    "This stock-sync tool is planned."
   ]
 };
   const dialog = document.getElementById("tool-guide");
+  function guideRow(tag, heading, text) {
+    const row = document.createElement("li");
+    const detail = document.createElement(tag);
+    detail.textContent = text;
+    if (tag === "p") {
+      const label = document.createElement("strong");
+      label.textContent = heading;
+      row.append(label);
+    } else {
+      row.append(heading);
+    }
+    row.append(detail);
+    return row;
+  }
   for (const button of document.querySelectorAll("[data-guide]")) {
     button.addEventListener("click", () => {
-      const overview = button.dataset.guide === "overview";
-      const [title, steps] = guides[button.dataset.guide];
-      dialog.classList.toggle("workspace-guide", overview);
-      dialog.querySelector(".guide-overview").hidden = !overview;
-      dialog.querySelector(".guide-workflow-heading").hidden = !overview;
-      document.getElementById("guide-title").textContent = overview ? "Workspace" : title;
-      document.getElementById("guide-steps").replaceChildren(...steps.map((step, index) => {
-        const row = document.createElement("li");
-        if (overview) {
-          const headings = ["Choose a task", "Check what the tool needs", "Open the tool"];
-          const descriptions = ["Find it in the sections below.", "Click How to use on its card.", "Click Open to start."];
-          const heading = document.createElement("strong");
-          const description = document.createElement("p");
-          heading.textContent = headings[index];
-          description.textContent = descriptions[index];
-          row.append(heading, description);
-        } else {
-          row.textContent = step;
-        }
-        return row;
-      }));
+      const id = button.dataset.guide;
+      const overview = id === "overview";
+      const [needs, gets, steps, note] = guides[id];
+      const card = button.closest(".tool");
+      const tool = card?.querySelector("[data-link]");
+      const title = overview ? "Workspace" : card.querySelector("h3").textContent;
+      const action = document.getElementById("guide-action");
+      dialog.classList.add("workspace-guide");
+      document.getElementById("guide-title").textContent = title;
+      document.getElementById("guide-glyph").setAttribute("href", card?.querySelector(".ic use")?.getAttribute("href") || "#home");
+      document.getElementById("guide-needs").replaceChildren(...needs.map(row => guideRow("span", ...row.split("|"))));
+      document.getElementById("guide-gets").replaceChildren(...gets.map(row => guideRow("span", ...row.split("|"))));
+      document.getElementById("guide-steps").replaceChildren(...steps.map(row => guideRow("p", ...row.split("|"))));
+      const notice = document.getElementById("guide-note");
+      notice.hidden = !note;
+      notice.textContent = note || "";
+      action.hidden = !tool;
+      if (tool) {
+        action.href = tool.href;
+        action.textContent = tool.textContent.trim().startsWith("View plan") ? "View plan" : "Open " + title;
+      }
       dialog.showModal();
     });
   }
