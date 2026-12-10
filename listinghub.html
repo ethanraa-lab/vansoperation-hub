@@ -339,7 +339,15 @@ const SEASON_NAMES = new Map([
   ["core", "Core"], ["fall", "Fall"], ["holi", "Holiday"],
   ["spri", "Spring"], ["summ", "Summer"]
 ]);
+function standardizeAh1(value) {
+  const category = String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (!category) return "";
+  if (/\b(?:foot\s*wear|shoes?|slides?|slip\s*ons?)\b/.test(category)) return "Shoes";
+  if (/\b(?:apparel|clothes|clothing|hoodies|hoodie|jackets?|pants?|shorts?|shirts?|tops?|bottoms?|sweat\s*shirts?|tees?|t\s*shirts?)\b/.test(category)) return "Apparel";
+  return "Accessories";
+}
 function formatMappedValue(header, value) {
+  if (header === "Metafield: custom.ah1_silloute [single_line_text_field]") return standardizeAh1(value);
   if (header === "Type") return String(value ?? "").trim().toUpperCase();
   if (header === "Metafield: custom.seasons [single_line_text_field]") {
     const season = String(value ?? "").trim();
@@ -350,7 +358,6 @@ function formatMappedValue(header, value) {
       header === "Metafield: custom.silhouette [single_line_text_field]" ||
       header === KIDS_AGE_GROUP ||
       header === "Metafield: custom.kids_gender [single_line_text_field]" ||
-      header === "Metafield: custom.ah1_silloute [single_line_text_field]" ||
       header === "Metafield: custom.mh2 [single_line_text_field]" ||
       header === "Metafield: custom.mh4 [single_line_text_field]" ||
       header === "Metafield: custom.ah2_sub_silloutte [single_line_text_field]") {
