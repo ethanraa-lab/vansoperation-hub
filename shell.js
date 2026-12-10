@@ -32,7 +32,7 @@
     images:      { label: "Vans Image Workbench",     icon: "image",   href: "vans_image.html",           desc: "Find and arrange product images by item code." },
     "product-detail": { label: "Vans Product Detail", icon: "grid", href: "productfinder.html", desc: "Find Vans titles, descriptions and PDP details" },
     sku:         { label: "Vans Shopify Stock Sync", icon: "link",    href: "soon.html?p=sku",              desc: "Map and sync SKUs with eRetail." },
-    "timberland-images": { label: "Timberland Image Workbench", icon: "image", href: "https://ethanraa-lab.github.io/timberland-images/", desc: "Find Timberland product images by item code." },
+    "timberland-images": { label: "Timberland Image Workbench", icon: "image", href: "timberland_image.html", desc: "Find Timberland product images by item code." },
     "timberland-stock": { label: "Timberland Shopify Stock Sync", icon: "link", href: "soon.html?p=timberland-stock", desc: "Prepare Timberland stock-sync files after confirming the channel mapping." },
     "columbia-images": { label: "Columbia Image Workbench", icon: "image", href: "soon.html?p=columbia-images", desc: "Find Columbia product images by item code once image sources are verified." },
     "columbia-stock": { label: "Columbia Shopify Stock Sync", icon: "link", href: "soon.html?p=columbia-stock", desc: "Prepare Columbia stock-sync files after confirming the channel mapping." },
