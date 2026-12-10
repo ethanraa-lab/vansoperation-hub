@@ -39,7 +39,7 @@
     history:     { label: "Run History",              icon: "history", href: "soon.html?p=history",          desc: "Review activity recorded by the hub." },
     settings:    { label: "Settings",                 icon: "sliders", href: "soon.html?p=settings",         desc: "Mapping presets, channel codes and naming rules in one place." }
   };
-  window.PAGES["marketplace-stock"] = { label: "Marketplace Stock Sync", icon: "marketplace-packages", href: "soon.html?p=marketplace-stock", desc: "Planned stock-sync tools for Vans, Timberland, and Columbia." };
+  window.PAGES["marketplace-stock"] = { label: "Marketplace Stock Sync", icon: "marketplace-packages", href: "stock-sync.html", desc: "Convert supported channel exports to eRetail SkuChannel files." };
 
   window.PAGES.home = { label: "Home", icon: "home", href: "workspace.html#home" };
   const GROUPS = [
@@ -47,7 +47,7 @@
     ["image-workbench", "Image Workbench", "image", ["images", "timberland-images", "columbia-images"]],
     ["shared-tools", "Shared tools", "link", ["marketplace-stock"]]
   ];
-  const planned = new Set(["columbia-images", "marketplace-stock"]);
+  const planned = new Set(["columbia-images"]);
   const stockPages = ["sku", "timberland-stock", "columbia-stock"];
   const cur = document.body.dataset.page, P = window.PAGES;
   const sectionPage = cur === "dashboard";
