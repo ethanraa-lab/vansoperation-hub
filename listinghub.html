@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vans Listing Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <link rel="stylesheet" href="./shared.css?v=sidebar-glass-1">
 <style>
 :root{--ink:#0B0D12;--canvas:#F2F3F6;--card:#fff;--line:#E2E5EB;--text:#10141F;--muted:#677084;--accent:#3D5AFE;--tint:#E8ECFF;--ok:#0F7A43;--okbg:#E3F5EB;--warn:#8F5200;--warnbg:#FFF1D6;--bad:#B3261E;--badbg:#FDE7E5;--sans:"Manrope",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
@@ -702,6 +702,19 @@ $("downloadVnCode").onclick = () => {
 
 function download() {
   const ws = XLSX.utils.aoa_to_sheet([OUTPUT_HEADERS, ...OUT.map(r => OUTPUT_HEADERS.map(h => r[h]))]);
+  const headerColors = new Map([
+    ["Status", "FFFF00"],
+    ["Published", "FFFF00"],
+    ["Metafield: custom.franchise [single_line_text_field]", "FF0000"],
+    [AGE_GROUP_CHECK, "FF0000"]
+  ]);
+  OUTPUT_HEADERS.forEach((header, column) => {
+    const cell = ws[XLSX.utils.encode_cell({ r: 0, c: column })];
+    cell.s = {
+      font: { bold: true },
+      fill: { patternType: "solid", fgColor: { rgb: headerColors.get(header) ?? "C4D79B" } }
+    };
+  });
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Products");
   const file = `Vans_New_Product_Listing_${new Date().toISOString().slice(0, 10)}.xlsx`;
   XLSX.writeFile(wb, file);
