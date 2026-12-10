@@ -231,10 +231,10 @@ html{scroll-behavior:smooth}
     <header><h2 id="group-2"><svg class="i" aria-hidden="true"><use href="#link"/></svg> Shared tools <small>1 tool</small></h2><p>Tools used across brands.</p></header>
     <div class="tools">
       <article class="tool">
-        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#link"/></svg></span><span class="availability planned">Planned</span></div>
+        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#link"/></svg></span><span class="availability ready">✓ Ready to use</span></div>
         <h3>Marketplace Stock Sync</h3>
-        <p>Prepare stock-sync files from marketplace exports.</p>
-        <footer><button type="button" class="guide-button" data-guide="marketplace-stock" aria-label="How to use Marketplace Stock Sync"><span aria-hidden="true">ⓘ</span> How to use</button><a href="soon.html?p=marketplace-stock" data-link="marketplace-stock" aria-label="View plan for Marketplace Stock Sync">View plan <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+        <p>Convert supported marketplace and Shopify exports to eRetail SkuChannel files.</p>
+        <footer><button type="button" class="guide-button" data-guide="marketplace-stock" aria-label="How to use Marketplace Stock Sync"><span aria-hidden="true">ⓘ</span> How to use</button><a href="stock-sync.html" data-link="marketplace-stock" aria-label="Open Marketplace Stock Sync">Open <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
       </article>
     </div>
   </section>
@@ -270,7 +270,7 @@ html{scroll-behavior:smooth}
     <footer class="guide-foot"><form method="dialog"><button type="submit">Close</button></form><a id="guide-action" class="btn" hidden></a></footer>
   </dialog>
 </main>
-<script src="shell.js?v=timberland-workbench-6"></script>
+<script src="shell.js?v=stock-sync-7"></script>
 <script>
 (function () {
   const hero = document.querySelector('#home');
@@ -433,19 +433,18 @@ html{scroll-behavior:smooth}
   ],
   "marketplace-stock": [
     [
-      "Marketplace export|Lazada, Shopee, or Zalora",
+      "Channel export|Shopee, Lazada, Zalora, or Vans Shopify",
       "Channel code|Brand and marketplace"
     ],
     [
-      "SkuChannel import files|Planned",
-      "Blank SKU report|Planned"
+      "SkuChannel import files|Excel or ZIP",
+      "Blank SKU count|Preview"
     ],
     [
       "Pick the channel code|Choose the brand and marketplace.",
       "Upload the export|Use the corresponding marketplace report.",
       "Review and download|Check blank SKUs and download the prepared files."
-    ],
-    "This stock-sync tool is planned."
+    ]
   ]
 };
   const dialog = document.getElementById("tool-guide");
