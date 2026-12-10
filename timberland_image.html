@@ -1,0 +1,1363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timberland Image Workbench · Dotcom Tools Hub</title>
+<link rel="stylesheet" href="./shared.css?v=sidebar-glass-1">
+<style>.timberland-workbench{
+  --paper: #f5f2eb;
+  --ink: #202720;
+  --gold: #b78437;
+  --border:#dcded3;
+}
+.timberland-workbench *{
+  box-sizing:border-box;
+}
+.timberland-workbench{
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:14px Arial,sans-serif;
+}
+.timberland-workbench button, .timberland-workbench .upload{
+  cursor:pointer;
+}
+.timberland-workbench button{
+  font: inherit;
+  border: 1px solid #ccd0c4;
+  background: transparent;
+  border-radius: 5px;
+  padding: 12px 16px;
+  color:inherit;
+}
+.timberland-workbench button:hover{
+  background:#f6b26b;
+}
+.timberland-workbench button:disabled{
+  opacity: .45;
+  cursor:wait;
+}
+.timberland-workbench .primary{
+  background: var(--ink);
+  color: #fff;
+  border-color:var(--ink);
+}
+.timberland-workbench .primary:hover{
+  background:#394335;
+}
+.timberland-workbench header{
+  height: 90px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding:0 5%;
+}
+.timberland-workbench .brand{
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing:-.8px;
+}
+.timberland-workbench .brand small{
+  display: block;
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-top:4px;
+}
+.timberland-workbench .mark{
+  background: var(--ink);
+  color: var(--paper);
+  font: 24px Georgia;
+  padding:10px;
+}
+.timberland-workbench .local{
+  margin-left: auto;
+  color: #64735c;
+  font-size:12px;
+}
+.timberland-workbench{
+  max-width: 1600px;
+  margin: auto;
+  padding:0 5%;
+}
+.timberland-workbench .intro{
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding:46px 0 36px;
+}
+.timberland-workbench .eyebrow{
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color:#717964;
+}
+.timberland-workbench h1{
+  font: 50px/1.05 Georgia;
+  margin:16px 0;
+}
+.timberland-workbench h1 em{
+  color: #92713e;
+  font-weight:400;
+}
+.timberland-workbench .intro p:last-child{
+  color:#747b70;
+}
+.timberland-workbench .edition{
+  text-align: right;
+  font-size: 11px;
+  line-height: 2;
+  letter-spacing:1px;
+}
+.timberland-workbench .edition span{
+  color: #7b8175;
+  font-size:10px;
+}
+.timberland-workbench .layout{
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 36px;
+  border-top: 1px solid var(--border);
+  padding-top:30px;
+}
+.timberland-workbench aside{
+  border-right: 1px solid var(--border);
+  padding-right:28px;
+}
+.timberland-workbench h2{
+  font-size: 19px;
+  font-weight: 500;
+  margin:15px 0 22px;
+}
+.timberland-workbench label{
+  display: block;
+  font-size: 12px;
+  margin:20px 0 10px;
+}
+.timberland-workbench textarea{
+  width: 100%;
+  height: 126px;
+  resize: vertical;
+  background: #fffdf8;
+  border: 1px solid #d1d5c7;
+  border-radius: 5px;
+  padding: 14px;
+  font:14px/1.7 monospace;
+}
+.timberland-workbench #find{
+  width: 100%;
+  margin-top:10px;
+}
+.timberland-workbench .or{
+  text-align: center;
+  margin: 23px 0;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color:#8c9186;
+}
+.timberland-workbench .upload{
+  text-align: center;
+  border: 1px dashed #9ca68e;
+  padding: 21px 5px;
+  border-radius: 5px;
+  font-size:14px;
+}
+.timberland-workbench .upload small{
+  display: block;
+  font-size: 10px;
+  color: #78816f;
+  margin-top:9px;
+}
+.timberland-workbench .hint{
+  font-size: 11px;
+  line-height: 1.7;
+  color:#7b8273;
+}
+.timberland-workbench #sample{
+  font-size: 11px;
+  width: 100%;
+  margin:12px 0;
+}
+.timberland-workbench .note{
+  margin-top: 24px;
+  padding: 18px;
+  background: #e8ebdf;
+  font-size: 12px;
+  line-height:1.6;
+}
+.timberland-workbench .note p{
+  margin-bottom: 0;
+  color:#727a67;
+}
+.timberland-workbench .toolbar{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap:15px;
+}
+.timberland-workbench .toolbar h2{
+  margin:10px 0;
+}
+.timberland-workbench .toolbar button{
+  font-size:12px;
+}
+.timberland-workbench #count{
+  font-size: 11px;
+  background: #e4e8dc;
+  padding: 4px 8px;
+  border-radius: 20px;
+  margin-left:6px;
+}
+.timberland-workbench #status{
+  font-size: 12px;
+  color: #78806f;
+  line-height:1.6;
+}
+.timberland-workbench #empty{
+  min-height: 350px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border: 1px dashed var(--border);
+  margin-top: 24px;
+  color:#89917e;
+}
+.timberland-workbench #empty span{
+  font:50px Georgia;
+}
+.timberland-workbench #empty p{
+  line-height: 1.8;
+  font-size:12px;
+}
+.timberland-workbench .product{
+  margin: 25px 0;
+  background: #fffdf8;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow:hidden;
+}
+.timberland-workbench .producthead{
+  padding: 18px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content:space-between;
+}
+.timberland-workbench .producthead b{
+  font-size:15px;
+}
+.timberland-workbench .producthead input{
+  display: block;
+  border: 0;
+  border-bottom: 1px solid #ddd;
+  background: transparent;
+  padding: 8px 0;
+  color: #7b806f;
+  width:240px;
+}
+.timberland-workbench .producthead a{
+  font-size: 11px;
+  color:#64735c;
+}
+.timberland-workbench .gallery{
+  padding: 15px;
+  background: #232923;
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(155px,1fr));
+  gap:12px;
+}
+.timberland-workbench .photo{
+  background: #343a32;
+  border: 1px solid #535a4c;
+  border-radius: 4px;
+  overflow:hidden;
+}
+.timberland-workbench .photo img{
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #f6f2ea;
+  display:block;
+}
+.timberland-workbench .photofoot{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  color: #dce2d3;
+  font-size:10px;
+}
+.timberland-workbench .photofoot button{
+  padding: 4px 7px;
+  color: #eee;
+  border-color: #606857;
+  font-size:12px;
+}
+.timberland-workbench .hero{
+  border-color:#c39851;
+}
+.timberland-workbench .message{
+  padding: 20px;
+  color: #8d6b3e;
+  font-size:12px;
+}
+.timberland-workbench footer{
+  display: flex;
+  justify-content: space-between;
+  padding: 30px 0;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color:#929786;
+}
+.timberland-workbench dialog{
+  width: 90%;
+  max-width: 1200px;
+  background: var(--paper);
+  border: 0;
+  border-radius: 8px;
+  padding:28px;
+}
+.timberland-workbench dialog::backdrop{
+  background:#172015aa;
+}
+.timberland-workbench .tablewrap{
+  overflow: auto;
+  max-height:65vh;
+}
+.timberland-workbench table{
+  border-collapse: collapse;
+  font-size: 12px;
+  width:100%;
+}
+.timberland-workbench td, .timberland-workbench th{
+  text-align: left;
+  padding: 12px;
+  border: 1px solid #d8ddcf;
+  max-width: 340px;
+  overflow-wrap:anywhere;
+}
+.timberland-workbench th{
+  background:#e5e9dd;
+}
+@media(max-width:950px) {
+  .timberland-workbench .layout{
+    grid-template-columns:1fr;
+  }
+  .timberland-workbench aside{
+    border: 0;
+    padding:0;
+  }
+  .timberland-workbench .edition{
+    display:none;
+  }
+  .timberland-workbench .toolbar{
+    flex-wrap:wrap;
+  }
+  .timberland-workbench h1{
+    font-size:38px;
+  }
+  .timberland-workbench .local{
+    display:none;
+  }
+  .timberland-workbench header{
+    justify-content:space-between;
+  }
+  .timberland-workbench .gallery{
+    grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+  }
+}
+
+.timberland-workbench{
+  --paper: #f7f0e3;
+  --ink: #211c16;
+  --gold: #a76a25;
+  --border:#d9cbb6;
+}
+.timberland-workbench header{
+  background: #201c16;
+  color: #f8eedb;
+  border-bottom:3px solid #be8b47;
+}
+.timberland-workbench header button{
+  border-color: #a78150;
+  color:#fff2dc;
+}
+.timberland-workbench header button:hover{
+  background:#463321;
+}
+.timberland-workbench header .local{
+  color:#ddc6a4;
+}
+.timberland-workbench .mark{
+  background: #ce9a56;
+  color:#211c16;
+}
+.timberland-workbench .intro{
+  padding: 42px 30px;
+  margin: 20px 0 0;
+  background: linear-gradient(115deg,#201c16,#3e3021 75%,#614327);
+  color: #fff2dc;
+  border-radius:7px 7px 0 0;
+}
+.timberland-workbench .intro .eyebrow, .timberland-workbench .intro p:last-child, .timberland-workbench .edition span{
+  color:#e7cfab;
+}
+.timberland-workbench h1 em{
+  color:#edb96f;
+}
+.timberland-workbench .primary{
+  background:#30271e;
+}
+.timberland-workbench .primary:hover{
+  background:#53402b;
+}
+.timberland-workbench .gallery{
+  background:#201c16;
+}
+.timberland-workbench .regions{
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  font-size:12px;
+}
+.timberland-workbench .regions summary{
+  cursor: pointer;
+  font-weight:bold;
+}
+.timberland-workbench .regions p{
+  line-height:1.6;
+}
+.timberland-workbench .regions a{
+  color:#745020;
+}
+.timberland-workbench .regions input{
+  width: min(100%,480px);
+  padding: 10px;
+  border: 1px solid var(--border);
+  margin:6px 6px 6px 0;
+}
+.timberland-workbench{
+  --paper: #f5f2ea;
+  --ink: #211e18;
+  --wheat: #e3ae66;
+  --border: #d6cdbd;
+  --shadow: 0 8px 28px #40301a0b;
+}
+.timberland-workbench{
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+}
+.timberland-workbench header{
+  height: 76px;
+  padding-inline: 4vw;
+  border-bottom: 1px solid #796044;
+}
+.timberland-workbench header .brand small{
+  margin-top: 5px;
+  letter-spacing: .24em;
+}
+.timberland-workbench{
+  padding-inline: 4vw;
+}
+.timberland-workbench .intro{
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 22px;
+  padding: 28px clamp(22px,3vw,46px);
+  border-radius: 12px;
+  background: linear-gradient(100deg,#26231d 20%,#493723 76%,#664c2f);
+}
+.timberland-workbench .intro::after{
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 38%;
+  z-index: -1;
+  background: none center 54% / cover no-repeat;
+  mix-blend-mode: luminosity;
+  opacity: .48;
+  mask-image: linear-gradient(to right,transparent,#000 45%);
+}
+.timberland-workbench .intro h1{
+  font: 650 clamp(29px,3.1vw,48px)/1.05 Georgia,serif;
+  letter-spacing: -.04em;
+  margin: 0;
+}
+.timberland-workbench .intro h1 em{
+  font-weight: 400;
+}
+.timberland-workbench .intro .eyebrow, .timberland-workbench .edition{
+  display: none;
+}
+.timberland-workbench .intro p:last-child{
+  max-width: 65%;
+  margin: 12px 0 0;
+  line-height: 1.6;
+}
+.timberland-workbench .layout{
+  grid-template-columns: minmax(245px,290px) minmax(0,1fr);
+  gap: 22px;
+  border: 0;
+  padding-top: 22px;
+  align-items: start;
+}
+.timberland-workbench aside, .timberland-workbench .workspace{
+  background: #fffcf6;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.timberland-workbench aside, .timberland-workbench .workspace{
+  padding: 22px;
+  min-width: 0;
+}
+.timberland-workbench aside .eyebrow, .timberland-workbench .toolbar .eyebrow{
+  color: #786447;
+  font-size: 10px;
+  letter-spacing: .15em;
+}
+.timberland-workbench h2{
+  font-weight: 620;
+  letter-spacing: -.035em;
+}
+.timberland-workbench button, .timberland-workbench .upload{
+  font-weight: 600;
+  border-radius: 7px;
+  transition: background-color .15s,border-color .15s,box-shadow .15s;
+}
+.timberland-workbench button{
+  background: #fffcf6;
+  border-color: #cbbfae;
+}
+.timberland-workbench button:hover:enabled, .timberland-workbench .upload:hover{
+  background: #f4e8d6;
+  border-color: #9b7951;
+}
+.timberland-workbench button:active:enabled{
+  transform: translateY(1px);
+}
+.timberland-workbench button:focus-visible, .timberland-workbench .upload:focus-visible, .timberland-workbench textarea:focus-visible, .timberland-workbench input:focus-visible, .timberland-workbench summary:focus-visible{
+  outline: 3px solid #b87624;
+  outline-offset: 3px;
+}
+.timberland-workbench button:disabled{
+  opacity: .5;
+  cursor: default;
+}
+.timberland-workbench .primary, .timberland-workbench #find, .timberland-workbench #export{
+  color: #231b10;
+  background: var(--wheat);
+  border-color: #c89450;
+  box-shadow: 0 2px 4px #49341b12;
+}
+.timberland-workbench .primary:hover:enabled, .timberland-workbench #find:hover:enabled, .timberland-workbench #export:hover:enabled{
+  background: #efbd7b;
+}
+.timberland-workbench header button{
+  background: transparent;
+}
+.timberland-workbench header button:hover:enabled{
+  background: #493a28;
+}
+.timberland-workbench .upload{
+  padding: 18px 8px;
+  border-color: #bca98c;
+  background: #fbf5eb;
+}
+.timberland-workbench textarea{
+  border-color: #cfc3af;
+  background: white;
+}
+.timberland-workbench .note{
+  background: #f3ede1;
+  border-left: 3px solid #b78648;
+  border-radius: 5px;
+}
+.timberland-workbench #empty{
+  min-height: 270px;
+  border-radius: 8px;
+  background: #f8f5ee;
+}
+.timberland-workbench .product{
+  border-radius: 9px;
+}
+.timberland-workbench .gallery{
+  padding: 16px;
+  gap: 18px;
+  background: #e5dac7;
+  grid-template-columns: repeat(auto-fill, minmax(min(175px, 100%), 1fr));
+}
+.timberland-workbench .photo{
+  background: #faf5eb;
+  border-color: #c5b79e;
+  border-radius: 7px;
+}
+.timberland-workbench .photo.hero{
+  border-color: #946326;
+}
+.timberland-workbench .photofoot{
+  color: #413a30;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 6px;
+}
+.timberland-workbench .photofoot span{
+  font-weight: 700;
+  letter-spacing: .035em;
+}
+.timberland-workbench .hero .photofoot span{
+  color: #785018;
+}
+.timberland-workbench .photofoot button{
+  min-width: 30px;
+  min-height: 30px;
+  background: #fffaf1;
+  color: #413a30;
+  border-color: #ac9d84;
+}
+.timberland-workbench .photofoot button:hover:enabled{
+  background: #64563e;
+  color: white;
+}
+.timberland-workbench .product button[data-remove]{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #d90010;
+  border-radius: 9px;
+  background: #c11b17;
+  color: #fff;
+  font-weight: 500;
+}
+
+.timberland-workbench .product button[data-remove]:hover:enabled{
+  background: #901c13;
+  border-color: #901c13;
+}
+
+.timberland-workbench .product button[data-remove]:focus-visible{
+  outline: 3px solid #901c13;
+  outline-offset: 3px;
+}
+
+.timberland-workbench .photofoot button[data-delete]:hover{
+  background: #78473b;
+}
+.timberland-workbench .tablewrap{
+  border-radius: 6px;
+}
+.timberland-workbench dialog{
+  box-shadow: 0 20px 80px #16130c50;
+}
+@media(min-width:951px) and (min-height:600px) {
+  .timberland-workbench aside{
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+@media(max-width:950px) {
+  .timberland-workbench .layout{
+    grid-template-columns: 1fr;
+  }
+}
+@media(max-width:560px) {
+  .timberland-workbench{
+    padding-inline: 12px;
+  }
+  .timberland-workbench header{
+    gap: 8px;
+  }
+  .timberland-workbench header .brand img{
+    max-width: 145px;
+    height: auto;
+  }
+  .timberland-workbench aside, .timberland-workbench .workspace{
+    padding: 16px;
+  }
+  .timberland-workbench .intro{
+    padding: 22px 16px;
+  }
+  .timberland-workbench .intro::after{
+    width: 35%;
+    opacity: .32;
+  }
+  .timberland-workbench .toolbar, .timberland-workbench .producthead{
+    flex-wrap: wrap;
+  }
+  .timberland-workbench .producthead input{
+    max-width: 100%;
+    width: 180px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .timberland-workbench button, .timberland-workbench .upload{
+    transition: none;
+  }
+}
+
+
+.timberland-workbench .producthead .product-meta, .timberland-workbench .product-meta label, .timberland-workbench .product-tools{
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.timberland-workbench .product-meta label{
+  font-size: 12px;
+  color: #62513e;
+}
+.timberland-workbench .product-meta input{
+  max-width: 100%;
+  border: 1px solid #d7c8ae;
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+.timberland-workbench .view-count{
+  border-radius: 14px;
+  background: #eee5d4;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+.timberland-workbench .product .gallery{
+  background: #f7f3eb;
+}
+.timberland-workbench .photo{
+  position: relative;
+}
+.timberland-workbench .photo img{
+  box-sizing: border-box;
+  padding: 12px;
+  background: #0d031b;
+}
+.timberland-workbench .view-badge{
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #354938;
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  pointer-events: none;
+}
+.timberland-workbench .hero .view-badge{
+  background: #85551e;
+}
+.timberland-workbench .photofoot{
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+}
+.timberland-workbench .photofoot small{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #665742;
+  font-size: 11px;
+}
+.timberland-workbench .view-actions{
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+}
+.timberland-workbench .product-tools{
+  padding: 12px 16px;
+  justify-content: space-between;
+}
+.timberland-workbench .product-tools .regions{
+  flex: 1 1 230px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+
+.timberland-workbench .producthead .product-meta label, .timberland-workbench .producthead .product-meta input{
+  color: #171717;
+  font-weight: 700;
+}
+
+.timberland-workbench { min-width: 0; width: 100%; margin: 0 auto; padding: 28px clamp(16px, 3vw, 42px) 24px; background: transparent; }
+.timberland-workbench .timberland-heading { display: flex; align-items: center; gap: 16px; height: auto; padding: 0 0 14px; border-bottom: 1px solid var(--line, #ddd); background: transparent; color: var(--text, #17243b); }
+.timberland-workbench .timberland-heading img { width: clamp(100px, 13vw, 155px); height: auto; }
+.timberland-workbench .timberland-heading h1 { font: 800 16px/1.2 var(--sans, Arial, sans-serif); margin: 0; }
+.timberland-workbench .timberland-heading p { margin: 4px 0 0; font-size: 12px; }
+</style>
+</head>
+<body data-page="timberland-images">
+<aside id="side"></aside>
+<main class="timberland-workbench">
+  <header class="timberland-heading">
+    <img alt="Timberland" width="180" height="36" src="data:image/png;base64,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">
+    <div><h1>Image Workbench</h1><p>Find and arrange Timberland product images by item code.</p></div>
+  </header>
+      <div class="layout">
+        <aside>
+          <p class="eyebrow">01 — ADD YOUR PRODUCTS</p>
+          <h2>Start with a style code.</h2>
+          <label for="codes">Full Timberland item codes</label>
+          <textarea id="codes" placeholder="TB010061713&#10;One code per line"></textarea>
+          <button id="find" class="primary">Find official images ↗</button>
+          <div class="or">OR IMPORT A FILE</div>
+          <label class="upload" for="file">↑ Upload Excel / CSV<small>Handle + Item Code · .xlsx, .xls, .csv</small></label>
+          <input hidden id="file" type="file" accept=".xlsx,.xls,.csv">
+          <p class="hint">Imported handles stay exactly as supplied. Pasted codes use their lowercase code as the handle.</p>
+          <button id="sample">Try verified sample · TB010061713</button>
+          <div style="display:grid;gap:8px;margin-top:10px">
+            <button id="preview">Export preview</button>
+            <button id="export-file" class="primary">Export file ↓</button>
+          </div>
+          <div class="note">
+            <b>Your workspace, remembered.</b>
+            <p>Edits save in this browser. Export before switching devices or clearing browser data.</p>
+          </div>
+        </aside>
+        <section class="workspace">
+          <div class="toolbar">
+            <div>
+              <p class="eyebrow">02 — CURATE YOUR IMAGES</p>
+              <h2>Batch workspace <span id="count">0</span></h2>
+            </div>
+            <div>
+              <button id="new">＋ New batch</button>
+              <button id="export" class="primary">Export Excel ↓</button>
+            </div>
+          </div>
+          <p id="status" role="status">Ready when you are. Add codes or try the verified sample.</p>
+          <div id="products"></div>
+          <div id="empty">
+            <span>↗</span>
+            <h2>A clear view starts here.</h2>
+            <p>Your product images will appear in this space.<br>Drag to reorder. The first photo becomes the hero.</p>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <span>OFFICIAL TIMBERLAND IMAGE SOURCES</span>
+        <span id="saved">Workspace ready</span>
+      </footer>
+    
+    <dialog id="dialog">
+      <div class="toolbar">
+        <h2>Export preview</h2>
+        <button id="close">Close ×</button>
+      </div>
+      <p>One row per image. Positions and alt text follow your current order.</p>
+      <div class="tablewrap">
+        <table id="table"></table>
+      </div>
+    </dialog>
+  
+</main>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="./shell.js?v=timberland-workbench-6"></script>
+<script>window.TIMBERLAND_SAMPLE = {"code": "TB010061713", "source": "https://www.timberland.com/en-us/p/men/footwear-10039/mens-timberland-premium-6-inch-waterproof-boots-TB010061713", "images": [{"view": "HERO", "url": "https://assets.timberland.com/images/t_img/f_auto,h_1300,e_sharpen:60,w_1300/dpr_2.0/v1741197153/TB010061713-HERO/Mens-Timberland-Premium-6Inch-Waterproof-Boot-TBL-Wheat-Nubuck-HERO.png"}, {"view": "ALT2", "url": "https://assets.timberland.com/images/t_img/f_auto,h_1300,e_sharpen:60,w_1300/dpr_2.0/v1741197135/TB010061713-ALT2/Mens-Timberland-Premium-6Inch-Waterproof-Boot-TBL-Wheat-Nubuck-ALT2.png"}, {"view": "ALT3", "url": "https://assets.timberland.com/images/t_img/f_auto,h_1300,e_sharpen:60,w_1300/dpr_2.0/v1741197139/TB010061713-ALT3/Mens-Timberland-Premium-6Inch-Waterproof-Boot-TBL-Wheat-Nubuck-ALT3.png"}, {"view": "ALT4", "url": "https://assets.timberland.com/images/t_img/f_auto,h_1300,e_sharpen:60,w_1300/dpr_2.0/v1741197141/TB010061713-ALT4/Mens-Timberland-Premium-6Inch-Waterproof-Boot-TBL-Wheat-Nubuck-ALT4.png"}, {"view": "ALT5", "url": "https://assets.timberland.com/images/t_img/f_auto,h_1300,e_sharpen:60,w_1300/dpr_2.0/v1741197143/TB010061713-ALT5/Mens-Timberland-Premium-6Inch-Waterproof-Boot-TBL-Wheat-Nubuck-ALT5.png"}, {"view": "ALT6", "url": "https://assets.timberland.com/images/t_img/f_auto,h_1300,e_sharpen:60,w_1300/dpr_2.0/v1741197144/TB010061713-ALT6/Mens-Timberland-Premium-6Inch-Waterproof-Boot-TBL-Wheat-Nubuck-ALT6.png"}, {"view": "ALT7", "url": "https://assets.timberland.com/images/t_img/f_auto,h_1300,e_sharpen:60,w_1300/dpr_2.0/v1741197145/TB010061713-ALT7/Mens-Timberland-Premium-6Inch-Waterproof-Boot-TBL-Wheat-Nubuck-ALT7.png"}]};
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id),
+  KEY = 'timberland-workbench-v1',
+  HEAD = ['Handle', 'Item Code', 'Image Position', 'Image Src', 'Image Alt Text'];
+let products = [],
+  busy = false,
+  drag = null;
+try {
+  const data = JSON.parse(localStorage.getItem(KEY) || '[]');
+  if (Array.isArray(data)) products = data.filter(p => /^TB[A-Z0-9]{9}$/.test(p.code) && typeof p.handle === 'string' && Array.isArray(p.images)).map(p => ({
+    ...p,
+    images: p.images.filter(i => {
+      try {
+        return new URL(i.url).hostname === 'assets.timberland.com';
+      } catch {
+        return false;
+      }
+    })
+  }));
+} catch {}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+})[c]);
+const verifiedNames = {
+  TB010061713: "Men's Timberland® Premium 6-Inch Waterproof Boot",
+  TB0A2MDGALY: "Men's Field Boot"
+};
+
+const nameIndex = Promise.resolve({"TB0A2JY5AQG":"Balm Proofer™ Water & Stain Repellent","TB0A2JZ3AQG":"Renewbuck™ Foaming Cleanser","TB0A2K1YAQG":"Dry Cleaning Kit","TB0A2JSHAQG":"Ultimate Cleaning Kit","TB0A2K38AQG":"Air Raider™ Shoe & Boot Refresher","TB0A2K5QAQG":"Travel Kit","TB0A2JWVAQG":"Boot Kit","TBC0YHVA001":"Timberland® x Peanuts® Graphic Crewneck Sweatshirt"});
+
+async function findStyleName(code) {
+  const known = verifiedNames[code] || (await nameIndex)[code];
+  if (known) return known;
+  for (const locale of ['en-us', 'en-gb']) {
+    try {
+      const url = 'https://www.timberland.com/api/products/v2/products/' + code + '/details?locale=' + locale;
+      const response = await fetch(url, { signal: AbortSignal.timeout(3500) });
+      if (!response.ok) continue;
+      const json = await response.json();
+      for (const item of [json, json.data, json.product, json.data?.product]) {
+        if (item?.id === code && typeof item.name === 'string' && item.name.trim()) return item.name.trim();
+      }
+    } catch {
+      // Some stores restrict cross-origin requests.
+    }
+  }
+  return '';
+}
+
+function setProductName(product, name) {
+  product.name = name.trim();
+  if (!product.autoHandle) return;
+  const slug = product.name.normalize('NFKD').replace(/\p{M}/gu, '')
+    .toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '');
+  product.handle = [slug, product.code.toLowerCase()].filter(Boolean).join('-');
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(products));
+    $('saved').textContent = 'Saved in this browser · ' + new Date().toLocaleTimeString();
+  } catch {
+    $('saved').textContent = 'Browser storage unavailable — export your work.';
+  }
+}
+function rows() {
+  return products.flatMap(p => p.images.map((im, i) => [p.handle, p.code, i + 1, im.url, `${p.code}- ${i === 0 ? 'hero view' : 'Alt ' + i}`]));
+}
+const REGIONS = ['US', 'Europe', 'Japan'];
+const SEARCH = {
+  US: 'https://www.timberland.com/en-us/search?searchTerm=',
+  Europe: 'https://www.timberland.com/en-gb/search?searchTerm=',
+  Japan: 'https://www.timberland.co.jp/search?q='
+};
+async function lookup(product, region, page = '') {
+  try {
+    if (location.hostname.endsWith('.github.io')) {
+      return { images: [], message: 'Direct regional page lookup requires the Timberland backend. Use the regional store links or add image URLs manually.' };
+    }
+    const query = new URLSearchParams({
+      code: product.code,
+      region,
+      page
+    });
+    const response = await fetch('/api/region?' + query, {
+      signal: AbortSignal.timeout(11000)
+    });
+    if (!response.ok) throw Error();
+    const result = await response.json();
+    const images = (await Promise.all(result.images.map(validateImage))).filter(Boolean);
+    return {
+      ...result,
+      images
+    };
+  } catch {
+    return {
+      images: [],
+      message: 'Regional lookup needs the local Node server or a Netlify deploy with Functions.'
+    };
+  }
+}
+async function restoreMissingNames() {
+  for (const product of products.filter(item => !item.name)) {
+    const name = await findStyleName(product.code);
+    if (!name || product.name || !products.includes(product)) continue;
+    setProductName(product, name);
+    save();
+    const input = document.querySelector('[data-name="' + products.indexOf(product) + '"]');
+    if (input && document.activeElement !== input) input.value = name;
+    const handle = document.querySelector('[data-handle="' + products.indexOf(product) + '"]');
+    if (handle && document.activeElement !== handle) handle.value = product.handle;
+  }
+}
+
+function regionalControls(product, index) {
+  return `<details class="regions"><summary>Regional sources · US / Europe / Japan</summary>
+    <p>${REGIONS.map(region => `<a href="${SEARCH[region] + product.code}" target="_blank" rel="noopener">${region} store ↗</a>`).join(' · ')}</p>
+    <label for="region-${index}">Official product link (optional)</label>
+    <input id="region-${index}" type="url" placeholder="Paste an official Timberland product link">
+    <p>${REGIONS.map(region => `<button data-region="${region}" data-item="${index}">Check ${region}</button>`).join(' ')}</p>
+    <p role="status">${esc(product.regionalMessage || '')}</p></details>`;
+}
+function render() {
+  $('count').textContent = products.length;
+  $('empty').hidden = !!products.length;
+  $('empty').style.display = products.length ? 'none' : 'grid';
+  $('products').innerHTML = products.map((p, pi) => `
+    <article class="product">
+      <div class="producthead">
+        <div class="product-meta">
+          <b>${esc(p.code)}</b>
+          <span class="view-count">${p.images.length} ${p.images.length === 1 ? 'view' : 'views'}</span>
+          <label>Product name <input data-name="${pi}" value="${esc(p.name ?? verifiedNames[p.code] ?? '')}" placeholder="Name unavailable · enter manually"></label>
+          <label>Handle <input data-handle="${pi}" value="${esc(p.handle)}"></label>
+        </div>
+        ${p.source ? `<a href="${esc(p.source)}" target="_blank" rel="noopener">Official source ↗</a>` : ''}
+      </div>
+      ${p.error ? `<div class="message">${esc(p.error)} <button data-retry="${pi}">Retry</button></div>` : ''}
+      <div class="gallery">
+        ${p.images.map((im, i) => `
+          <div class="photo ${i === 0 ? 'hero' : ''}" draggable="true" data-product="${pi}" data-index="${i}">
+            <span class="view-badge">${String(i + 1).padStart(2, '0')} / ${i === 0 ? 'HERO' : 'ALT ' + i}</span>
+            <img src="${esc(im.preview || im.url)}" alt="${esc(p.code)} ${i === 0 ? 'hero view' : 'Alt ' + i}" loading="lazy" data-p="${pi}" data-i="${i}">
+            <div class="photofoot">
+              <small title="${esc(im.url)}">${esc(im.url)}</small>
+              <div class="view-actions">
+                <button data-move="${pi},${i},-1" aria-label="Move image left" ${i === 0 ? 'disabled' : ''}>←</button>
+                <button data-move="${pi},${i},1" aria-label="Move image right" ${i === p.images.length - 1 ? 'disabled' : ''}>→</button>
+                <button data-hero="${pi},${i}" aria-label="Make image hero" ${i === 0 ? 'disabled' : ''}>Hero</button>
+                <button data-delete="${pi},${i}" aria-label="Delete image">×</button>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div class="product-tools">
+        ${regionalControls(p, pi)}
+        <button data-remove="${pi}" aria-label="Delete product ${p.code}">
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 6h18M9 6V4h6v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/>
+  </svg>
+  Delete
+</button>
+      </div>
+    </article>`).join('');
+  $('export-file').disabled = $('export').disabled = busy || !rows().length;
+  $('preview').disabled = !rows().length;
+}
+function validateImage(im) {
+  return new Promise(resolve => {
+    const image = new Image();
+    const t = setTimeout(() => resolve(null), 15000);
+    image.onload = () => {
+      clearTimeout(t);
+      resolve(image.naturalWidth >= 300 && image.naturalHeight >= 300 && !(image.naturalWidth === 2000 && image.naturalHeight === 2000) ? im : null);
+    };
+    image.onerror = () => {
+      clearTimeout(t);
+      resolve(null);
+    };
+    image.src = im.preview || im.url;
+  });
+}
+async function load(p, sample = false) {
+  p.error = '';
+  try {
+    let data;
+    if (sample || p.code === 'TB010061713') {
+      data = {
+        ...window.TIMBERLAND_SAMPLE,
+        images: window.TIMBERLAND_SAMPLE.images.map(image => image.view === 'HERO' ? {
+          ...image,
+          preview: 'sample-hero.png'
+        } : image)
+      };
+    } else {
+      const views = ['HERO', ...Array.from({
+        length: 10
+      }, (_, i) => 'ALT' + (i + 1))];
+      data = {
+        source: 'https://www.timberland.com/en-us/search?searchTerm=' + p.code,
+        images: views.map(view => ({
+          view,
+          url: 'https://assets.timberland.com/image/upload/f_png,w_1200/' + p.code + '-' + view
+        }))
+      };
+    }
+    const nameLookup = p.name ? Promise.resolve(p.name) : findStyleName(p.code);
+    p.source = data.source;
+    const imgs = await Promise.all(data.images.map(validateImage));
+    p.images = imgs.filter(Boolean);
+    const foundName = await nameLookup;
+    if (!p.name && foundName) setProductName(p, foundName);
+    if (!p.images.length || (!p.name && !location.hostname.endsWith('.github.io'))) {
+      const results = await Promise.all(REGIONS.map(region => lookup(p, region)));
+      const matches = results.filter(result => result.images.length);
+      if (!p.name) {
+        const named = results.find(result => result.name);
+        if (named) setProductName(p, named.name);
+      }
+      if (!p.images.length) p.images = matches.flatMap(result => result.images).filter((image, index, all) => all.findIndex(other => other.url === image.url) === index);
+      if (matches.length) p.source = matches[0].source;
+    }
+    if (!p.images.length) throw Error('No usable official photos loaded. Open Regional sources to try a store or paste an official product link.');
+  } catch (e) {
+    p.error = e.message;
+  }
+  save();
+  render();
+}
+async function add(items) {
+  if (busy) return;
+  busy = true;
+  $('find').disabled = true;
+  $('file').disabled = true;
+  $('new').disabled = true;
+  $('sample').disabled = true;
+  let invalid = 0;
+  try {
+    for (const item of items) {
+      const code = String(item.code || '').trim().toUpperCase();
+      if (!/^TB[A-Z0-9]{9}$/.test(code)) {
+        invalid++;
+        continue;
+      }
+      const handle = item.handle === undefined ? code.toLowerCase() : String(item.handle);
+      if (!handle.trim()) {
+        invalid++;
+        continue;
+      }
+      if (products.some(p => p.code === code && (p.handle === handle || (item.handle === undefined && p.autoHandle)))) continue;
+      const p = {
+        code,
+        handle,
+        autoHandle: item.handle === undefined,
+        images: [],
+        error: ''
+      };
+      setProductName(p, verifiedNames[code] || '');
+      products.push(p);
+      $('status').textContent = 'Finding official photos for ' + code + '…';
+      render();
+      await load(p);
+    }
+    $('status').textContent = `Batch finished. ${rows().length} usable images.${invalid ? ' Skipped ' + invalid + ' invalid or incomplete rows.' : ''}`;
+  } finally {
+    busy = false;
+    for (const id of ['find', 'file', 'new', 'sample']) $(id).disabled = false;
+    render();
+  }
+}
+$('find').onclick = () => {
+  const codes = $('codes').value.split(/[\s,;]+/).filter(Boolean);
+  if (!codes.length) {
+    $('status').textContent = 'Enter at least one full TB code.';
+    return;
+  }
+  add(codes.map(code => ({
+    code
+  })));
+};
+$('sample').onclick = () => add([{
+  code: 'TB010061713'
+}]);
+$('file').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    if (!window.XLSX) throw Error('Excel library is unavailable. Reload the page.');
+    const workbook = XLSX.read(await file.arrayBuffer(), {
+      type: 'array'
+    });
+    let items = [];
+    for (const name of workbook.SheetNames) {
+      const grid = XLSX.utils.sheet_to_json(workbook.Sheets[name], {
+        header: 1,
+        defval: '',
+        raw: false
+      });
+      const index = grid.findIndex(row => row.some(x => String(x).trim().toLowerCase() === 'handle') && row.some(x => String(x).trim().toLowerCase() === 'item code'));
+      if (index < 0) continue;
+      const headers = grid[index].map(x => String(x).trim().toLowerCase());
+      items.push(...grid.slice(index + 1).filter(r => r.some(x => String(x).trim())).map(r => ({
+        handle: r[headers.indexOf('handle')],
+        code: r[headers.indexOf('item code')]
+      })));
+    }
+    if (!items.length) throw Error('No data found. Include Handle and Item Code headers.');
+    await add(items);
+  } catch (e) {
+    $('status').textContent = e.message;
+  }
+  e.target.value = '';
+};
+$('products').onchange = e => {
+  if (e.target.dataset.name !== undefined) {
+    const product = products[+e.target.dataset.name];
+    setProductName(product, e.target.value);
+    e.target.closest('.product-meta').querySelector('[data-handle]').value = product.handle;
+    save();
+  }
+  if (e.target.dataset.handle !== undefined) {
+    products[+e.target.dataset.handle].autoHandle = false;
+    products[+e.target.dataset.handle].handle = e.target.value;
+    save();
+  }
+};
+$('products').onclick = async e => {
+  const d = e.target.closest('button')?.dataset || e.target.dataset;
+  if (d.region) {
+    const product = products[+d.item];
+    const section = e.target.closest('details');
+    const status = section.querySelector('[role="status"]');
+    e.target.disabled = true;
+    status.textContent = 'Checking Timberland ' + d.region + '…';
+    const result = await lookup(product, d.region, section.querySelector('input').value.trim());
+    if (!products.includes(product)) return;
+    if (result.name && !product.name) setProductName(product, result.name);
+    const added = result.images.filter(image => !product.images.some(existing => existing.url === image.url));
+    product.images.push(...added);
+    if (added.length) {
+      product.source = result.source;
+      product.error = '';
+    }
+    product.regionalMessage = added.length ? d.region + ': ' + added.length + ' photos added.' : result.images.length ? 'These photos are already in the gallery.' : result.message;
+    save();
+    render();
+    const current = $('products').children[products.indexOf(product)]?.querySelector('details');
+    if (current) current.open = true;
+    return;
+  }
+  if (d.delete) {
+    const [p, i] = d.delete.split(',').map(Number);
+    products[p].images.splice(i, 1);
+  } else if (d.hero) {
+    const [productIndex, imageIndex] = d.hero.split(',').map(Number);
+    const images = products[productIndex].images;
+    images.unshift(images.splice(imageIndex, 1)[0]);
+  } else if (d.move) {
+    const [p, i, delta] = d.move.split(',').map(Number);
+    const arr = products[p].images;
+    [arr[i], arr[i + delta]] = [arr[i + delta], arr[i]];
+  } else if (d.remove !== undefined) {
+    products.splice(+d.remove, 1);
+  } else if (d.retry !== undefined) {
+    if (!busy) {
+      busy = true;
+      load(products[+d.retry]).finally(() => {
+        busy = false;
+        render();
+      });
+    }
+    return;
+  } else return;
+  save();
+  render();
+};
+$('products').addEventListener('error', e => {
+  if (e.target.tagName === 'IMG') {
+    const p = products[+e.target.dataset.p],
+      i = +e.target.dataset.i;
+    if (p?.images[i]) {
+      p.images.splice(i, 1);
+      save();
+      render();
+    }
+  }
+}, true);
+$('products').ondragstart = e => {
+  const card = e.target.closest('.photo');
+  if (card) {
+    drag = [+card.dataset.product, +card.dataset.index];
+    e.dataTransfer.effectAllowed = 'move';
+  }
+};
+$('products').ondragover = e => {
+  if (e.target.closest('.photo')) e.preventDefault();
+};
+$('products').ondrop = e => {
+  e.preventDefault();
+  const card = e.target.closest('.photo');
+  if (!card || !drag) return;
+  const [p, i] = drag,
+    j = +card.dataset.index;
+  if (p === +card.dataset.product) {
+    const arr = products[p].images;
+    arr.splice(j, 0, arr.splice(i, 1)[0]);
+    save();
+    render();
+  }
+  drag = null;
+};
+$('new').onclick = () => {
+  if (products.length && !confirm('Start a new batch? Export first if you need to keep this workspace.')) return;
+  products = [];
+  $('codes').value = '';
+  $('status').textContent = 'New batch ready.';
+  save();
+  render();
+};
+$('preview').onclick = () => {
+  $('table').innerHTML = '<thead><tr>' + HEAD.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' + rows().map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  $('dialog').showModal();
+};
+$('close').onclick = () => $('dialog').close();
+$('export-file').onclick = () => $('export').click();
+$('export').onclick = () => {
+  if (!window.XLSX) {
+    $('status').textContent = 'Excel library unavailable. Please reload.';
+    return;
+  }
+  if (products.some(p => p.images.length && !p.handle.trim())) {
+    $('status').textContent = 'Every product needs a handle before export.';
+    return;
+  }
+  const book = XLSX.utils.book_new(),
+    sheet = XLSX.utils.aoa_to_sheet([HEAD, ...rows()]);
+  sheet['!cols'] = [{
+    wch: 35
+  }, {
+    wch: 16
+  }, {
+    wch: 16
+  }, {
+    wch: 85
+  }, {
+    wch: 30
+  }];
+  XLSX.utils.book_append_sheet(book, sheet, 'Images');
+  XLSX.writeFile(book, `Timberland_Images_${new Date().toISOString().slice(0, 10)}.xlsx`);
+};
+render();
+
+function enableSnoopyFollower() {
+  const preference = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const snoopy = new Image(28, 36);
+  snoopy.src = 'https://ethanraa-lab.github.io/timberland-images/public/snoopy-heart.svg';
+  snoopy.alt = '';
+  snoopy.draggable = false;
+  snoopy.hidden = true;
+  snoopy.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;z-index:1000;transition:transform 90ms ease-out';
+  document.body.append(snoopy);
+
+  function hide() {
+    snoopy.hidden = true;
+  }
+
+  document.addEventListener('pointermove', event => {
+    if (!preference.matches || event.pointerType !== 'mouse' || event.buttons) {
+      hide();
+      return;
+    }
+
+    const x = event.clientX + snoopy.width + 20 <= innerWidth ? event.clientX + 20 : event.clientX - snoopy.width - 20;
+    const y = event.clientY + snoopy.height + 20 <= innerHeight ? event.clientY + 20 : event.clientY - snoopy.height - 20;
+    snoopy.style.transform = `translate(${x}px, ${y}px)`;
+    snoopy.hidden = false;
+  });
+  document.documentElement.addEventListener('pointerleave', hide);
+  document.addEventListener('pointerdown', hide);
+  document.addEventListener('dragstart', hide);
+  window.addEventListener('blur', hide);
+  preference.addEventListener('change', hide);
+}
+
+enableSnoopyFollower();
+restoreMissingNames();
+
+})();
+</script>
+</body>
+</html>
