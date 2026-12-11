@@ -817,7 +817,7 @@
 <main class="columbia-workbench">
   <header class="columbia-heading">
     <strong class="columbia-wordmark">Columbia</strong>
-    <div><h1>Image Workbench</h1><p>Find and arrange Columbia product images by style and colour.</p></div>
+    <div><h1>Image Workbench</h1><p>Find official Columbia.com product images by style and colour.</p></div>
   </header>
       <div class="layout">
         <aside>
@@ -938,13 +938,25 @@ function save() {
 function rows() {
   return products.flatMap(p => p.images.map((im, i) => [p.handle, p.code, i + 1, im.url, `${p.code}- ${i === 0 ? 'hero view' : 'Alt ' + i}`]));
 }
+function galleryLinks(source, code) {
+  const matches = source.replaceAll('\\/', '/').replaceAll('&amp;', '&')
+    .match(/https:\/\/(?:media\.columbia\.com\/i\/columbia|columbia\.scene7\.com\/is\/image\/ColumbiaSportswear2)\/[^\s"'<>\\,]+/g) || [];
+  const images = new Map();
+  for (const link of matches) {
+    const url = officialImage(link);
+    if (!url) continue;
+    const asset = url.split(/[?#]/)[0].split('/').at(-1);
+    if (asset.startsWith(code + '_') && !images.has(asset)) images.set(asset, url);
+  }
+  return [...images.values()];
+}
 function regionalControls(product, index) {
   const [style, colour] = product.code.split('_');
-  return `<details class="regions"><summary>Add official image URLs</summary>
+  return `<details class="regions"><summary>Import from Columbia.com</summary>
     <p><a href="https://www.columbia.com/search?q=${style}" target="_blank" rel="noopener">Find style ${style} on Columbia ↗</a> · Colour ${colour}</p>
-    <label for="region-${index}">Columbia image URLs, one per line</label>
+    <label for="region-${index}">Paste Columbia.com page source or official image URLs</label>
     <textarea id="region-${index}" placeholder="https://media.columbia.com/i/columbia/…"></textarea>
-    <button data-add-urls="${index}">Add images</button>
+    <button data-add-urls="${index}">Import official images</button>
     <p role="status">${esc(product.regionalMessage || '')}</p></details>`;
 }
 function render() {
@@ -1026,7 +1038,7 @@ async function load(p) {
     if (!seen.has(angle) && !p.images.some(existing => existing.url === image.url)) p.images.push(image);
     seen.add(angle);
   }
-  if (!p.images.length) p.error = 'No official images loaded for this style and colour. Check the code or add official image URLs.';
+  if (!p.images.length) p.error = 'No official images loaded for this style and colour. Check the code or use Import from Columbia.com.';
   save();
   render();
 }
@@ -1134,10 +1146,10 @@ $('products').onclick = async e => {
     const product = products[+d.addUrls];
     const section = e.target.closest('details');
     const status = section.querySelector('[role="status"]');
-    const entered = section.querySelector('textarea').value.trim().split(/\s+/);
-    const urls = [...new Set(entered.map(officialImage).filter(Boolean))];
+    const source = section.querySelector('textarea').value.trim();
+    const urls = galleryLinks(source, product.code).slice(0, 24);
     if (!urls.length) {
-      status.textContent = 'Enter a direct image URL from the Columbia media library.';
+      status.textContent = 'No official image links matched ' + product.code + '. On Columbia.com, select the correct colour and copy the image URLs or the page source.';
       return;
     }
     busy = true;
