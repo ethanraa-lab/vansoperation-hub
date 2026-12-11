@@ -6,31 +6,63 @@
   <title>Matrixify Duplicate Checker · Dotcom Tools Hub</title>
   <link rel="stylesheet" href="shared.css?v=sidebar-glass-1">
   <style>
-    main { min-width:0; }
-    .panel { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; margin-bottom:16px; }
-    .controls { display:flex; align-items:end; flex-wrap:wrap; gap:14px; }
-    label { display:grid; gap:5px; font-weight:700; min-width:0; }
-    input, select { max-width:100%; padding:7px; border:1px solid var(--line); border-radius:7px; font:inherit; }
-    .muted { color:var(--muted); }
-    .error { color:var(--bad); }
-    .table-scroll { overflow:auto; max-height:58vh; margin-top:14px; }
-    table { width:100%; min-width:650px; border-collapse:collapse; }
-    th,td { text-align:left; padding:10px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
-    th { position:sticky; top:0; background:var(--canvas); }
-    .btn:disabled { opacity:.55; cursor:default; }
-    h2 { margin-top:0; font-size:18px; }
-      .delete-panel { margin-top:22px; padding:18px; border:1px solid var(--line); border-radius:12px; }
-    .delete-choice { display:flex; align-items:flex-start; gap:8px; margin-top:8px; font-weight:400; }
-    .delete-choice input { flex:none; }
-    #delete-preview { max-height:180px; overflow:auto; }
-    #delete-preview:empty { display:none; }
-    #export-delete { background:#a4262c; color:#fff; }
+    body[data-page="duplicates"] > main.duplicate-page {
+      min-width:0; width:100%; max-width:1480px; margin-inline:auto;
+      padding:clamp(16px,3vw,42px);
+      --review-ink:#162541; --review-blue:#244fbd; --review-line:#dce5f4;
+    }
+    .duplicate-page .dup-hero {
+      position:relative; isolation:isolate; overflow:hidden;
+      padding:clamp(24px,4vw,52px); margin-bottom:20px; border-radius:24px;
+      background:linear-gradient(115deg,#14223e 24%,#1e3b77 75%,#254d9b);
+      color:#fff;
+    }
+    .duplicate-page .dup-hero::after {
+      content:""; position:absolute; z-index:-1; inset:0 0 0 44%;
+      background:repeating-linear-gradient(135deg,transparent 0 15px,#fff2 15px 16px);
+      mask-image:linear-gradient(90deg,transparent,#000);
+    }
+    .duplicate-page .dup-hero h1 { margin:0; font-size:clamp(27px,4vw,48px); line-height:1.08; letter-spacing:-.045em; }
+    .duplicate-page .dup-hero .sub { color:#e0eaff; margin:12px 0 0; max-width:54ch; }
+    .duplicate-page .panel { min-width:0; background:var(--card); border:1px solid var(--review-line); border-radius:20px; padding:clamp(16px,2.2vw,26px); margin-bottom:16px; box-shadow:0 8px 24px #15284a0b; }
+    .duplicate-page h2 { margin:0 0 12px; font-size:21px; letter-spacing:-.025em; }
+    .duplicate-page .controls { display:flex; align-items:end; flex-wrap:wrap; gap:12px; }
+    .duplicate-page .controls label { display:grid; gap:6px; flex:1 1 150px; min-width:0; font-size:13px; font-weight:700; }
+    .duplicate-page .controls label:first-child { flex-basis:230px; }
+    .duplicate-page .controls :is(input,select) { min-width:0; max-width:100%; min-height:44px; padding:8px; border:1px solid var(--review-line); border-radius:10px; background:#f7faff; color:var(--review-ink); font:inherit; }
+    .duplicate-page input::file-selector-button { margin-right:9px; padding:5px 8px; border:0; border-radius:6px; background:#e7efff; color:#21499c; font:inherit; cursor:pointer; }
+    .duplicate-page .muted { color:var(--muted); }
+    .duplicate-page .error { color:var(--bad); }
+    .duplicate-page #status:not([hidden]) { padding:10px 12px; border-radius:9px; background:#edf3fe; margin-bottom:0; overflow-wrap:anywhere; }
+    .duplicate-page #status.error:not([hidden]) { background:#fff1ef; }
+    .duplicate-page .dup-results-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(230px,280px); gap:18px; align-items:start; }
+    .duplicate-page .dup-table-panel { min-width:0; }
+    .duplicate-page .table-scroll { overflow:auto; max-height:58vh; margin-top:14px; border:1px solid var(--review-line); border-radius:12px; }
+    .duplicate-page table { width:100%; min-width:660px; border-collapse:collapse; }
+    .duplicate-page :is(th,td) { text-align:left; vertical-align:top; padding:12px; border-bottom:1px solid var(--review-line); overflow-wrap:anywhere; }
+    .duplicate-page th { position:sticky; top:0; z-index:1; background:#edf3fe; color:#344c74; font-size:12px; }
+    .duplicate-page tbody tr:nth-child(even) { background:#f8faff; }
+    .duplicate-page tbody tr:focus-within { background:#edf3fe; }
+    .duplicate-page summary { color:var(--review-blue); font-weight:700; cursor:pointer; padding-block:2px; }
+    .duplicate-page .delete-choice { display:flex; align-items:flex-start; gap:7px; padding:7px; margin-top:6px; font-weight:400; border:1px solid var(--review-line); border-radius:8px; background:white; }
+    .duplicate-page .delete-choice:has(input:checked) { background:#fff1ef; border-color:#eab7b4; }
+    .duplicate-page .delete-choice input { flex:none; accent-color:#a4262c; }
+    .duplicate-page .delete-panel { padding:17px; border:1px solid #efd5d5; border-radius:16px; background:#fff7f6; min-width:0; }
+    .duplicate-page .delete-panel .muted { font-size:13px; }
+    .duplicate-page #delete-status { font-weight:700; }
+    .duplicate-page #delete-preview { max-height:180px; overflow:auto; padding-inline-start:20px; overflow-wrap:anywhere; }
+    .duplicate-page #delete-preview:empty { display:none; }
+    .duplicate-page .btn { min-height:44px; justify-content:center; border-radius:10px; }
+    .duplicate-page .btn:disabled { opacity:.55; cursor:default; }
+    .duplicate-page #export-delete { width:100%; background:#a4262c; color:#fff; border-color:#a4262c; white-space:normal; }
+    .duplicate-page #export-delete:hover:enabled { background:#841e23; }
+    @media(max-width:1100px) { .duplicate-page .dup-results-grid { grid-template-columns:minmax(0,1fr); } }
   </style>
 </head>
 <body data-page="duplicates">
   <aside id="side"></aside>
-  <main>
-    <header class="top">
+  <main class="duplicate-page">
+    <header class="dup-hero">
       <div>
         <h1>Matrixify Duplicate Checker</h1>
         <p class="sub">Find duplicate handles, variant SKUs, barcodes, and repeated rows in an export.</p>
@@ -48,6 +80,8 @@
       <p id="status" role="status" hidden></p>
     </section>
     <section class="panel" id="results" hidden aria-labelledby="result-heading">
+      <div class="dup-results-grid">
+      <div class="dup-table-panel">
       <h2 id="result-heading">Duplicate groups</h2>
       <div class="controls">
         <label>Show <select id="filter"><option value="">All checks</option></select></label>
@@ -59,12 +93,14 @@
           <tbody id="issues"></tbody>
         </table>
       </div>
+      </div>
       <div class="delete-panel">
         <h2>Matrixify delete file</h2>
         <p class="muted">Select only the duplicates you intend to remove. Use an export with all variants for the affected products. Review the selected IDs and run a Matrixify dry run before importing into the same store.</p>
         <p id="delete-status" role="status"></p>
         <ul id="delete-preview" aria-label="Selected record IDs"></ul>
         <button type="button" class="btn" id="export-delete" disabled>Export Delete Duplicate</button>
+      </div>
       </div>
     </section>
   </main>
