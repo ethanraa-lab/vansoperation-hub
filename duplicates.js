@@ -7,7 +7,10 @@ const handleKey = "handle";
 
 function inspectRows(matrix, sheetName, extraColumn = "") {
   const headers = (matrix[0] || []).map(normalized);
-  const column = name => headers.indexOf(name);
+  const column = name => {
+    const index = headers.indexOf(name);
+    return index < 0 && name === "variant barcode" ? headers.indexOf("variant barcodes") : index;
+  };
   const has = name => column(name) >= 0;
   const productSheet = /^products?$/i.test(sheetName) ||
     ["variant id", "variant sku", "variant barcode"].some(has);
@@ -97,6 +100,72 @@ function inspectRows(matrix, sheetName, extraColumn = "") {
   return { issues, scanned: records.length };
 }
 
+function planDuplicateDeletes(matrix, sheetName, issues) {
+  const headers = (matrix[0] || []).map(normalized);
+  const column = key => headers.indexOf(key);
+  const products = /^products?$/i.test(sheetName);
+  const collectionName = /^(smart|custom) collections?$/i.exec(sheetName)?.[1];
+  const targetSheet = products ? "Products" : collectionName ?
+    collectionName[0].toUpperCase() + collectionName.slice(1).toLowerCase() + " Collections" : "";
+  const targets = new Map(), variantsByProduct = new Map();
+  const knownVariantOwners = new Map();
+  const numericId = value => /^\d+$/.test(value) && !/^0+$/.test(value);
+  const rows = matrix.slice(1).map(row => ({
+    id: clean(row[column("id")]), variant: clean(row[column("variant id")]),
+    handle: clean(row[column("handle")]), title: clean(row[column("title")])
+  }));
+  for (const {id, variant} of rows) {
+    if (!numericId(id) || !numericId(variant)) continue;
+    if (!variantsByProduct.has(id)) variantsByProduct.set(id, new Set());
+    variantsByProduct.get(id).add(variant);
+    if (!knownVariantOwners.has(variant)) knownVariantOwners.set(variant, new Set());
+    knownVariantOwners.get(variant).add(id);
+  }
+  const groups = new Map();
+  for (const issue of issues) {
+    const type = /^(Product|Collection) handle on different records$/.test(issue.check) ? "record" :
+      products && /^Variant (SKU|barcode)$/.test(issue.check) ? "variant" : "";
+    if (!targetSheet || !type) continue;
+    const members = new Map();
+    let verified = true;
+    for (const rowNumber of issue.rows) {
+      const record = rows[rowNumber - 2];
+      if (!record || !numericId(record.id) || (type === "variant" &&
+        (!numericId(record.variant) || knownVariantOwners.get(record.variant)?.size !== 1))) {
+        verified = false;
+        break;
+      }
+      const key = type === "variant" ? "variant:" + record.variant : "record:" + record.id;
+      members.set(key, { ...record, key, type });
+    }
+    if (!verified || members.size < 2) continue;
+    groups.set(issue, [...members.keys()]);
+    for (const [key, record] of members) if (!targets.has(key)) targets.set(key, record);
+  }
+  return {targetSheet, targets, groups, variantsByProduct};
+}
+
+function duplicateDeleteRows(plan, selected) {
+  const records = [...selected].map(key => plan.targets.get(key));
+  if (!records.length) throw Error("Select at least one duplicate to delete.");
+  if (records.some(record => !record || record.type !== records[0].type)) {
+    throw Error("Export product or collection deletions and variant deletions separately.");
+  }
+  for (const members of plan.groups.values()) {
+    if (members.every(key => selected.has(key))) throw Error("Leave at least one record unselected in every duplicate group.");
+  }
+  if (records[0].type === "record") return [["ID", "Command"], ...records.map(record => [record.id, "DELETE"])];
+  const selectedVariants = new Set(records.map(record => record.variant));
+  for (const {id} of records) {
+    if ([...plan.variantsByProduct.get(id)].every(variant => selectedVariants.has(variant))) {
+      throw Error("Keep at least one variant in each affected product in this export.");
+    }
+  }
+  records.sort((a, b) => a.id.localeCompare(b.id));
+  return [["ID", "Command", "Variant ID", "Variant Command"],
+    ...records.map(record => [record.id, "UPDATE", record.variant, "DELETE"])];
+}
+
 function initialize() {
   const get = id => document.getElementById(id);
   const fileInput = get("workbook");
@@ -108,7 +177,10 @@ function initialize() {
   const status = get("status");
   let workbook;
   let filename;
-  let issues = [];
+  let issues = [], deletePlan;
+  const selected = new Set();
+  const openGroups = new Set();
+  const exportDelete = get("export-delete"), deleteStatus = get("delete-status");
   let revision = 0;
 
   function message(text, error = false) {
@@ -168,22 +240,96 @@ function initialize() {
         issue.rows.length > 20 ? shownRows + " … (see report for all rows)" : shownRows]) {
         row.insertCell().textContent = value;
       }
+      const actions = row.insertCell();
+      const members = deletePlan?.groups.get(issue);
+      if (!members) {
+        actions.textContent = "Report only";
+        continue;
+      }
+      const review = document.createElement("details");
+      review.open = openGroups.has(issue);
+      review.ontoggle = () => review.open ? openGroups.add(issue) : openGroups.delete(issue);
+      const summary = document.createElement("summary");
+      summary.textContent = "Select duplicates";
+      review.append(summary);
+      for (const key of members) {
+        const record = deletePlan.targets.get(key);
+        const label = document.createElement("label");
+        label.className = "delete-choice";
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = selected.has(key);
+        box.dataset.deleteKey = key;
+        box.onchange = () => {
+          if (box.checked) selected.add(key);
+          else selected.delete(key);
+          refreshDelete();
+        };
+        const description = document.createElement("span");
+        const identity = record.type === "variant" ? "Variant " + record.variant + " · Product " + record.id : "ID " + record.id;
+        description.textContent = "Delete " + identity + (record.title || record.handle ? " · " + (record.title || record.handle) : "");
+        label.append(box, description);
+        review.append(label);
+      }
+      actions.append(review);
     }
     if (!visible.length) {
       const cell = body.insertRow().insertCell();
-      cell.colSpan = 4;
+      cell.colSpan = 5;
       cell.textContent = "No duplicate groups found for these checks.";
     }
     download.disabled = !issues.length;
+    refreshDelete();
   }
+
+  function refreshDelete() {
+    if (!exportDelete || !deleteStatus) return;
+    for (const box of get("issues").querySelectorAll("[data-delete-key]")) box.checked = selected.has(box.dataset.deleteKey);
+    const preview = get("delete-preview");
+    preview.replaceChildren();
+    for (const key of selected) {
+      const record = deletePlan.targets.get(key);
+      const item = document.createElement("li");
+      item.textContent = record.type === "variant" ?
+        "Variant " + record.variant + " · Product " + record.id : "ID " + record.id;
+      preview.append(item);
+    }
+    exportDelete.disabled = true;
+    deleteStatus.textContent = selected.size ? selected.size + " selected for deletion." : "Expand a duplicate group to select records for deletion.";
+    if (!selected.size) return;
+    try {
+      duplicateDeleteRows(deletePlan, selected);
+      exportDelete.disabled = false;
+    } catch (error) {
+      deleteStatus.textContent += " " + error.message;
+    }
+  }
+
+  if (exportDelete) exportDelete.onclick = () => {
+    try {
+      const rows = duplicateDeleteRows(deletePlan, selected);
+      const book = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), deletePlan.targetSheet);
+      const date = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Kuala_Lumpur", day:"2-digit", month:"2-digit", year:"2-digit"}).format(new Date()).replaceAll("/", "");
+      const file = "(" + date + ") Matrixify_Duplicate_Delete.xlsx";
+      XLSX.writeFile(book, file);
+      window.Runs?.add("Exported Matrixify duplicate deletions", {file, items: rows.length - 1});
+    } catch (error) {
+      deleteStatus.textContent = error.message;
+    }
+  };
 
   sheetSelect.onchange = prepareSheet;
   extra.onchange = () => { get("results").hidden = true; };
   filter.onchange = render;
   scan.onclick = () => {
     const started = Date.now();
-    const result = inspectRows(readSheet(), sheetSelect.value, extra.value);
+    const matrix = readSheet();
+    const result = inspectRows(matrix, sheetSelect.value, extra.value);
     issues = result.issues;
+    selected.clear();
+    openGroups.clear();
+    deletePlan = planDuplicateDeletes(matrix, sheetSelect.value, issues);
     const checks = [...new Set(issues.map(issue => issue.check))];
     filter.replaceChildren(new Option("All checks", ""), ...checks.map(check => new Option(check, check)));
     message(sheetSelect.value + " · " + result.scanned + " rows checked · " + issues.length + " duplicate groups");
