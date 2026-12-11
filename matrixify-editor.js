@@ -1,6 +1,7 @@
 const get = id => document.getElementById('editor-' + id);
 const pageSize = 50;
 const selected = new Set();
+const searchColumns = new Set();
 let catalog, preview, page = 0, previewPage = 0, uploadVersion = 0;
 
 function element(tag, content) {
@@ -71,7 +72,7 @@ function readCatalog(buffer, name) {
       if (!key) throw new Error('Every product needs its Shopify ID in the source export.');
       product = products.get(key);
       if (!product) {
-        product = { id: key, handle, fields: row, variants: new Map() };
+        product = { id: key, handle, fields: row, variants: new Map(), rows: [] };
         products.set(key, product);
       }
       if (handle) {
@@ -84,6 +85,7 @@ function readCatalog(buffer, name) {
       }
     }
     if (!product) throw new Error('A row appears before its product ID.');
+    product.rows.push(row);
     const variant = row['Variant ID']?.trim();
     if (variant) {
       if (!/^\d+$/.test(variant)) throw new Error('The source contains an invalid Variant ID.');
@@ -91,7 +93,7 @@ function readCatalog(buffer, name) {
     }
   }
   if (!products.size) throw new Error('The export contains no products.');
-  return { columns, products, handles, metafields: columns.filter(col => /^Metafield: .+\..+ \[.+\]$/.test(col)) };
+  return { columns, products, handles };
 }
 
 function visibleProducts() {
@@ -99,7 +101,7 @@ function visibleProducts() {
   const status = get('status').value;
   return [...catalog.products.values()].filter(product =>
     (!status || product.fields.Status === status) &&
-    [product.id, product.handle, product.fields.Title].some(value => value?.toLowerCase().includes(search)));
+    (!search || [...searchColumns].some(column => product.rows.some(row => row[column]?.toLowerCase().includes(search)))));
 }
 
 function renderProducts() {
@@ -117,9 +119,10 @@ function renderProducts() {
       updateSelection();
       invalidate();
     });
-    return [checkbox, product.id, product.fields.Title, product.handle, product.fields.Status];
+    const values = [...searchColumns].map(column => [...new Set(product.rows.map(row => row[column]).filter(Boolean))].join(', '));
+    return [checkbox, ...values];
   });
-  table(get('products'), ['Select', 'ID', 'Title', 'Handle', 'Status'], rows);
+  table(get('products'), ['Select', ...searchColumns], rows);
   get('page').textContent = products.length ? 'Page ' + (page + 1) + ' of ' + pages : 'No matching products';
   get('prev').disabled = page === 0;
   get('next').disabled = page + 1 >= pages;
@@ -128,7 +131,7 @@ function renderProducts() {
 
 function updateSelection() {
   get('selection').textContent = selected.size.toLocaleString() + ' selected';
-  get('operation').querySelectorAll('.editor-rule').forEach(box => box.refreshCounts());
+  get('operation').querySelectorAll('.editor-rule').forEach(box => box.refreshCounts?.());
 }
 
 function field(parent, label, control) {
@@ -148,136 +151,215 @@ function selectField(parent, label, entries) {
   return select;
 }
 
-function metafieldRule(parent) {
+function columnPicker(node, columns, checked, changed, disabledReason = () => '') {
+  node.replaceChildren(...columns.map(column => {
+    const label = element('label');
+    const checkbox = element('input');
+    const reason = disabledReason(column);
+    checkbox.type = 'checkbox';
+    checkbox.checked = checked.has(column);
+    checkbox.disabled = Boolean(reason);
+    label.title = reason;
+    checkbox.onchange = () => {
+      if (checkbox.checked) checked.add(column);
+      else checked.delete(column);
+      changed(column, checkbox.checked);
+    };
+    label.append(checkbox, element('span', reason ? column + ' · ' + reason : column));
+    return label;
+  }));
+}
+
+function renderSearchColumns() {
+  const query = get('search-columns-filter').value.trim().toLowerCase();
+  columnPicker(get('search-columns'), catalog.columns.filter(name => name && name.toLowerCase().includes(query)), searchColumns, () => {
+    page = 0;
+    renderProducts();
+    get('search-count').textContent = '(' + searchColumns.size + ' checked)';
+  });
+  get('search-count').textContent = '(' + searchColumns.size + ' checked)';
+}
+
+const productFields = new Set([
+  'Handle', 'Title', 'Body HTML', 'Vendor', 'Type', 'Tags', 'Status', 'Template Suffix',
+  'Published', 'SEO Title', 'SEO Description'
+]);
+const variantFields = new Set([
+  'Variant SKU', 'Variant Barcode', 'Variant Price', 'Variant Compare At Price', 'Variant Cost',
+  'Variant Weight', 'Variant Taxable', 'Variant Requires Shipping', 'Variant Inventory Policy',
+  'Variant Inventory Tracker'
+]);
+const metafieldPattern = /^(?:Variant )?Metafield: .+\..+ \[.+\]$/;
+const isMetafield = column => metafieldPattern.test(column);
+const isVariant = column => column.startsWith('Variant ');
+function supportedField(column, mode) {
+  if (mode === 'size') return variantCopy.includes(column);
+  if (mode === 'clear') return isMetafield(column) || column === 'Tags';
+  if (mode === 'fill' && column === 'Handle') return false;
+  return productFields.has(column) || variantFields.has(column) || isMetafield(column) ||
+    /^Published: .+/.test(column);
+}
+
+function editRule(parent, column, mode) {
   const box = element('div');
   box.className = 'editor-rule';
-  const column = selectField(box, 'Metafield', catalog.metafields.map(name => [name, name]));
-  const action = selectField(box, 'Action', [
-    ['set', 'Set value'], ['replace', 'Replace values'], ['fill', 'Fill blanks only'],
-    ['copy', 'Copy from another export column'], ['lookup', 'Copy from lookup file'], ['clear', 'Clear value']
-  ]);
-  const counts = element('details');
-  counts.append(element('summary', 'Current values in selected products'));
-  counts.addEventListener('toggle', () => { if (counts.open) renderCounts(); });
-  function renderCounts() {
-    const frequency = new Map();
-    for (const id of selected) {
-      const value = catalog.products.get(id).fields[column.value] || '(blank)';
-      frequency.set(value, (frequency.get(value) || 0) + 1);
-    }
+  box.append(element('h3', column));
+  if (mode === 'clear' && column !== 'Tags') {
+    box.append(element('p', 'Clear this metafield for the selected records.'));
+    box.readRule = () => ({ column, action: 'clear' });
+    parent.append(box);
+    return box;
+  }
+  if (isMetafield(column)) {
+    const counts = element('details');
+    counts.append(element('summary', 'Current values in selected products'));
     const list = element('div');
     list.className = 'editor-scroll';
-    table(list, ['Value', 'Products'], [...frequency].sort((a, b) => b[1] - a[1]));
-    counts.replaceChildren(counts.firstChild, list);
+    counts.append(list);
+    box.refreshCounts = () => {
+      if (!counts.open) return;
+      const frequency = new Map();
+      for (const id of selected) {
+        const product = catalog.products.get(id);
+        const records = isVariant(column) ? product.variants.values() : [product.fields];
+        for (const row of records) {
+          const value = row[column] || '(blank)';
+          frequency.set(value, (frequency.get(value) || 0) + 1);
+        }
+      }
+      table(list, ['Value', 'Records'], [...frequency].sort((a, b) => b[1] - a[1]));
+    };
+    counts.ontoggle = box.refreshCounts;
+    box.append(counts);
   }
-  box.refreshCounts = () => { if (counts.open) renderCounts(); };
-  column.onchange = box.refreshCounts;
-  box.append(counts);
+  const methods = [['set', 'Set value'], ['paste', 'Paste or upload values by ID'], ['replace', 'Replace matching values'], ['copy', 'Copy from another column']];
+  if (column === 'Title') methods.push(['find', 'Find and replace text'], ['affix', 'Add prefix or suffix'], ['capitalize', 'Title case']);
+  if (column === 'Handle') {
+    methods.splice(0, methods.length, ['paste', 'Paste IDs or handles and new handles'], ['generate', 'Generate from title and parent SKU']);
+    box.append(element('p', 'Keep Generate Redirects if changing Handles enabled in Matrixify.'));
+  }
+  if (mode === 'clear') methods.splice(0, methods.length, ['set', 'Remove these tags']);
+  const action = selectField(box, 'Method', methods);
   const settings = element('div');
   box.append(settings);
-  let value, file;
+  let value, second, file;
   function configure() {
     settings.replaceChildren();
-    value = file = null;
-    if (action.value === 'copy') {
-      value = selectField(settings, 'Source column', catalog.columns.filter(Boolean).map(name => [name, name]));
-    } else if (action.value === 'lookup') {
-      file = input(settings, 'Lookup file with ID or Handle and the exact metafield header');
-      file.type = 'file';
-      file.accept = '.xlsx,.xls,.csv';
-    } else if (action.value !== 'clear') {
-      value = input(settings, action.value === 'replace' ? 'Paste two columns from Excel, current value and new value' : 'New value', true);
+    value = second = file = null;
+    switch (action.value) {
+      case 'copy':
+        value = selectField(settings, 'Source column', catalog.columns.filter(name => name && name !== column).map(name => [name, name]));
+        break;
+      case 'paste':
+        value = input(settings, isVariant(column) ? 'Paste Variant ID and new value from Excel' : 'Paste product ID or handle and new value from Excel', true);
+        file = input(settings, 'Or upload a lookup file with the matching ID and exact column header');
+        file.type = 'file';
+        file.accept = '.xlsx,.xls,.csv';
+        break;
+      case 'replace': value = input(settings, 'Paste current value and new value from Excel', true); break;
+      case 'find': value = input(settings, 'Find exact text'); second = input(settings, 'Replace with'); break;
+      case 'affix': value = input(settings, 'Prefix'); second = input(settings, 'Suffix'); break;
+      case 'set': value = input(settings, column === 'Tags' ? 'Tags, separated by commas' : 'New value', true); break;
     }
   }
-  action.addEventListener('change', configure);
-  const remove = element('button', 'Remove rule');
-  remove.type = 'button';
-  remove.onclick = () => { box.remove(); invalidate(); };
-  box.append(remove);
+  action.onchange = configure;
   configure();
   parent.append(box);
   box.readRule = async () => {
-    const rule = { column: column.value, action: action.value, value: value?.value ?? '' };
-    if (rule.action === 'replace') rule.mapping = tabMap(rule.value);
-    if (rule.action === 'lookup') {
-      const source = file.files[0];
-      if (!source) throw new Error('Choose a lookup file for ' + rule.column + '.');
+    const rule = { column, action: action.value, value: value?.value ?? '', second: second?.value ?? '' };
+    const source = file?.files[0];
+    if (source) {
       const { columns, rows } = readRows(await source.arrayBuffer(), source.name, false);
-      const key = columns.includes('ID') ? 'ID' : 'Handle';
-      if (!columns.includes(key) || !columns.includes(rule.column)) throw new Error('Lookup requires ID or Handle and the exact metafield header.');
-      rule.lookupKey = key;
+      const key = isVariant(column) ? 'Variant ID' : columns.includes('ID') ? 'ID' : 'Handle';
+      if (!columns.includes(key) || !columns.includes(column)) throw new Error('The lookup file needs ' + key + ' and ' + column + '.');
+      rule.fromFile = true;
       rule.mapping = new Map();
       for (const row of rows) {
         const id = row[key].trim().toLowerCase();
         if (!id || rule.mapping.has(id)) throw new Error('Lookup keys must be populated and unique.');
-        rule.mapping.set(id, row[rule.column]);
+        if (row[column].trim()) rule.mapping.set(id, row[column]);
       }
+    } else if (rule.action === 'paste' || rule.action === 'replace') {
+      rule.mapping = tabMap(rule.value);
     }
     return rule;
   };
+  return box;
 }
 
 let readOperation;
 function renderOperation() {
   const node = get('operation');
   node.replaceChildren();
-  const mode = get('mode').value;
-  if (mode === 'delete') {
-    const choice = selectField(node, 'Action', [['archive', 'Archive products'], ['delete', 'Permanently delete products']]);
-    readOperation = () => ({ action: choice.value });
-  } else if (mode === 'metafields') {
-    if (!catalog.metafields.length) {
-      node.append(element('p', 'Export the Metafields column group in Matrixify to edit product metafields.'));
-      readOperation = () => ({ rules: [] });
+  const operation = get('mode').value;
+  let action;
+  if (operation === 'delete') {
+    action = selectField(node, 'Delete from', [['clear', 'Selected columns'], ['products', 'Entire products']]);
+  } else if (operation === 'add') {
+    action = selectField(node, 'Add to', [['fill', 'Selected columns'], ['size', 'New sizes for selected products']]);
+  }
+  const controls = element('div');
+  node.append(controls);
+  function configure() {
+    controls.replaceChildren();
+    const mode = action?.value || 'update';
+    if (mode === 'products') {
+      controls.append(element('p', 'This generates a permanent deletion import for the selected products. Type DELETE after reviewing the preview.'));
+      readOperation = () => ({ mode });
       return;
     }
-    const rules = element('div');
-    const add = element('button', 'Add metafield rule');
-    add.type = 'button';
-    add.onclick = () => { metafieldRule(rules); invalidate(); };
-    node.append(rules, add);
-    metafieldRule(rules);
-    readOperation = async () => ({ rules: await Promise.all([...rules.children].map(box => box.readRule())) });
-  } else if (mode === 'size') {
-    node.append(element('p', 'Export all variants, option values, SKUs and barcodes. Use the Variant ID from the same colour as the template. Existing sizes stay in their current order and new sizes are appended.'));
-    const stock = selectField(node, 'Inventory column', [
-      ['', 'Leave inventory unset (new variant starts without stock)'],
-      ...catalog.columns.filter(name => name === 'Variant Inventory Qty' || /^Inventory Available: .+/.test(name)).map(name => [name, name])
-    ]);
-    const data = input(node, 'Paste four columns from Excel in this order: template Variant ID, new size, new SKU, new barcode', true);
-    const quantity = input(node, 'Starting quantity for the selected inventory column');
-    quantity.type = 'number';
-    quantity.min = '0';
-    quantity.value = '0';
-    readOperation = () => ({ data: data.value, stock: stock.value, quantity: quantity.value });
-  } else {
-    const actions = mode === 'title' ? [
-      ['set', 'Set title'], ['find', 'Find and replace'], ['affix', 'Add prefix or suffix'],
-      ['capitalize', 'Title case'], ['paste', 'Paste IDs or handles and new titles']
-    ] : [['paste', 'Paste IDs or handles and new handles'], ['generate', 'Generate from title and parent SKU']];
-    const action = selectField(node, 'Method', actions);
-    const settings = element('div');
-    node.append(settings);
-    let first, second;
-    function configure() {
-      settings.replaceChildren();
-      first = second = null;
-      if (action.value === 'paste') first = input(settings, 'Paste two columns from Excel, product ID or current handle and new value', true);
-      if (action.value === 'set') first = input(settings, 'New title');
-      if (action.value === 'find') {
-        first = input(settings, 'Find exact text');
-        second = input(settings, 'Replace with');
-      }
-      if (action.value === 'affix') {
-        first = input(settings, 'Prefix');
-        second = input(settings, 'Suffix');
-      }
-      if (mode === 'handle') settings.append(element('p', 'Keep Generate Redirects if changing Handles enabled in Matrixify.'));
+    controls.append(element('h2', mode === 'size' ? 'Columns to copy from the template variant' : 'Columns to edit'));
+    const hint = {
+      update: 'Check the export columns you want to update. Variant fields apply to variants of the selected products. Use Variant ID mappings to target individual variants.',
+      fill: 'Check columns to fill empty values. Existing values stay in place. Tags are appended.',
+      clear: 'Check metafields to clear or Tags to remove specific tags.',
+      size: 'Select optional fields to copy. Matrixify Editor supplies the product ID, option values, SKU and barcode for the new variant.'
+    };
+    controls.append(element('p', hint[mode]));
+    const query = input(controls, 'Find an export column');
+    query.type = 'search';
+    const picker = element('div');
+    picker.className = 'editor-column-list';
+    controls.append(picker);
+    const checked = new Set();
+    const rules = new Map();
+    const ruleList = element('div');
+    controls.append(ruleList);
+    const reason = column => supportedField(column, mode)
+      ? isVariant(column) && !catalog.columns.includes('Variant ID') ? 'Requires Variant ID' : ''
+      : /^(ID|Variant ID|Command|.* Command)$/.test(column) ? 'Managed automatically' : 'Unavailable for this action';
+    function showColumns() {
+      const needle = query.value.trim().toLowerCase();
+      columnPicker(picker, catalog.columns.filter(name => name && name.toLowerCase().includes(needle)), checked, (name, enabled) => {
+        if (mode !== 'size') {
+          if (enabled) rules.set(name, editRule(ruleList, name, mode));
+          else {
+            rules.get(name).remove();
+            rules.delete(name);
+          }
+        }
+        invalidate();
+      }, reason);
     }
-    action.onchange = configure;
-    configure();
-    readOperation = () => ({ action: action.value, first: first?.value ?? '', second: second?.value ?? '' });
+    query.oninput = showColumns;
+    showColumns();
+    if (mode === 'size') {
+      const stock = selectField(controls, 'Inventory column', [
+        ['', 'Leave starting inventory unset'],
+        ...catalog.columns.filter(name => name === 'Variant Inventory Qty' || /^Inventory Available: .+/.test(name)).map(name => [name, name])
+      ]);
+      const data = input(controls, 'Paste four Excel columns: template Variant ID, new size, new SKU, new barcode', true);
+      const quantity = input(controls, 'Starting quantity for the selected inventory column');
+      quantity.type = 'number';
+      quantity.min = '0';
+      quantity.value = '0';
+      readOperation = () => ({ mode, data: data.value, stock: stock.value, quantity: quantity.value, copy: [...checked] });
+    } else {
+      readOperation = async () => ({ mode, rules: await Promise.all([...rules.values()].map(box => box.readRule())) });
+    }
   }
+  if (action) action.onchange = configure;
+  configure();
 }
 
 function lines(text, width) {
@@ -332,35 +414,6 @@ function validateMetafield(column, value) {
   throw new Error('Setting ' + type + ' values is not supported in this editor. You can still explicitly clear the field.');
 }
 
-function buildMetafields(products, rules, push) {
-  if (!rules.length) throw new Error('Add at least one metafield rule.');
-  if (new Set(rules.map(rule => rule.column)).size !== rules.length) throw new Error('Use one rule per metafield.');
-  let cleared = false;
-  for (const product of products) {
-    const output = {};
-    const changes = [];
-    for (const rule of rules) {
-      const before = product.fields[rule.column] ?? '';
-      let after;
-      switch (rule.action) {
-        case 'set': after = rule.value; break;
-        case 'replace': after = rule.mapping.get(before); break;
-        case 'fill': if (!before.trim()) after = rule.value; break;
-        case 'copy': after = product.fields[rule.value]; break;
-        case 'lookup': after = rule.mapping.get((rule.lookupKey === 'ID' ? product.id : product.handle).toLowerCase()); break;
-        case 'clear': after = ''; break;
-      }
-      if (after === undefined || after === before) continue;
-      if (rule.action !== 'clear') validateMetafield(rule.column, after);
-      else cleared = true;
-      output[rule.column] = after;
-      changes.push([product.handle || product.id, rule.column, before, after || '(clear)']);
-    }
-    if (changes.length) push(product, output, changes);
-  }
-  return cleared ? 'CLEAR' : '';
-}
-
 const optionColumns = [1, 2, 3].map(n => ['Option' + n + ' Name', 'Option' + n + ' Value']);
 const variantCopy = [
   'Variant Price', 'Variant Compare At Price', 'Variant Cost', 'Variant Weight', 'Variant Weight Unit',
@@ -406,7 +459,7 @@ function buildSizes(config, push) {
       'Variant Command': 'MERGE', 'Variant ID': '', 'Variant Inventory Item ID': '',
       'Variant SKU': sku, 'Variant Barcode': barcode
     };
-    for (const key of [...optionColumns.flat(), ...variantCopy]) {
+    for (const key of [...optionColumns.flat(), ...config.copy]) {
       if (row[key]?.trim()) variant[key] = row[key];
     }
     variant[sizeOptions[0][1]] = size;
@@ -420,78 +473,172 @@ function buildSizes(config, push) {
   }
 }
 
-function buildText(products, mode, config, push) {
-  const names = mode === 'title' ? 'Title' : 'Handle';
-  if (!catalog.columns.includes(names)) throw new Error('Include ' + names + ' in the source export.');
-  if (config.action === 'find' && !config.first) throw new Error('Enter the text to find.');
-  const mapped = new Map();
-  if (config.action === 'paste') {
-    for (const [key, value] of tabMap(config.first)) {
-      const id = catalog.products.has(key.trim()) ? key.trim() : catalog.handles.get(key.trim().toLowerCase());
-      if (!id || !selected.has(id) || mapped.has(id)) throw new Error('Each pasted row must identify a different selected product. Check ' + key + '.');
-      mapped.set(id, value.trim());
-    }
-  }
-  const occupied = new Set(catalog.handles.keys());
-  for (const product of products) {
-    const before = mode === 'title' ? product.fields.Title : product.handle;
-    let after;
-    switch (config.action) {
-      case 'paste': after = mapped.get(product.id); break;
-      case 'set': after = config.first.trim(); break;
-      case 'find': after = before.replaceAll(config.first, () => config.second).trim(); break;
-      case 'affix': after = (config.first + before + config.second).trim(); break;
-      case 'capitalize': after = before.toLowerCase().replace(/(^|\s)\p{L}/gu, text => text.toUpperCase()); break;
-      case 'generate': {
-        const parent = catalog.columns.find(name => /^(Parent SKU|Metafield: custom\.masterstyle \[.+\])$/i.test(name) && product.fields[name]?.trim());
-        if (!parent || !product.fields.Title?.trim()) throw new Error('Handle generation requires a Title and Parent SKU or custom.masterstyle for ' + product.id + '.');
-        after = (product.fields.Title + '-' + product.fields[parent]).normalize('NFKD').toLowerCase()
-          .replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        break;
-      }
-    }
-    if (after === undefined || before === after) continue;
-    if (!after.trim()) throw new Error('The new ' + names.toLowerCase() + ' cannot be blank for ' + product.id + '.');
-    if (mode === 'handle') {
-      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(after)) throw new Error('Use lowercase letters, numbers and single hyphens for the handle ' + after + '.');
-      if (occupied.has(after)) throw new Error('The handle ' + after + ' already exists in this export or batch.');
-      occupied.add(after);
-    }
-    push(product, { [names]: after }, [[product.handle || product.id, names, before, after]]);
+function generatedHandle(product) {
+  const parent = catalog.columns.find(name => /^(Parent SKU|Metafield: custom\.masterstyle \[.+\])$/i.test(name) && product.fields[name]?.trim());
+  if (!parent || !product.fields.Title?.trim()) throw new Error('Handle generation needs a Title and Parent SKU or custom.masterstyle for ' + product.id + '.');
+  return (product.fields.Title + '-' + product.fields[parent]).normalize('NFKD').toLowerCase()
+    .replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function proposedValue(rule, record, before) {
+  switch (rule.action) {
+    case 'set': return rule.value;
+    case 'paste': return rule.targets.get(record.id);
+    case 'replace': return rule.mapping.get(before);
+    case 'copy': return record.fields[rule.value]?.trim() ? record.fields[rule.value] : undefined;
+    case 'clear': return '';
+    case 'find': return before.replaceAll(rule.value, () => rule.second).trim();
+    case 'affix': return (rule.value + before + rule.second).trim();
+    case 'capitalize': return before.toLowerCase().replace(/(^|\s)\p{L}/gu, text => text.toUpperCase());
+    case 'generate': return generatedHandle(record.product);
   }
 }
 
-function build(mode, config) {
+function validateField(column, value, occupied) {
+  if (!value.trim() || value.trim() === '[IGNORE]') throw new Error('Enter a nonblank value for ' + column + '.');
+  if (isMetafield(column)) return validateMetafield(column, value);
+  if (column === 'Handle' && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) {
+    throw new Error('Handles need lowercase letters, numbers and single hyphens: ' + value + '.');
+  }
+  if (occupied) {
+    const key = value.trim().toLowerCase();
+    if (occupied.has(key)) throw new Error(column + ' already exists in the export or batch: ' + value + '.');
+    occupied.add(key);
+  }
+  if (column === 'Status' && !/^(Active|Draft|Archived|Unlisted)$/i.test(value)) {
+    throw new Error('Status must be Active, Draft, Archived or Unlisted.');
+  }
+  if ((/^Published(?::|$)/.test(column) || ['Variant Taxable', 'Variant Requires Shipping'].includes(column)) && !/^(true|false)$/i.test(value)) {
+    throw new Error(column + ' requires TRUE or FALSE.');
+  }
+  if (/^Variant (Price|Compare At Price|Cost|Weight)$/.test(column) && !/^\d+(?:\.\d+)?$/.test(value)) {
+    throw new Error(column + ' requires a nonnegative number.');
+  }
+  if (column === 'Variant Inventory Policy' && !/^(deny|continue)$/i.test(value)) {
+    throw new Error('Variant Inventory Policy requires deny or continue.');
+  }
+}
+
+function buildEdits(products, config, push) {
+  const { rules, mode } = config;
+  if (!rules.length) throw new Error('Check at least one column to edit.');
+  const variants = rules.some(rule => isVariant(rule.column));
+  if (variants && rules.some(rule => !isVariant(rule.column))) throw new Error('Run product fields and variant fields in separate batches.');
+  const records = products.flatMap(product => variants
+    ? [...product.variants].map(([id, fields]) => ({ id, fields, product }))
+    : [{ id: product.id, fields: product.fields, product }]);
+  if (!records.length) throw new Error('The selected products have no exported Variant IDs.');
+  const recordKeys = new Map(records.map(record => [record.id, record.id]));
+  if (!variants) for (const { id, product } of records) {
+    if (product.handle) recordKeys.set(product.handle.toLowerCase(), id);
+  }
+  const occupied = new Map();
+  for (const rule of rules) {
+    if (rule.action === 'find' && !rule.value) throw new Error('Enter the text to find in ' + rule.column + '.');
+    if (rule.action === 'paste') {
+      rule.targets = new Map();
+      for (const [key, value] of rule.mapping) {
+        const id = recordKeys.get(key.trim().toLowerCase());
+        if (!id && rule.fromFile) continue;
+        if (!id || rule.targets.has(id)) throw new Error('Each mapping must identify a different selected record. Check ' + key + '.');
+        rule.targets.set(id, value);
+      }
+    }
+    if (rule.column === 'Handle') occupied.set(rule.column, new Set(catalog.handles.keys()));
+    if (['Variant SKU', 'Variant Barcode'].includes(rule.column)) {
+      occupied.set(rule.column, new Set([...catalog.products.values()].flatMap(product => [...product.variants.values()]
+        .map(row => row[rule.column]?.trim().toLowerCase()).filter(Boolean))));
+    }
+  }
+  const required = new Set();
+  const results = [];
+  let destructive = false;
+  for (const record of records) {
+    const fields = {};
+    const changes = [];
+    const description = record.product.handle || record.product.id;
+    const label = variants ? description + ' · ' + record.id : description;
+    for (const rule of rules) {
+      const { column } = rule;
+      const before = record.fields[column] || (column === 'Handle' ? record.product.handle : '');
+      if (mode === 'fill' && before.trim() && column !== 'Tags') continue;
+      let after = proposedValue(rule, record, before);
+      if (after === undefined) continue;
+      if (column === 'Handle') after = after.trim();
+      if (column === 'Tags') {
+        const tags = value => value.split(',').map(tag => tag.trim()).filter(Boolean);
+        const old = tags(before), input = tags(after);
+        if (!input.length) throw new Error('Enter at least one tag.');
+        const oldKeys = new Set(old.map(tag => tag.toLowerCase()));
+        const inputKeys = new Set(input.map(tag => tag.toLowerCase()));
+        const effective = mode === 'clear' ? input.filter(tag => oldKeys.has(tag.toLowerCase()))
+          : mode === 'fill' ? input.filter(tag => !oldKeys.has(tag.toLowerCase())) : input;
+        if (!effective.length) continue;
+        after = effective.join(', ');
+        fields['Tags Command'] = mode === 'clear' ? 'DELETE' : mode === 'fill' ? 'MERGE' : 'REPLACE';
+        const displayed = mode === 'clear' ? old.filter(tag => !inputKeys.has(tag.toLowerCase())).join(', ')
+          : mode === 'fill' ? [...old, ...effective].join(', ') : after;
+        if (displayed === before) continue;
+        fields[column] = after;
+        changes.push([label, column, before, displayed || '(empty)']);
+        required.add(column);
+        if (mode === 'clear') destructive = true;
+        continue;
+      }
+      if (rule.action !== 'clear') {
+        validateField(column, after, after === before ? undefined : occupied.get(column));
+      }
+      if (after === before) {
+        if (!isMetafield(column)) fields[column] = after;
+        continue;
+      }
+      fields[column] = after;
+      required.add(column);
+      changes.push([label, column, before, after || '(clear)']);
+      if (rule.action === 'clear') destructive = true;
+    }
+    if (changes.length) results.push({ record, fields, changes });
+  }
+  for (const { record, fields, changes } of results) {
+    for (const column of required) {
+      if (!isMetafield(column) && !Object.hasOwn(fields, column)) {
+        throw new Error(column + ' would be blank in some import rows. Use one batch per affected column or supply a value for every affected record.');
+      }
+    }
+    const output = Object.fromEntries(Object.entries(fields).filter(([key]) =>
+      required.has(key) || (key === 'Tags Command' && Object.hasOwn(fields, 'Tags'))));
+    if (variants) Object.assign(output, { 'Variant ID': record.id, 'Variant Command': 'UPDATE' });
+    push(record.product, output, changes);
+  }
+  return destructive ? 'CLEAR' : '';
+}
+
+function build(operation, config) {
   const products = [...catalog.products.values()].filter(product => selected.has(product.id));
   if (!products.length) throw new Error('Select at least one product.');
   const groups = new Map();
   const changes = [];
-  const deleting = mode === 'delete' && config.action === 'delete';
+  const deleting = config.mode === 'products';
   function push(product, fields, details) {
     const row = { ID: product.id, Command: deleting ? 'DELETE' : 'UPDATE' };
-    if (mode === 'delete' || mode === 'size') row.Handle = product.handle;
+    if (deleting || config.mode === 'size') row.Handle = product.handle;
     Object.assign(row, fields);
     if (!groups.has(product.id)) groups.set(product.id, []);
     groups.get(product.id).push(row);
     changes.push(...details);
   }
   let confirmation = '';
-  if (mode === 'delete') {
-    for (const product of products) {
-      if (!deleting && product.fields.Status === 'Archived') continue;
-      push(product, deleting ? {} : { Status: 'Archived' },
-        [[product.handle || product.id, 'Product', product.fields.Title || product.id, deleting ? 'Delete permanently' : 'Archive']]);
-    }
-    if (deleting) confirmation = 'DELETE';
-  } else if (mode === 'metafields') confirmation = buildMetafields(products, config.rules, push);
-  else if (mode === 'size') buildSizes(config, push);
-  else buildText(products, mode, config, push);
+  if (deleting) {
+    for (const product of products) push(product, {}, [[product.handle || product.id, 'Product', product.fields.Title || product.id, 'Delete permanently']]);
+    confirmation = 'DELETE';
+  } else if (config.mode === 'size') buildSizes(config, push);
+  else confirmation = buildEdits(products, config, push);
   if (!groups.size) throw new Error('No changes match your selection.');
   const rows = [...groups.values()].flat();
   const headers = [...new Set(rows.flatMap(row => Object.keys(row)))];
   const toCells = items => items.map(row => headers.map(header => Object.hasOwn(row, header)
-    ? row[header] : mode === 'metafields' && header.startsWith('Metafield: ') ? '[IGNORE]' : ''));
-  return { mode, headers, rows: toCells(rows), test: toCells([...groups.values()].slice(0, 3).flat()),
+    ? row[header] : isMetafield(header) ? '[IGNORE]' : ''));
+  return { mode: operation, headers, rows: toCells(rows), test: toCells([...groups.values()].slice(0, 3).flat()),
     count: groups.size, changes, confirmation };
 }
 
@@ -538,6 +685,9 @@ function download(test) {
 function resetBatch() {
   uploadVersion++;
   catalog = null;
+  searchColumns.clear();
+  get('search-columns').replaceChildren();
+  get('search-count').textContent = '';
   selected.clear();
   page = 0;
   get('file').value = '';
@@ -562,6 +712,8 @@ get('file').addEventListener('change', async () => {
     const buffer = await file.arrayBuffer();
     if (version !== uploadVersion) return;
     catalog = readCatalog(buffer, file.name);
+    for (const name of ['ID', 'Handle', 'Title', 'Status']) if (catalog.columns.includes(name)) searchColumns.add(name);
+    renderSearchColumns();
     const statuses = [...new Set([...catalog.products.values()].map(p => p.fields.Status).filter(Boolean))].sort();
     options(get('status'), [['', 'All statuses'], ...statuses.map(value => [value, value])]);
     get('settings').disabled = false;
@@ -577,6 +729,7 @@ get('file').addEventListener('change', async () => {
 
 get('reset').onclick = resetBatch;
 get('mode').onchange = renderOperation;
+get('search-columns-filter').oninput = renderSearchColumns;
 get('search').oninput = get('status').onchange = () => { page = 0; renderProducts(); };
 get('prev').onclick = () => { page--; renderProducts(); };
 get('next').onclick = () => { page++; renderProducts(); };
