@@ -170,7 +170,7 @@ html{scroll-behavior:smooth}
   </header>
   <div id="tools">
   <section class="tool-section"  aria-labelledby="group-0">
-    <header><h2 id="group-0"><svg class="i" aria-hidden="true"><use href="#layers"/></svg> Shopify <small>4 tools</small></h2><p>Prepare and check product data for the Shopify stores.</p></header>
+    <header><h2 id="group-0"><svg class="i" aria-hidden="true"><use href="#layers"/></svg> Shopify <small>5 tools</small></h2><p>Prepare and check product data for the Shopify stores.</p></header>
     <div class="tools">
       <article class="tool" data-brand-card="vans">
         <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#grid"/></svg></span><span class="availability ready">✓ Ready to use</span></div>
@@ -195,6 +195,12 @@ html{scroll-behavior:smooth}
         <h3>Matrixify Duplicate Checker</h3>
         <p>Check Matrixify exports for duplicate records.</p>
         <footer><button type="button" class="guide-button" data-guide="duplicates" aria-label="How to use Matrixify Duplicate Checker"><span aria-hidden="true">ⓘ</span> How to use</button><a href="duplicates.html" data-link="duplicates" aria-label="Open Matrixify Duplicate Checker">Open <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
+      </article>
+      <article class="tool">
+        <div class="tool-top"><span class="ic"><svg class="i" aria-hidden="true"><use href="#sliders"/></svg></span><span class="availability ready">✓ Ready to use</span></div>
+        <h3>Matrixify Editor</h3>
+        <p>Prepare product updates, new sizes, archive and deletion imports.</p>
+        <footer><button type="button" class="guide-button" data-guide="matrixify-editor" aria-label="How to use Matrixify Editor"><span aria-hidden="true">ⓘ</span> How to use</button><a href="matrixify-editor.html" data-link="matrixify-editor" aria-label="Open Matrixify Editor">Open <svg class="i" aria-hidden="true"><use href="#arrow"/></svg></a></footer>
       </article>
     </div>
   </section>
@@ -264,7 +270,7 @@ html{scroll-behavior:smooth}
     <footer class="guide-foot"><form method="dialog"><button type="submit">Close</button></form><a id="guide-action" class="btn" hidden></a></footer>
   </dialog>
 </main>
-<script src="shell.js?v=columbia-workbench-8"></script>
+<script src="shell.js?v=matrixify-editor-1"></script>
 <script>
 (function () {
   const hero = document.querySelector('#home');
@@ -366,6 +372,13 @@ html{scroll-behavior:smooth}
       "Check the duplicates|Review repeated identifiers and the matching rows.",
       "Download the findings|Use the report to check records before making changes."
     ]
+  ],
+  "matrixify-editor": [
+    ["Current destination store Products export|Excel or CSV"],
+    ["Exact import preview|On screen", "Matrixify Products workbook|.xlsx"],
+    ["Upload the export|Select the products and choose an operation.",
+      "Prepare the edits|Set values or paste a mapping from Excel.",
+      "Preview and export|Verify the exact rows and try the test workbook in Matrixify."]
   ],
   "images": [
     [

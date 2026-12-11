@@ -27,6 +27,7 @@
     batches:     { label: "Listing Batches",          icon: "layers",  href: "soon.html?p=batches",          desc: "Track every listing batch from SAP and DAM data to Shopify import." },
     hub:         { label: "Vans Listing Hub",         icon: "listing-network",    href: "listinghub.html",              desc: "Merge SAP and DAM for Matrixify" },
     "product-review": { label: "Matrixify Product Review", icon: "matrixify-inspect", href: "product-review.html", desc: "Review product status, seasons, missing fields, and duplicate identifiers" },
+    "matrixify-editor": { label: "Matrixify Editor", icon: "sliders", href: "matrixify-editor.html", desc: "Prepare focused Matrixify product imports." },
     duplicates:  { label: "Matrixify Duplicate Checker", icon: "duplicate-transfer", href: "duplicates.html", desc: "Check Matrixify exports for duplicate records" },
     collections: { label: "Collection Standardizer",    icon: "collection-stack", href: "collections.html",      desc: "Compare MY and SG collection rules and export SG changes" },
     images:      { label: "Vans Image Workbench",     icon: "image",   href: "vans_image.html",           desc: "Find and arrange product images by item code." },
@@ -43,7 +44,7 @@
 
   window.PAGES.home = { label: "Home", icon: "home", href: "workspace.html#home" };
   const GROUPS = [
-    ["shopify", "Shopify", "layers", ["hub", "product-detail", "product-review", "duplicates"]],
+    ["shopify", "Shopify", "layers", ["hub", "product-detail", "product-review", "duplicates", "matrixify-editor"]],
     ["image-workbench", "Image Workbench", "image", ["images", "timberland-images", "columbia-images"]],
     ["shared-tools", "Shared tools", "link", ["marketplace-stock"]]
   ];
