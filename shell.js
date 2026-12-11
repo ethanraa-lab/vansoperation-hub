@@ -43,7 +43,7 @@
 
   window.PAGES.home = { label: "Home", icon: "home", href: "workspace.html#home" };
   const GROUPS = [
-    ["shopify", "Shopify", "layers", ["hub", "collections", "product-detail", "product-review", "duplicates"]],
+    ["shopify", "Shopify", "layers", ["hub", "product-detail", "product-review", "duplicates"]],
     ["image-workbench", "Image Workbench", "image", ["images", "timberland-images", "columbia-images"]],
     ["shared-tools", "Shared tools", "link", ["marketplace-stock"]]
   ];
