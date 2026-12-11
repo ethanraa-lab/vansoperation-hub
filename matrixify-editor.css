@@ -47,3 +47,6 @@ body[data-page="matrixify-editor"] > main.editor {
 .editor-column-list label:has(input:disabled) { color: #687688; }
 .editor summary { cursor: pointer; font-weight: 650; }
 .editor #editor-search-details { margin-bottom: 1rem; }
+
+.editor .editor-show-columns-label { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: .5rem; margin-top: .8rem; }
+.editor .editor-show-columns-label > input { margin: 0; }
