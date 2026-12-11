@@ -173,7 +173,6 @@ function initialize() {
   const extra = get("extra");
   const filter = get("filter");
   const scan = get("scan");
-  const download = get("download");
   const status = get("status");
   let workbook;
   let filename;
@@ -237,7 +236,7 @@ function initialize() {
       const row = body.insertRow();
       const shownRows = issue.rows.slice(0, 20).join(", ");
       for (const value of [issue.check, issue.value, issue.count,
-        issue.rows.length > 20 ? shownRows + " … (see report for all rows)" : shownRows]) {
+        issue.rows.length > 20 ? shownRows + " …" : shownRows]) {
         row.insertCell().textContent = value;
       }
       const actions = row.insertCell();
@@ -278,7 +277,6 @@ function initialize() {
       cell.colSpan = 5;
       cell.textContent = "No duplicate groups found for these checks.";
     }
-    download.disabled = !issues.length;
     refreshDelete();
   }
 
@@ -336,21 +334,6 @@ function initialize() {
     get("results").hidden = false;
     render();
     window.Runs?.add("Checked Matrixify duplicates", { file: filename, items: result.scanned, started });
-  };
-  download.onclick = () => {
-    const book = XLSX.utils.book_new();
-    const rows = [["Worksheet", "Group", "Check", "Value", "Records", "Matching row count"],
-      ...issues.map((issue, index) => [sheetSelect.value, index + 1, issue.check, issue.value, issue.count,
-        issue.rows.length])];
-    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), "Duplicate groups");
-    const matches = [["Worksheet", "Group", "Check", "Excel row"]];
-    issues.forEach((issue, index) => {
-      for (const row of issue.rows) matches.push([sheetSelect.value, index + 1, issue.check, row]);
-    });
-    XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(matches), "Matching rows");
-    const file = "Matrixify-Duplicate-Report.xlsx";
-    XLSX.writeFile(book, file);
-    window.Runs?.add("Downloaded Matrixify duplicate report", { file, items: issues.length });
   };
 }
 
