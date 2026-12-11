@@ -242,6 +242,7 @@ body[data-page="product-review"] main{max-width:1440px}
 .review-quality-track { height:6px; margin-top:4px; border-radius:6px; overflow:hidden; background:#e8edf3; }
 .review-quality-track > span { display:block; height:100%; background:#1a9c67; }
 @media(max-width:1250px) { .review-quality-grid { grid-template-columns:1fr; } }
+#review-detail-export-status:empty { display:none; }
 </style>
 </head>
 <body data-page="product-review">
@@ -280,13 +281,18 @@ body[data-page="product-review"] main{max-width:1440px}
 <section class="review-panel review-panel--chart"><div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Missing data</h2></div></div><div class="review-fields" id="review-fields"></div><p id="review-unavailable" class="review-message"></p><div id="review-missing"></div></section>
 <section class="review-panel review-panel--chart review-panel--wide"><div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Duplicate identifiers</h2></div><span class="review-chip" id="review-duplicate-count"></span></div><div id="review-duplicate-chart"></div><div class="review-table" id="review-duplicates"></div><p><a href="duplicates.html">Open Duplicate Checker for other sheets</a></p></section>
 </div><section class="review-panel" id="review-detail" tabindex="-1" hidden>
-<h2 id="review-detail-title"></h2><div class="review-table" id="review-detail-table"></div>
+<div class="review-panel-head">
+<h2 id="review-detail-title"></h2>
+<button type="button" class="btn" id="review-detail-export" disabled>Export report (.xlsx)</button>
+</div>
+<p id="review-detail-export-status" class="review-message" role="status"></p>
+<div class="review-table" id="review-detail-table"></div>
 </section>
 </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="shell.js?v=sidebar-glass-1"></script>
 <script src="duplicates.js?v=product-review-1"></script>
-<script src="product-review.js?v=chart-views-3"></script>
+<script src="product-review.js?v=chart-views-4"></script>
 </body>
 </html>
