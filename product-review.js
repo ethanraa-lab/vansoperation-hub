@@ -12,7 +12,8 @@ const reviewFields = [
 ];
 
 function analyzeProducts(matrix) {
-  const headers = (matrix[0] || []).map(value => normalized(value).replace(/^\uFEFF/, ""));
+  const sourceHeaders = matrix[0] || [];
+  const headers = sourceHeaders.map(value => normalized(value).replace(/^\uFEFF/, ""));
   const column = key => {
     if (key === "season") return headers.findIndex(name => /^(?:metafield:\s*)?custom\.seasons(?:\s*\[.*\])?$/.test(name));
     if (key === "variant barcode" && !headers.includes(key)) return headers.indexOf("variant barcodes");
@@ -94,16 +95,31 @@ function analyzeProducts(matrix) {
   }
   const productList = [...products.values()];
   const missing = reviewFields.map(([label, level, key]) => ({
-    label, level, available: column(key) >= 0,
+    label, level, key, available: column(key) >= 0,
     items: column(key) < 0 ? [] : (level === "product" ? productList : variants)
       .filter(item => !item.rows.some(row => row.get(key)))
   }));
   // The original checker expects the singular Barcode header.
   const duplicateHeaders = matrix[0].map((header, index) => index === column("variant barcode") ? "Variant Barcode" : header);
   const {issues} = inspectRows([duplicateHeaders, ...matrix.slice(1)], "Products");
-  return {products: productList, variants, missing, unresolved, rows: records.length,
+  return {sourceHeaders, column, pubColumn, products: productList, variants, missing, unresolved, rows: records.length,
     duplicates: issues.filter(issue => issue.check !== "Repeated row"),
     rowIndex: new Map(records.map(row => [row.number, row]))};
+}
+
+function reviewExportData(source, records, actionKeys) {
+  const {sourceHeaders, column} = source;
+  const actionColumns = new Set((actionKeys || []).map(column).filter(index => index >= 0));
+  const contextColumns = ["id", "handle", "title", "variant id", "variant sku", "variant barcode"].map(column);
+  const columns = actionKeys ? [...new Set([...contextColumns.filter(index => index >= 0), ...actionColumns])] :
+    sourceHeaders.map((_, index) => index);
+  const uniqueRows = [...new Map(records.filter(Boolean).map(record => [record.number, record])).values()]
+    .sort((a, b) => a.number - b.number);
+  return {
+    headers: columns.map(index => sourceHeaders[index]),
+    rows: uniqueRows.map(record => columns.map(index => record.row[index] ?? "")),
+    highlights: columns.map(index => actionColumns.has(index))
+  };
 }
 
 function initProductReview() {
@@ -139,7 +155,7 @@ function initProductReview() {
     }
     target.replaceChildren(node);
   }
-  function exportReport(title, headers, rows) {
+  function exportReport(title, headers, rows, highlights = []) {
     const columns = headers.flatMap((header, index) =>
       /^excel rows?$/i.test(header.trim()) ? [] : [index]
     );
@@ -150,7 +166,7 @@ function initProductReview() {
     columns.forEach((_, column) => {
       worksheet[XLSX.utils.encode_cell({r: 0, c: column})].s = {
         font: {bold: true},
-        fill: {patternType: "solid", fgColor: {rgb: "C4D79B"}}
+        fill: {patternType: "solid", fgColor: {rgb: highlights[columns[column]] ? "FFF2A8" : "C4D79B"}}
       };
     });
     worksheet["!autofilter"] = {ref: worksheet["!ref"]};
@@ -164,7 +180,9 @@ function initProductReview() {
     XLSX.writeFile(workbook, file);
     window.Runs?.add("Exported Matrixify review report", {file, items: rows.length});
   }
-  function detail(title, headers, rows) {
+  let reviewSource;
+  function detail(title, headers, rows, records, actionKeys) {
+    const source = reviewSource;
     const exportButton = get("detail-export");
     const exportStatus = get("detail-export-status");
     if (exportButton && exportStatus) {
@@ -173,7 +191,8 @@ function initProductReview() {
       exportButton.onclick = () => {
         exportStatus.textContent = "";
         try {
-          exportReport(title, headers, rows);
+          const report = reviewExportData(source, records, actionKeys);
+          exportReport(title, report.headers, report.rows, report.highlights);
         } catch (error) {
           exportStatus.textContent = "Could not export the report. " + error.message;
         }
@@ -184,9 +203,15 @@ function initProductReview() {
     get("detail").hidden = false;
     get("detail").focus();
   }
-  function showProducts(label, products) {
+  function showProducts(label, products, actionKeys) {
+    const parts = label.split(" · ");
+    const checks = actionKeys || [
+      ...(parts.includes("Needs Review") ? ["status", reviewSource.pubColumn] : []),
+      ...(parts.includes("Season missing") || parts.includes("Conflicting season values") ? ["season"] : [])
+    ];
     detail(label, ["Title", "Handle", "Product ID", "Status", "Season", "Excel rows"],
-      products.map(p => [p.title, p.handle, p.id, p.status, p.season, p.rows.map(row => row.number).join(", ")]));
+      products.map(p => [p.title, p.handle, p.id, p.status, p.season, p.rows.map(row => row.number).join(", ")]),
+      products.flatMap(product => product.rows), checks.length ? checks : undefined);
   }
   function bar(label, count, width, color, handler, suffix = "") {
     const node = button(undefined, handler, "review-bar");
@@ -202,6 +227,7 @@ function initProductReview() {
     return node;
   }
   function render(result) {
+    reviewSource = result;
     const {products, variants, rows, duplicates, missing, rowIndex} = result;
     get("stats").replaceChildren(...[["Spreadsheet rows", rows], ["Unique products", products.length], ["Identified variants", variants.length]]
       .map(([label, count]) => {
@@ -388,12 +414,12 @@ function initProductReview() {
       const shown = fieldChoices.filter(choice => choice.checkbox.checked).map(choice => choice.field)
         .sort((a, b) => b.items.length - a.items.length);
       const max = Math.max(1, ...shown.map(field => field.items.length));
-      get("missing").replaceChildren(...shown.map(({label, level, items}) =>
+      get("missing").replaceChildren(...shown.map(({label, level, key, items}) =>
         bar(label + (level === "product" ? " · Products" : " · Variants"), items.length, items.length * 100 / max, "#aa5830", () => {
-          if (level === "product") return showProducts("Missing " + label, items);
+          if (level === "product") return showProducts("Missing " + label, items, [key]);
           detail("Missing " + label, ["Title", "Handle", "Variant ID", "SKU", "Barcode", "Excel rows"],
             items.map(v => [v.product.title, v.product.handle, v.id, v.rows.find(r => r.get("variant sku"))?.get("variant sku"),
-              v.rows.find(r => r.get("variant barcode"))?.get("variant barcode"), v.rows.map(r => r.number).join(", ")]));
+              v.rows.find(r => r.get("variant barcode"))?.get("variant barcode"), v.rows.map(r => r.number).join(", ")]), items.flatMap(variant => variant.rows), [key]);
         })));
     }
     get("fields").replaceChildren(...fieldChoices.map(choice => choice.label));
@@ -411,7 +437,12 @@ function initProductReview() {
           issue.rows.map(row => {
             const record = rowIndex.get(row);
             return [String(row), ...["title", "handle", "id", "variant id", "variant sku", "variant barcode"].map(key => record?.get(key))];
-          }))),
+          }), issue.rows.map(row => rowIndex.get(row)),
+          ({
+            "Product handle on different records": ["handle"],
+            "Product ID with different handles": ["id", "handle"],
+            "Variant ID on different products": ["variant id", "id"]
+          })[issue.check] ?? [issue.check.toLowerCase()])),
         issue.value, number(issue.count)
       ]));
     }
