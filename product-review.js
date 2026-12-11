@@ -140,7 +140,19 @@ function initProductReview() {
     target.replaceChildren(node);
   }
   function exportReport(title, headers, rows) {
-    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    const columns = headers.flatMap((header, index) =>
+      /^excel rows?$/i.test(header.trim()) ? [] : [index]
+    );
+    const worksheet = XLSX.utils.aoa_to_sheet([
+      columns.map(index => headers[index]),
+      ...rows.map(row => columns.map(index => row[index]))
+    ]);
+    columns.forEach((_, column) => {
+      worksheet[XLSX.utils.encode_cell({r: 0, c: column})].s = {
+        font: {bold: true},
+        fill: {patternType: "solid", fgColor: {rgb: "C4D79B"}}
+      };
+    });
     worksheet["!autofilter"] = {ref: worksheet["!ref"]};
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Report");
