@@ -104,14 +104,131 @@ body[data-page="product-review"] main{max-width:1440px}
 #review-detail{scroll-margin-top:16px}
 @media(max-width:760px){.review-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.review-stats>.review-panel{padding:10px}.review-stats span{overflow-wrap:anywhere}}
 @media(prefers-reduced-motion:reduce){.review-bar,.status-key button,.season-column{transition:none}}
+@scope (main.product-review-page) {
+  .review-hero{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:24px;
+    min-height:0;padding:30px clamp(24px,3.5vw,40px);
+    border-radius:26px;
+    background:linear-gradient(135deg,rgba(96,165,250,.16),rgba(34,211,238,.08) 35%,rgba(255,255,255,.03) 100%),rgba(20,30,48,.62);
+    box-shadow:0 18px 44px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.10);
+    border:1px solid rgba(125,211,252,.22);
+    color:var(--text);
+    overflow:hidden;
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+  }
+  .review-hero::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;border-radius:999px;background:linear-gradient(180deg,#7dd3fc,#4f8df7);box-shadow:0 0 18px rgba(125,211,252,.55);pointer-events:none}
+  .review-hero::after{content:"";position:absolute;right:-20px;top:-30px;width:260px;height:220px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(125,211,252,.30),rgba(79,141,247,.10) 45%,transparent 72%);pointer-events:none}
+  .review-eyebrow{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8fd3ff}
+  .review-kicker{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .review-hero h1{margin:0;font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.04em;color:var(--text)}
+  .review-hero .sub{margin-top:10px;color:var(--muted);max-width:62ch;font-size:15px;line-height:1.7}
+  .review-hero__meta{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;max-width:340px;padding-top:6px;position:relative;z-index:1}
+  .review-hero__pill{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(125,211,252,.18);color:var(--text);font-size:12px;font-weight:600;backdrop-filter:blur(10px)}
+  .review-hero__pill-dot{width:8px;height:8px;border-radius:50%;background:#6ee7a8;box-shadow:0 0 0 4px rgba(110,231,168,.14)}
+  .review-hero{background:linear-gradient(135deg,rgba(96,165,250,.18),rgba(56,189,248,.10) 35%,rgba(255,255,255,.75) 100%),rgba(255,255,255,.72);border-color:rgba(47,111,224,.16);box-shadow:0 14px 34px rgba(47,111,224,.10), inset 0 1px 0 rgba(255,255,255,.9);color:#18273d}
+  .review-hero h1{color:#18273d}
+  .review-hero .sub{color:#5f7188}
+  .review-eyebrow{color:#2f6fe0}
+  .review-hero__pill{background:rgba(255,255,255,.72);color:#344b66;border-color:rgba(47,111,224,.14)}
+
+  .review-panel{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02)),var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.14)}
+  .review-panel{background:linear-gradient(180deg,#ffffff,#fbfdff);box-shadow:0 12px 30px rgba(24,39,61,.06)}
+  .review-intake{border-top:0;position:relative;overflow:hidden}
+  .review-intake::before{content:"";position:absolute;left:24px;right:24px;top:0;height:3px;border-radius:999px;background:linear-gradient(90deg,#4f8df7,#7dd3fc)}
+  .review-section-head,.review-summary-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+  .review-section-head h2,.review-summary-title{margin:0;font-size:24px;letter-spacing:-.03em;color:var(--text)}
+  .review-section-note{margin:0;color:var(--muted);font-size:13px;max-width:320px}
+  .review-summary-head{margin:4px 0 14px}
+
+  .review-stats{gap:16px;margin-bottom:4px}
+  .review-stats .review-panel,.review-stats > div{position:relative;overflow:hidden;padding:22px 22px 20px;border-radius:20px;min-height:118px}
+  .review-stats .review-panel::before,.review-stats > div::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),#7dd3fc);opacity:.9}
+  .review-stats strong{font-size:clamp(34px,4vw,46px);letter-spacing:-.05em;line-height:1;color:var(--text);margin-bottom:8px}
+  .review-stats span{display:block;font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.01em}
+
+  .review-grid{gap:18px}
+  .review-panel h2{font-size:22px;letter-spacing:-.03em;margin-bottom:10px}
+  .review-message{color:var(--muted);line-height:1.65}
+  .review-bar{padding:10px 10px;border-radius:12px}
+  .review-bar:hover,.review-bar:focus-visible{background:rgba(79,141,247,.08)}
+  .review-track,.season-track{height:14px;background:rgba(127,150,180,.14);border-radius:999px;overflow:hidden}
+  .review-fill{border-radius:999px}
+  .review-table{border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+  .review-table th{background:rgba(255,255,255,.05);color:var(--muted);font-size:12px;letter-spacing:.02em}
+  .review-table th{background:#f6f9fd}
+  .review-table tbody tr:hover{background:rgba(79,141,247,.05)}
+  .review-table button{color:var(--accent);font-weight:600}
+  #review-detail{border:1px solid rgba(79,141,247,.18);box-shadow:0 16px 36px rgba(59,130,246,.10)}
+  .review-legend{gap:10px 14px;margin:8px 0 10px}
+  .review-legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .chart-control{margin:8px 0 10px}
+  .chart-control select{border-radius:10px;padding:8px 10px}
+  .review-controls input,.review-controls select{background:rgba(255,255,255,.04);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .review-controls input, .review-controls select{background:#fff}
+  .review-controls .btn{min-height:44px;padding:11px 20px}
+  .review-panel a{color:#7db7ff;text-decoration:none;font-weight:600}
+  .review-panel a:hover{text-decoration:underline}
+  .review-panel a{color:#2f6fe0}
+  @media(max-width:900px){.review-hero{flex-direction:column;align-items:flex-start}.review-hero__meta{justify-content:flex-start;max-width:none}}
+  @media(max-width:760px){.review-stats{grid-template-columns:1fr}.review-hero{padding:26px 22px}}
+  .review-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .review-panel-head h2{margin:0}
+  .status-layout{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:24px;align-items:center;margin-top:12px}
+  .status-ring{width:min(100%,280px);aspect-ratio:1 / 1;border-radius:50%;position:relative;display:grid;place-items:center;margin:0 auto;background:transparent;box-shadow:none;padding:0;overflow:visible}
+  .status-ring::before,.status-ring::after{content:none !important}
+  .status-ring-center{position:absolute;inset:17%;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:10px;box-shadow:none;border:0}
+  .status-ring-center strong{font-size:clamp(30px,4vw,42px);line-height:1;letter-spacing:-.04em;color:var(--text);font-weight:800}
+  .status-ring-center small{margin:0;font-size:12px;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;line-height:1.2}
+  .status-ring{box-shadow:none}
+  .status-ring-center{background:var(--card);box-shadow:none}
+  .status-key{display:grid;gap:10px}
+  .status-key button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+  .status-key button:hover{background:rgba(79,141,247,.08);border-color:rgba(79,141,247,.2)}
+  .status-key button span{display:inline-flex;align-items:center;gap:8px;min-width:0}
+  .status-key button strong{white-space:nowrap;color:var(--text);font-size:13px}
+  .status-bar-row{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) auto;align-items:center}
+  .status-bar-track{height:12px;border-radius:999px;background:rgba(127,150,180,.14);overflow:hidden}
+  .status-bar-fill{display:block;height:100%;border-radius:999px;background:var(--bar)}
+  .season-row{display:grid;grid-template-columns:minmax(120px,180px) minmax(0,1fr);gap:12px;align-items:center;margin:10px 0}
+  .season-total{border:0;background:none;color:var(--text);font:600 13px var(--sans);text-align:left;cursor:pointer;padding:0}
+  .season-track{min-width:0;width:100%}
+  .season-track button{border:0;padding:0;margin:0;min-width:2px}
+  .season-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:14px;align-items:end;min-height:240px}
+  .season-column{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;color:var(--text);cursor:pointer}
+  .season-column-track{width:100%;max-width:54px;height:180px;border-radius:14px;background:rgba(127,150,180,.14);display:flex;align-items:flex-end;overflow:hidden}
+  .season-column-fill{width:100%;background:linear-gradient(180deg,#7dd3fc,#4f8df7);border-radius:14px 14px 0 0;min-height:0}
+  .season-column-label{font-size:12px;color:var(--muted);text-align:center;line-height:1.3}
+  @media(max-width:900px){.status-layout{grid-template-columns:1fr}.status-ring{margin:0 auto}.status-bar-row{grid-template-columns:1fr;gap:8px}}
+  /* Dashboard charts */
+  .review-dashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+  .review-panel--chart{min-width:0;display:flex;flex-direction:column}
+  .review-panel--wide{grid-column:1 / -1}
+  .review-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(79,141,247,.10);border:1px solid rgba(79,141,247,.16);color:var(--text);font-size:12px;font-weight:700;white-space:nowrap}
+  .review-panel--chart .review-message{margin-top:0}
+  #review-status,#review-seasons,#review-missing,#review-quality,#review-duplicate-chart{margin-top:6px}
+  .review-fields label{background:rgba(255,255,255,.02)}
+
+.status-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; }
+.status-ring-center { width: auto; aspect-ratio: auto; }
+.status-key button:disabled:hover { background: transparent; border-color: var(--line); }
+@media (max-width: 1100px) { .status-layout { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .review-dashboard { grid-template-columns: 1fr; } }
+}
 </style>
 </head>
 <body data-page="product-review">
 <aside id="side"></aside>
-<main>
-<header class="top review-hero"><div><h1>Matrixify Product Review</h1><p class="sub">Review product status, seasons, and data issues in a Matrixify Products export.</p></div></header>
+<main class="product-review-page">
+<header class="top review-hero">
+  <div class="review-hero__copy">
+    <p class="review-eyebrow">Summary review</p>
+    <h1>Matrixify Product Review</h1>
+    <p class="sub">Review product status, seasons, and data issues in a Matrixify Products export.</p>
+  </div>
+</header>
 <section class="review-panel review-intake">
-<h2>Choose a Products export</h2>
+<div class="review-section-head"><div><p class="review-kicker">Step 1</p><h2>Choose a Products export</h2></div><p class="review-section-note">Your file stays in this browser.</p></div>
 <div class="review-controls">
 <label>Excel or CSV<input id="review-file" type="file" accept=".xlsx,.xls,.csv"></label>
 <label>Worksheet<select id="review-sheet" disabled></select></label>
@@ -120,14 +237,17 @@ body[data-page="product-review"] main{max-width:1440px}
 <p id="review-message" class="review-message" role="status">Your file is read in this browser.</p>
 </section>
 <div id="review-results" hidden>
-<div class="review-stats" id="review-stats"></div>
-<div class="review-grid">
-<section class="review-panel"><h2>Product status · Online Store</h2><div id="review-status"></div></section>
-<section class="review-panel"><h2>Products by season</h2><p class="review-message">Select a season or a status segment to review its products.</p><label class="chart-control">Chart view <select id="review-season-view"><option value="stacked">Stacked bars by status</option><option value="columns">Columns by season total</option></select></label><div class="review-legend" id="review-legend"></div><div id="review-seasons"></div></section>
-<section class="review-panel"><h2>Missing data</h2><div class="review-fields" id="review-fields"></div><p id="review-unavailable" class="review-message"></p><div id="review-missing"></div></section>
-<section class="review-panel"><h2>Duplicate identifiers</h2><p id="review-duplicate-count"></p><div id="review-duplicate-chart"></div><div class="review-table" id="review-duplicates"></div><p><a href="duplicates.html">Open Duplicate Checker for other sheets</a></p></section>
+<div class="review-summary-head">
+  <div><p class="review-kicker">Summary</p><h2 class="review-summary-title">Review snapshot</h2></div>
+  <p class="review-section-note">Click a stat, chart segment, or season to drill into products.</p>
 </div>
-<section class="review-panel" id="review-detail" tabindex="-1" hidden>
+<div class="review-stats" id="review-stats"></div>
+<div class="review-grid review-dashboard">
+<section class="review-panel review-panel--chart"><div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Product status · Online Store</h2></div></div><div id="review-status"></div></section>
+<section class="review-panel review-panel--chart"><div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Products by season</h2></div><label class="chart-control">View <select id="review-season-view"><option value="stacked">Stacked bars</option><option value="columns">Columns</option></select></label></div><p class="review-message">Select a season or a status segment to review its products.</p><div class="review-legend" id="review-legend"></div><div id="review-seasons"></div></section>
+<section class="review-panel review-panel--chart"><div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Missing data</h2></div></div><div class="review-fields" id="review-fields"></div><p id="review-unavailable" class="review-message"></p><div id="review-missing"></div></section>
+<section class="review-panel review-panel--chart"><div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Duplicate identifiers</h2></div><span class="review-chip" id="review-duplicate-count"></span></div><div id="review-duplicate-chart"></div><div class="review-table" id="review-duplicates"></div><p><a href="duplicates.html">Open Duplicate Checker for other sheets</a></p></section>
+</div><section class="review-panel" id="review-detail" tabindex="-1" hidden>
 <h2 id="review-detail-title"></h2><div class="review-table" id="review-detail-table"></div>
 </section>
 </div>
