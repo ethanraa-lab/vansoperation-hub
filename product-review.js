@@ -177,32 +177,70 @@ function initProductReview() {
       return item;
     }));
     const statusLayout = element("div", undefined, "status-layout");
-    const ring = element("div", undefined, "status-ring");
-    ring.setAttribute("aria-hidden", "true");
-    const center = element("div", undefined, "status-ring-center");
-    center.append(element("strong", number(products.length)), element("small", "Products"));
-    ring.append(center);
+    const graphic = element("div", undefined, "review-status-graphic");
+    graphic.setAttribute("aria-hidden", "true");
     const key = element("div", undefined, "status-key");
-    const stops = [];
-    let offset = 0;
-    for (const [label, color] of reviewStatuses) {
-      const group = products.filter(product => product.status === label);
-      const pct = products.length ? group.length * 100 / products.length : 0;
-      if (group.length) {
-        stops.push(color + " " + offset + "% " + (offset + pct) + "%");
-        offset += pct;
-      }
-      const item = button(undefined, () => showProducts(label, group));
+    const groups = reviewStatuses.map(([label, color]) => ({
+      label, color, items: products.filter(product => product.status === label)
+    }));
+    for (const {label, color, items} of groups) {
+      const pct = products.length ? items.length * 100 / products.length : 0;
+      const item = button(undefined, () => showProducts(label, items));
       const caption = element("span", label), dot = element("i", undefined, "review-dot");
       dot.style.setProperty("--bar", color);
       caption.prepend(dot);
-      item.append(caption, element("strong", number(group.length) + " · " + pct.toFixed(1) + "%"));
-      item.disabled = !group.length;
+      item.append(caption, element("strong", number(items.length) + " · " + pct.toFixed(1) + "%"));
+      item.disabled = !items.length;
       key.append(item);
     }
-    ring.style.background = stops.length === 1 ? stops[0].split(" ")[0] : stops.length ? "conic-gradient(" + stops.join(", ") + ")" : "var(--accent-soft)";
-    statusLayout.append(ring, key);
+    const statusView = get("status-view");
+    function drawStatus() {
+      graphic.replaceChildren();
+      if (statusView?.value === "columns") {
+        const columns = element("div", undefined, "review-status-columns");
+        const max = Math.max(1, ...groups.map(group => group.items.length));
+        for (const {items} of groups) {
+          const track = element("span", undefined, "review-status-column");
+          const fill = element("span");
+          fill.style.height = items.length * 100 / max + "%";
+          track.append(fill);
+          columns.append(track);
+        }
+        graphic.append(columns);
+        return;
+      }
+      const ring = element("div", undefined, "review-pie");
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 200 200");
+      const slices = groups.filter(group => group.items.length);
+      const segments = slices.length ? slices : [{items: [], color: "#e8edf5"}];
+      let offset = 0;
+      for (const {items, color} of segments) {
+        const share = slices.length ? items.length * 100 / products.length : 100;
+        const arc = document.createElementNS(ns, "circle");
+        for (const [name, value] of Object.entries({
+          cx: 100, cy: 100, r: 78, fill: "none", stroke: color, "stroke-width": 30, pathLength: 100
+        })) arc.setAttribute(name, value);
+        if (segments.length > 1) {
+          const gap = Math.min(1.2, share * .35);
+          const cap = share >= 12 ? 3.1 : 0;
+          arc.setAttribute("stroke-linecap", cap ? "round" : "butt");
+          arc.setAttribute("stroke-dasharray", (share - gap - 2 * cap) + " 100");
+          arc.setAttribute("stroke-dashoffset", -(offset + gap / 2 + cap));
+        }
+        svg.append(arc);
+        offset += share;
+      }
+      const center = element("div", undefined, "review-pie-total");
+      center.append(element("small", "Total Products"), element("strong", number(products.length)));
+      ring.append(svg, center);
+      graphic.append(ring);
+    }
+    if (statusView) statusView.onchange = drawStatus;
+    statusLayout.append(graphic, key);
     get("status").replaceChildren(statusLayout);
+    drawStatus();
     const seasons = Map.groupBy(products, p => p.season);
     const maxSeason = Math.max(1, ...Array.from(seasons.values(), items => items.length));
     const sortedSeasons = [...seasons].sort(([a], [b]) => a.localeCompare(b));
@@ -240,6 +278,33 @@ function initProductReview() {
     }
     seasonView.onchange = drawSeasons;
     drawSeasons();
+
+    const completeness = missing.filter(field => field.label !== "Images").map(field => {
+      const total = field.level === "product" ? products.length : variants.length;
+      const count = total - field.items.length;
+      const percent = total ? count * 100 / total : 0;
+      const display = total ? (field.items.length ? Math.min(99.9, Number(percent.toFixed(1))) : 100) + "%" : "—";
+      const tile = element("div", undefined, "review-quality-tile");
+      const ring = element("div", undefined, "review-quality-ring");
+      const meta = element("div", undefined, "review-quality-meta");
+      ring.style.setProperty("--complete", (field.available ? percent : 0) + "%");
+      ring.append(element("strong", field.available ? display : "—"));
+      meta.append(element("strong", field.label));
+      if (field.available) {
+        meta.append(element("span", number(count) + " / " + number(total) + " complete"),
+          element("span", number(field.items.length) + " missing " + (field.level === "product" ? "products" : "variants")));
+        const track = element("span", undefined, "review-quality-track");
+        const fill = element("span");
+        fill.style.width = percent + "%";
+        track.append(fill);
+        meta.append(track);
+      } else {
+        meta.append(element("span", "Column unavailable"));
+      }
+      tile.append(ring, meta);
+      return tile;
+    });
+    get("quality")?.replaceChildren(...completeness);
 
     const fieldChoices = missing.filter(field => field.available).map(field => {
       const label = element("label"), checkbox = element("input");
