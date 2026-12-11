@@ -34,7 +34,7 @@
     sku:         { label: "Vans Shopify Stock Sync", icon: "link",    href: "soon.html?p=sku",              desc: "Map and sync SKUs with eRetail." },
     "timberland-images": { label: "Timberland Image Workbench", icon: "image", href: "timberland_image.html", desc: "Find Timberland product images by item code." },
     "timberland-stock": { label: "Timberland Shopify Stock Sync", icon: "link", href: "soon.html?p=timberland-stock", desc: "Prepare Timberland stock-sync files after confirming the channel mapping." },
-    "columbia-images": { label: "Columbia Image Workbench", icon: "image", href: "soon.html?p=columbia-images", desc: "Find Columbia product images by item code once image sources are verified." },
+    "columbia-images": { label: "Columbia Image Workbench", icon: "image", href: "columbia_image.html", desc: "Find and arrange Columbia images by style and colour." },
     "columbia-stock": { label: "Columbia Shopify Stock Sync", icon: "link", href: "soon.html?p=columbia-stock", desc: "Prepare Columbia stock-sync files after confirming the channel mapping." },
     history:     { label: "Run History",              icon: "history", href: "soon.html?p=history",          desc: "Review activity recorded by the hub." },
     settings:    { label: "Settings",                 icon: "sliders", href: "soon.html?p=settings",         desc: "Mapping presets, channel codes and naming rules in one place." }
@@ -47,7 +47,7 @@
     ["image-workbench", "Image Workbench", "image", ["images", "timberland-images", "columbia-images"]],
     ["shared-tools", "Shared tools", "link", ["marketplace-stock"]]
   ];
-  const planned = new Set(["columbia-images"]);
+  const planned = new Set();
   const stockPages = ["sku", "timberland-stock", "columbia-stock"];
   const cur = document.body.dataset.page, P = window.PAGES;
   const sectionPage = cur === "dashboard";
