@@ -307,7 +307,15 @@ function initialize() {
     try {
       const rows = duplicateDeleteRows(deletePlan, selected);
       const book = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), deletePlan.targetSheet);
+      const sheet = XLSX.utils.aoa_to_sheet(rows);
+      rows[0].forEach((header, column) => {
+        const cell = sheet[XLSX.utils.encode_cell({r: 0, c: column})];
+        cell.s = {
+          font: {bold: true},
+          fill: {patternType: "solid", fgColor: {rgb: header.endsWith("Command") ? "FFC7CE" : "C4D79B"}}
+        };
+      });
+      XLSX.utils.book_append_sheet(book, sheet, deletePlan.targetSheet);
       const date = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Kuala_Lumpur", day:"2-digit", month:"2-digit", year:"2-digit"}).format(new Date()).replaceAll("/", "");
       const file = "(" + date + ") Matrixify_Duplicate_Delete.xlsx";
       XLSX.writeFile(book, file);
