@@ -176,6 +176,7 @@ function renderSearchColumns() {
     page = 0;
     renderProducts();
     get('search-count').textContent = '(' + searchColumns.size + ' checked)';
+    refreshEditColumns?.();
   });
   get('search-count').textContent = '(' + searchColumns.size + ' checked)';
 }
@@ -191,12 +192,13 @@ const variantFields = new Set([
 ]);
 const metafieldPattern = /^(?:Variant )?Metafield: .+\..+ \[.+\]$/;
 const isMetafield = column => metafieldPattern.test(column);
-const isVariant = column => column.startsWith('Variant ');
+const isOption = column => /^Option[1-3] (Name|Value)$/.test(column);
+const isVariant = column => column.startsWith('Variant ') || isOption(column);
 function supportedField(column, mode) {
   if (mode === 'size') return variantCopy.includes(column);
   if (mode === 'clear') return isMetafield(column) || column === 'Tags';
   if (mode === 'fill' && column === 'Handle') return false;
-  return productFields.has(column) || variantFields.has(column) || isMetafield(column) ||
+  return productFields.has(column) || variantFields.has(column) || isMetafield(column) || isOption(column) ||
     /^Published: .+/.test(column);
 }
 
@@ -287,7 +289,7 @@ function editRule(parent, column, mode) {
   return box;
 }
 
-let readOperation;
+let readOperation, refreshEditColumns;
 function renderOperation() {
   const node = get('operation');
   node.replaceChildren();
@@ -302,6 +304,7 @@ function renderOperation() {
   node.append(controls);
   function configure() {
     controls.replaceChildren();
+    refreshEditColumns = null;
     const mode = action?.value || 'update';
     if (mode === 'products') {
       controls.append(element('p', 'This generates a permanent deletion import for the selected products. Type DELETE after reviewing the preview.'));
@@ -316,6 +319,10 @@ function renderOperation() {
       size: 'Select optional fields to copy. Matrixify Editor supplies the product ID, option values, SKU and barcode for the new variant.'
     };
     controls.append(element('p', hint[mode]));
+    const allColumns = field(controls, 'Show all export columns', element('input'));
+    allColumns.type = 'checkbox';
+    allColumns.parentElement.classList.add('editor-show-columns-label');
+    controls.append(element('p', 'This list starts with the columns checked in Find products. Check a column here to edit it.'));
     const query = input(controls, 'Find an export column');
     query.type = 'search';
     const picker = element('div');
@@ -330,7 +337,9 @@ function renderOperation() {
       : /^(ID|Variant ID|Command|.* Command)$/.test(column) ? 'Managed automatically' : 'Unavailable for this action';
     function showColumns() {
       const needle = query.value.trim().toLowerCase();
-      columnPicker(picker, catalog.columns.filter(name => name && name.toLowerCase().includes(needle)), checked, (name, enabled) => {
+      const available = catalog.columns.filter(name => name && name.toLowerCase().includes(needle) &&
+        (allColumns.checked || searchColumns.has(name) || checked.has(name)));
+      columnPicker(picker, available, checked, (name, enabled) => {
         if (mode !== 'size') {
           if (enabled) rules.set(name, editRule(ruleList, name, mode));
           else {
@@ -340,7 +349,10 @@ function renderOperation() {
         }
         invalidate();
       }, reason);
+      if (!available.length) picker.append(element('p', 'No matching columns. Check a column in Find products or show all export columns.'));
     }
+    refreshEditColumns = showColumns;
+    allColumns.onchange = showColumns;
     query.oninput = showColumns;
     showColumns();
     if (mode === 'size') {
@@ -450,8 +462,8 @@ function buildSizes(config, push) {
     const skuKey = sku.toLowerCase(), barcodeKey = barcode.toLowerCase();
     if (!size || !sku || !barcode || /[;\r\n]/.test(size)) throw new Error('Every new row needs one size, a SKU and a barcode.');
     if (usedSkus.has(skuKey) || usedBarcodes.has(barcodeKey)) throw new Error('SKU or barcode already exists in this export or batch for ' + sku + '.');
-    const sizeOptions = optionColumns.filter(([name]) => /^size$/i.test(row[name]?.trim() || ''));
-    if (sizeOptions.length !== 1) throw new Error('Template variant ' + template + ' must have one option named Size.');
+    const sizeOptions = optionColumns.filter(([name]) => /^(?:shoe )?size$/i.test(row[name]?.trim() || ''));
+    if (sizeOptions.length !== 1) throw new Error('Template variant ' + template + ' must have one option named Size or Shoe Size.');
     for (const [name, option] of optionColumns) {
       if (Boolean(row[name]?.trim()) !== Boolean(row[option]?.trim())) throw new Error('Template variant ' + template + ' is missing an option name or value.');
     }
@@ -497,6 +509,7 @@ function proposedValue(rule, record, before) {
 function validateField(column, value, occupied) {
   if (!value.trim() || value.trim() === '[IGNORE]') throw new Error('Enter a nonblank value for ' + column + '.');
   if (isMetafield(column)) return validateMetafield(column, value);
+  if (isOption(column) && /[;\r\n]/.test(value)) throw new Error(column + ' requires a single option name or value.');
   if (column === 'Handle' && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)) {
     throw new Error('Handles need lowercase letters, numbers and single hyphens: ' + value + '.');
   }
@@ -519,6 +532,47 @@ function validateField(column, value, occupied) {
   }
 }
 
+function variantOptionNames(product) {
+  return Object.fromEntries(optionColumns.map(([name]) => [
+    name, [...product.variants.values()].find(row => row[name]?.trim())?.[name] || ''
+  ]));
+}
+
+function prepareOptionRows(records, results, optionNames) {
+  const updates = new Map(results.map(result => [result.record.id, result]));
+  const affected = new Set(results.filter(result => result.changes.some(([, column]) => isOption(column)))
+    .map(result => result.record.product.id));
+  const perProduct = new Map();
+  for (const record of records) {
+    const { product, fields } = record;
+    const result = updates.get(record.id);
+    if (!affected.has(product.id) && !result) continue;
+    const defaults = optionNames.get(product.id);
+    const options = Object.fromEntries(optionColumns.flat().map(column => [
+      column, (result?.fields[column] ?? (fields[column] || defaults[column] || '')).trim()
+    ]));
+    if (result) Object.assign(result.fields, options);
+    if (!affected.has(product.id)) continue;
+    if (!perProduct.has(product.id)) perProduct.set(product.id, { names: null, combinations: new Set() });
+    const state = perProduct.get(product.id);
+    const names = optionColumns.map(([name]) => options[name]);
+    const values = optionColumns.map(([, value]) => options[value].toLowerCase());
+    if (names.some((name, index) => Boolean(name) !== Boolean(values[index]))) {
+      throw new Error('Each option needs both a name and a value for ' + (product.handle || product.id) + '.');
+    }
+    const signature = JSON.stringify(names);
+    if (state.names !== null && state.names !== signature) {
+      throw new Error('Option names must match across every variant of ' + (product.handle || product.id) + '. Apply the rename to all its variants.');
+    }
+    state.names = signature;
+    const combination = JSON.stringify(values);
+    if (state.combinations.has(combination)) {
+      throw new Error('These option edits would create duplicate variants for ' + (product.handle || product.id) + '.');
+    }
+    state.combinations.add(combination);
+  }
+}
+
 function buildEdits(products, config, push) {
   const { rules, mode } = config;
   if (!rules.length) throw new Error('Check at least one column to edit.');
@@ -532,6 +586,8 @@ function buildEdits(products, config, push) {
   if (!variants) for (const { id, product } of records) {
     if (product.handle) recordKeys.set(product.handle.toLowerCase(), id);
   }
+  const editingOptions = rules.some(rule => isOption(rule.column));
+  const optionNames = editingOptions ? new Map(products.map(product => [product.id, variantOptionNames(product)])) : null;
   const occupied = new Map();
   for (const rule of rules) {
     if (rule.action === 'find' && !rule.value) throw new Error('Enter the text to find in ' + rule.column + '.');
@@ -560,7 +616,8 @@ function buildEdits(products, config, push) {
     const label = variants ? description + ' · ' + record.id : description;
     for (const rule of rules) {
       const { column } = rule;
-      const before = record.fields[column] || (column === 'Handle' ? record.product.handle : '');
+      const before = record.fields[column] || optionNames?.get(record.product.id)?.[column] ||
+        (column === 'Handle' ? record.product.handle : '');
       if (mode === 'fill' && before.trim() && column !== 'Tags') continue;
       let after = proposedValue(rule, record, before);
       if (after === undefined) continue;
@@ -598,6 +655,10 @@ function buildEdits(products, config, push) {
       if (rule.action === 'clear') destructive = true;
     }
     if (changes.length) results.push({ record, fields, changes });
+  }
+  if ([...required].some(isOption)) {
+    prepareOptionRows(records, results, optionNames);
+    for (const column of optionColumns.flat()) required.add(column);
   }
   for (const { record, fields, changes } of results) {
     for (const column of required) {
@@ -685,6 +746,7 @@ function download(test) {
 function resetBatch() {
   uploadVersion++;
   catalog = null;
+  refreshEditColumns = null;
   searchColumns.clear();
   get('search-columns').replaceChildren();
   get('search-count').textContent = '';
