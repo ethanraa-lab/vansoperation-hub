@@ -51,7 +51,7 @@
       <h2 id="result-heading">Duplicate groups</h2>
       <div class="controls">
         <label>Show <select id="filter"><option value="">All checks</option></select></label>
-        <button class="btn" id="download" disabled>Download Excel report</button>
+
       </div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Duplicate groups">
         <table>
@@ -64,12 +64,12 @@
         <p class="muted">Select only the duplicates you intend to remove. Use an export with all variants for the affected products. Review the selected IDs and run a Matrixify dry run before importing into the same store.</p>
         <p id="delete-status" role="status"></p>
         <ul id="delete-preview" aria-label="Selected record IDs"></ul>
-        <button type="button" class="btn" id="export-delete" disabled>Export delete file (.xlsx)</button>
+        <button type="button" class="btn" id="export-delete" disabled>Export Delete Duplicate</button>
       </div>
     </section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="shell.js?v=sidebar-glass-1"></script>
-  <script src="duplicates.js?v=delete-review-1"></script>
+  <script src="duplicates.js?v=delete-review-2"></script>
 </body>
 </html>
