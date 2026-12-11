@@ -194,15 +194,45 @@ function initProductReview() {
       key.append(item);
     }
     const statusView = get("status-view");
+    const tooltip = element("div", undefined, "review-status-tooltip");
+    tooltip.hidden = true;
+    const tooltipLabel = element("strong");
+    const tooltipValue = element("span");
+    tooltip.append(tooltipLabel, tooltipValue);
+
+    function bindStatusTooltip(mark, label, items) {
+      const count = items.length;
+      const percentage = products.length ? count * 100 / products.length : 0;
+      const summary = number(count) + (count === 1 ? " product" : " products") + " · " + percentage.toFixed(1) + "%";
+      function position(event) {
+        const bounds = graphic.getBoundingClientRect();
+        const x = Math.max(0, Math.min(event.clientX - bounds.left + 12, bounds.width - tooltip.offsetWidth));
+        const y = event.clientY - bounds.top;
+        tooltip.style.left = x + "px";
+        tooltip.style.top = (y >= tooltip.offsetHeight + 8 ? y - tooltip.offsetHeight - 8 : y + 12) + "px";
+      }
+      mark.addEventListener("pointerenter", event => {
+        tooltipLabel.textContent = label;
+        tooltipValue.textContent = summary;
+        tooltip.hidden = false;
+        position(event);
+      });
+      mark.addEventListener("pointermove", position);
+      mark.addEventListener("pointerleave", () => { tooltip.hidden = true; });
+    }
+
     function drawStatus() {
-      graphic.replaceChildren();
+      tooltip.hidden = true;
+      graphic.replaceChildren(tooltip);
       if (statusView?.value === "columns") {
         const columns = element("div", undefined, "review-status-columns");
         const max = Math.max(1, ...groups.map(group => group.items.length));
-        for (const {items} of groups) {
+        for (const {label, color, items} of groups) {
           const track = element("span", undefined, "review-status-column");
           const fill = element("span");
           fill.style.height = items.length * 100 / max + "%";
+          fill.style.backgroundColor = color;
+          bindStatusTooltip(track, label, items);
           track.append(fill);
           columns.append(track);
         }
@@ -216,7 +246,7 @@ function initProductReview() {
       const slices = groups.filter(group => group.items.length);
       const segments = slices.length ? slices : [{items: [], color: "#e8edf5"}];
       let offset = 0;
-      for (const {items, color} of segments) {
+      for (const {label, items, color} of segments) {
         const share = slices.length ? items.length * 100 / products.length : 100;
         const arc = document.createElementNS(ns, "circle");
         for (const [name, value] of Object.entries({
@@ -229,6 +259,7 @@ function initProductReview() {
           arc.setAttribute("stroke-dasharray", (share - gap - 2 * cap) + " 100");
           arc.setAttribute("stroke-dashoffset", -(offset + gap / 2 + cap));
         }
+        if (label) bindStatusTooltip(arc, label, items);
         svg.append(arc);
         offset += share;
       }
