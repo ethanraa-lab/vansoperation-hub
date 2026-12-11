@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matrixify Editor · Dotcom Tools Hub</title>
+  <link rel="stylesheet" href="shared.css">
+  <link rel="stylesheet" href="matrixify-editor.css">
+</head>
+<body data-page="matrixify-editor">
+  <aside id="side"></aside>
+  <main class="editor">
+    <header class="editor-heading">
+      <div><h1>Matrixify Editor</h1><p>Prepare a focused Products import from a current Matrixify export of the destination store.</p></div>
+      <button type="button" id="editor-reset">New batch</button>
+    </header>
+    <section class="editor-panel">
+      <label for="editor-file">Matrixify Products export</label>
+      <input id="editor-file" type="file" accept=".xlsx,.xls,.csv">
+      <p id="editor-file-status" role="status">Choose a workbook or Products CSV. Files are processed in your browser.</p>
+    </section>
+    <form id="editor-form">
+      <fieldset id="editor-settings" disabled>
+        <section class="editor-panel editor-controls">
+          <label>Operation<select id="editor-mode">
+            <option value="title">Change title</option><option value="handle">Change handle</option>
+            <option value="metafields">Edit metafields</option><option value="size">Add size</option>
+            <option value="delete">Delete or archive products</option>
+          </select></label>
+          <label>Find products<input id="editor-search" type="search" placeholder="ID, handle or title"></label>
+          <label>Filter by status<select id="editor-status"><option value="">All statuses</option></select></label>
+        </section>
+        <section class="editor-panel">
+          <div class="editor-row">
+            <h2>Products</h2><span id="editor-selection" role="status"></span>
+            <button type="button" id="editor-select">Select filtered</button>
+            <button type="button" id="editor-unselect">Clear selection</button>
+          </div>
+          <div id="editor-products" class="editor-scroll"></div>
+          <div id="editor-pages" class="editor-row">
+            <button id="editor-prev" type="button">Previous</button><span id="editor-page"></span>
+            <button id="editor-next" type="button">Next</button>
+          </div>
+        </section>
+        <section class="editor-panel" id="editor-operation"></section>
+        <button class="editor-primary" type="submit">Preview import</button>
+      </fieldset>
+    </form>
+    <p class="editor-error" id="editor-error" role="alert" hidden></p>
+    <section id="editor-preview" class="editor-panel" hidden>
+      <h2>Import preview</h2>
+      <p id="editor-summary" role="status"></p>
+      <details><summary>Columns omitted from the import</summary><p id="editor-omitted"></p></details>
+      <h3>Review changes</h3><div id="editor-changes" class="editor-scroll"></div>
+      <h3>Exact Products worksheet</h3><div id="editor-output" class="editor-scroll"></div>
+      <div class="editor-row"><button type="button" id="editor-preview-prev">Previous</button><span id="editor-preview-page"></span><button type="button" id="editor-preview-next">Next</button></div>
+      <p>Keep a fresh backup of the destination catalog. Run the test workbook in Matrixify Dry Run before importing.</p>
+      <label id="editor-confirm-label" hidden>Confirm the operation by typing <strong id="editor-confirm-word"></strong>
+        <input id="editor-confirm" autocomplete="off">
+      </label>
+      <div class="editor-row">
+        <button type="button" id="editor-test">Export test workbook</button>
+        <button type="button" class="editor-primary" id="editor-export">Export Excel</button>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script src="shell.js?v=matrixify-editor-1"></script>
+  <script type="module" src="matrixify-editor.js"></script>
+</body>
+</html>
