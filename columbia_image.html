@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Columbia Image Workbench · Dotcom Tools Hub</title>
+<link rel="stylesheet" href="./shared.css?v=sidebar-glass-1">
+<style>.columbia-workbench{
+  --paper: #f5f2eb;
+  --ink: #202720;
+  --gold: #b78437;
+  --border:#dcded3;
+}
+.columbia-workbench *{
+  box-sizing:border-box;
+}
+.columbia-workbench{
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:14px Arial,sans-serif;
+}
+.columbia-workbench button, .columbia-workbench .upload{
+  cursor:pointer;
+}
+.columbia-workbench button{
+  font: inherit;
+  border: 1px solid #ccd0c4;
+  background: transparent;
+  border-radius: 5px;
+  padding: 12px 16px;
+  color:inherit;
+}
+.columbia-workbench button:hover{
+  background:#f6b26b;
+}
+.columbia-workbench button:disabled{
+  opacity: .45;
+  cursor:wait;
+}
+.columbia-workbench .primary{
+  background: var(--ink);
+  color: #fff;
+  border-color:var(--ink);
+}
+.columbia-workbench .primary:hover{
+  background:#394335;
+}
+.columbia-workbench header{
+  height: 90px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding:0 5%;
+}
+.columbia-workbench .brand{
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing:-.8px;
+}
+.columbia-workbench .brand small{
+  display: block;
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-top:4px;
+}
+.columbia-workbench .mark{
+  background: var(--ink);
+  color: var(--paper);
+  font: 24px Georgia;
+  padding:10px;
+}
+.columbia-workbench .local{
+  margin-left: auto;
+  color: #64735c;
+  font-size:12px;
+}
+.columbia-workbench{
+  max-width: 1600px;
+  margin: auto;
+  padding:0 5%;
+}
+.columbia-workbench .intro{
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding:46px 0 36px;
+}
+.columbia-workbench .eyebrow{
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color:#717964;
+}
+.columbia-workbench h1{
+  font: 50px/1.05 Georgia;
+  margin:16px 0;
+}
+.columbia-workbench h1 em{
+  color: #92713e;
+  font-weight:400;
+}
+.columbia-workbench .intro p:last-child{
+  color:#747b70;
+}
+.columbia-workbench .edition{
+  text-align: right;
+  font-size: 11px;
+  line-height: 2;
+  letter-spacing:1px;
+}
+.columbia-workbench .edition span{
+  color: #7b8175;
+  font-size:10px;
+}
+.columbia-workbench .layout{
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 36px;
+  border-top: 1px solid var(--border);
+  padding-top:30px;
+}
+.columbia-workbench aside{
+  border-right: 1px solid var(--border);
+  padding-right:28px;
+}
+.columbia-workbench h2{
+  font-size: 19px;
+  font-weight: 500;
+  margin:15px 0 22px;
+}
+.columbia-workbench label{
+  display: block;
+  font-size: 12px;
+  margin:20px 0 10px;
+}
+.columbia-workbench textarea{
+  width: 100%;
+  height: 126px;
+  resize: vertical;
+  background: #fffdf8;
+  border: 1px solid #d1d5c7;
+  border-radius: 5px;
+  padding: 14px;
+  font:14px/1.7 monospace;
+}
+.columbia-workbench #find{
+  width: 100%;
+  margin-top:10px;
+}
+.columbia-workbench .or{
+  text-align: center;
+  margin: 23px 0;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color:#8c9186;
+}
+.columbia-workbench .upload{
+  text-align: center;
+  border: 1px dashed #9ca68e;
+  padding: 21px 5px;
+  border-radius: 5px;
+  font-size:14px;
+}
+.columbia-workbench .upload small{
+  display: block;
+  font-size: 10px;
+  color: #78816f;
+  margin-top:9px;
+}
+.columbia-workbench .hint{
+  font-size: 11px;
+  line-height: 1.7;
+  color:#7b8273;
+}
+.columbia-workbench #sample{
+  font-size: 11px;
+  width: 100%;
+  margin:12px 0;
+}
+.columbia-workbench .note{
+  margin-top: 24px;
+  padding: 18px;
+  background: #e8ebdf;
+  font-size: 12px;
+  line-height:1.6;
+}
+.columbia-workbench .note p{
+  margin-bottom: 0;
+  color:#727a67;
+}
+.columbia-workbench .toolbar{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap:15px;
+}
+.columbia-workbench .toolbar h2{
+  margin:10px 0;
+}
+.columbia-workbench .toolbar button{
+  font-size:12px;
+}
+.columbia-workbench #count{
+  font-size: 11px;
+  background: #e4e8dc;
+  padding: 4px 8px;
+  border-radius: 20px;
+  margin-left:6px;
+}
+.columbia-workbench #status{
+  font-size: 12px;
+  color: #78806f;
+  line-height:1.6;
+}
+.columbia-workbench #empty{
+  min-height: 350px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border: 1px dashed var(--border);
+  margin-top: 24px;
+  color:#89917e;
+}
+.columbia-workbench #empty span{
+  font:50px Georgia;
+}
+.columbia-workbench #empty p{
+  line-height: 1.8;
+  font-size:12px;
+}
+.columbia-workbench .product{
+  margin: 25px 0;
+  background: #fffdf8;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow:hidden;
+}
+.columbia-workbench .producthead{
+  padding: 18px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content:space-between;
+}
+.columbia-workbench .producthead b{
+  font-size:15px;
+}
+.columbia-workbench .producthead input{
+  display: block;
+  border: 0;
+  border-bottom: 1px solid #ddd;
+  background: transparent;
+  padding: 8px 0;
+  color: #7b806f;
+  width:240px;
+}
+.columbia-workbench .producthead a{
+  font-size: 11px;
+  color:#64735c;
+}
+.columbia-workbench .gallery{
+  padding: 15px;
+  background: #232923;
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(155px,1fr));
+  gap:12px;
+}
+.columbia-workbench .photo{
+  background: #343a32;
+  border: 1px solid #535a4c;
+  border-radius: 4px;
+  overflow:hidden;
+}
+.columbia-workbench .photo img{
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #f6f2ea;
+  display:block;
+}
+.columbia-workbench .photofoot{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  color: #dce2d3;
+  font-size:10px;
+}
+.columbia-workbench .photofoot button{
+  padding: 4px 7px;
+  color: #eee;
+  border-color: #606857;
+  font-size:12px;
+}
+.columbia-workbench .photo--hero{
+  border-color:#c39851;
+}
+.columbia-workbench .message{
+  padding: 20px;
+  color: #8d6b3e;
+  font-size:12px;
+}
+.columbia-workbench footer{
+  display: flex;
+  justify-content: space-between;
+  padding: 30px 0;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color:#929786;
+}
+.columbia-workbench dialog{
+  width: 90%;
+  max-width: 1200px;
+  background: var(--paper);
+  border: 0;
+  border-radius: 8px;
+  padding:28px;
+}
+.columbia-workbench dialog::backdrop{
+  background:#172015aa;
+}
+.columbia-workbench .tablewrap{
+  overflow: auto;
+  max-height:65vh;
+}
+.columbia-workbench table{
+  border-collapse: collapse;
+  font-size: 12px;
+  width:100%;
+}
+.columbia-workbench td, .columbia-workbench th{
+  text-align: left;
+  padding: 12px;
+  border: 1px solid #d8ddcf;
+  max-width: 340px;
+  overflow-wrap:anywhere;
+}
+.columbia-workbench th{
+  background:#e5e9dd;
+}
+@media(max-width:950px) {
+  .columbia-workbench .layout{
+    grid-template-columns:1fr;
+  }
+  .columbia-workbench aside{
+    border: 0;
+    padding:0;
+  }
+  .columbia-workbench .edition{
+    display:none;
+  }
+  .columbia-workbench .toolbar{
+    flex-wrap:wrap;
+  }
+  .columbia-workbench h1{
+    font-size:38px;
+  }
+  .columbia-workbench .local{
+    display:none;
+  }
+  .columbia-workbench header{
+    justify-content:space-between;
+  }
+  .columbia-workbench .gallery{
+    grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+  }
+}
+
+.columbia-workbench{
+  --paper: #f7f0e3;
+  --ink: #211c16;
+  --gold: #a76a25;
+  --border:#d9cbb6;
+}
+.columbia-workbench header{
+  background: #201c16;
+  color: #f8eedb;
+  border-bottom:3px solid #be8b47;
+}
+.columbia-workbench header button{
+  border-color: #a78150;
+  color:#fff2dc;
+}
+.columbia-workbench header button:hover{
+  background:#463321;
+}
+.columbia-workbench header .local{
+  color:#ddc6a4;
+}
+.columbia-workbench .mark{
+  background: #ce9a56;
+  color:#211c16;
+}
+.columbia-workbench .intro{
+  padding: 42px 30px;
+  margin: 20px 0 0;
+  background: linear-gradient(115deg,#201c16,#3e3021 75%,#614327);
+  color: #fff2dc;
+  border-radius:7px 7px 0 0;
+}
+.columbia-workbench .intro .eyebrow, .columbia-workbench .intro p:last-child, .columbia-workbench .edition span{
+  color:#e7cfab;
+}
+.columbia-workbench h1 em{
+  color:#edb96f;
+}
+.columbia-workbench .primary{
+  background:#30271e;
+}
+.columbia-workbench .primary:hover{
+  background:#53402b;
+}
+.columbia-workbench .gallery{
+  background:#201c16;
+}
+.columbia-workbench .regions{
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  font-size:12px;
+}
+.columbia-workbench .regions summary{
+  cursor: pointer;
+  font-weight:bold;
+}
+.columbia-workbench .regions p{
+  line-height:1.6;
+}
+.columbia-workbench .regions a{
+  color:#745020;
+}
+.columbia-workbench .regions input{
+  width: min(100%,480px);
+  padding: 10px;
+  border: 1px solid var(--border);
+  margin:6px 6px 6px 0;
+}
+.columbia-workbench{
+  --paper: #f5f2ea;
+  --ink: #211e18;
+  --wheat: #e3ae66;
+  --border: #d6cdbd;
+  --shadow: 0 8px 28px #40301a0b;
+}
+.columbia-workbench{
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+}
+.columbia-workbench header{
+  height: 76px;
+  padding-inline: 4vw;
+  border-bottom: 1px solid #796044;
+}
+.columbia-workbench header .brand small{
+  margin-top: 5px;
+  letter-spacing: .24em;
+}
+.columbia-workbench{
+  padding-inline: 4vw;
+}
+.columbia-workbench .intro{
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 22px;
+  padding: 28px clamp(22px,3vw,46px);
+  border-radius: 12px;
+  background: linear-gradient(100deg,#26231d 20%,#493723 76%,#664c2f);
+}
+.columbia-workbench .intro::after{
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 38%;
+  z-index: -1;
+  background: none center 54% / cover no-repeat;
+  mix-blend-mode: luminosity;
+  opacity: .48;
+  mask-image: linear-gradient(to right,transparent,#000 45%);
+}
+.columbia-workbench .intro h1{
+  font: 650 clamp(29px,3.1vw,48px)/1.05 Georgia,serif;
+  letter-spacing: -.04em;
+  margin: 0;
+}
+.columbia-workbench .intro h1 em{
+  font-weight: 400;
+}
+.columbia-workbench .intro .eyebrow, .columbia-workbench .edition{
+  display: none;
+}
+.columbia-workbench .intro p:last-child{
+  max-width: 65%;
+  margin: 12px 0 0;
+  line-height: 1.6;
+}
+.columbia-workbench .layout{
+  grid-template-columns: minmax(245px,290px) minmax(0,1fr);
+  gap: 22px;
+  border: 0;
+  padding-top: 22px;
+  align-items: start;
+}
+.columbia-workbench aside, .columbia-workbench .workspace{
+  background: #fffcf6;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.columbia-workbench aside, .columbia-workbench .workspace{
+  padding: 22px;
+  min-width: 0;
+}
+.columbia-workbench aside .eyebrow, .columbia-workbench .toolbar .eyebrow{
+  color: #786447;
+  font-size: 10px;
+  letter-spacing: .15em;
+}
+.columbia-workbench h2{
+  font-weight: 620;
+  letter-spacing: -.035em;
+}
+.columbia-workbench button, .columbia-workbench .upload{
+  font-weight: 600;
+  border-radius: 7px;
+  transition: background-color .15s,border-color .15s,box-shadow .15s;
+}
+.columbia-workbench button{
+  background: #fffcf6;
+  border-color: #cbbfae;
+}
+.columbia-workbench button:hover:enabled, .columbia-workbench .upload:hover{
+  background: #f4e8d6;
+  border-color: #9b7951;
+}
+.columbia-workbench button:active:enabled{
+  transform: translateY(1px);
+}
+.columbia-workbench button:focus-visible, .columbia-workbench .upload:focus-visible, .columbia-workbench textarea:focus-visible, .columbia-workbench input:focus-visible, .columbia-workbench summary:focus-visible{
+  outline: 3px solid #b87624;
+  outline-offset: 3px;
+}
+.columbia-workbench button:disabled{
+  opacity: .5;
+  cursor: default;
+}
+.columbia-workbench .primary, .columbia-workbench #find, .columbia-workbench #export{
+  color: #231b10;
+  background: var(--wheat);
+  border-color: #c89450;
+  box-shadow: 0 2px 4px #49341b12;
+}
+.columbia-workbench .primary:hover:enabled, .columbia-workbench #find:hover:enabled, .columbia-workbench #export:hover:enabled{
+  background: #efbd7b;
+}
+.columbia-workbench header button{
+  background: transparent;
+}
+.columbia-workbench header button:hover:enabled{
+  background: #493a28;
+}
+.columbia-workbench .upload{
+  padding: 18px 8px;
+  border-color: #bca98c;
+  background: #fbf5eb;
+}
+.columbia-workbench textarea{
+  border-color: #cfc3af;
+  background: white;
+}
+.columbia-workbench .note{
+  background: #f3ede1;
+  border-left: 3px solid #b78648;
+  border-radius: 5px;
+}
+.columbia-workbench #empty{
+  min-height: 270px;
+  border-radius: 8px;
+  background: #f8f5ee;
+}
+.columbia-workbench .product{
+  border-radius: 9px;
+}
+.columbia-workbench .gallery{
+  padding: 16px;
+  gap: 18px;
+  background: #e5dac7;
+  grid-template-columns: repeat(auto-fill, minmax(min(175px, 100%), 1fr));
+}
+.columbia-workbench .photo{
+  background: #faf5eb;
+  border-color: #c5b79e;
+  border-radius: 7px;
+}
+.columbia-workbench .photo.photo--hero{
+  border-color: #946326;
+}
+.columbia-workbench .photofoot{
+  color: #413a30;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 6px;
+}
+.columbia-workbench .photofoot span{
+  font-weight: 700;
+  letter-spacing: .035em;
+}
+.columbia-workbench .photo--hero .photofoot span{
+  color: #785018;
+}
+.columbia-workbench .photofoot button{
+  min-width: 30px;
+  min-height: 30px;
+  background: #fffaf1;
+  color: #413a30;
+  border-color: #ac9d84;
+}
+.columbia-workbench .photofoot button:hover:enabled{
+  background: #64563e;
+  color: white;
+}
+.columbia-workbench .product button[data-remove]{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #d90010;
+  border-radius: 9px;
+  background: #c11b17;
+  color: #fff;
+  font-weight: 500;
+}
+
+.columbia-workbench .product button[data-remove]:hover:enabled{
+  background: #901c13;
+  border-color: #901c13;
+}
+
+.columbia-workbench .product button[data-remove]:focus-visible{
+  outline: 3px solid #901c13;
+  outline-offset: 3px;
+}
+
+.columbia-workbench .photofoot button[data-delete]:hover{
+  background: #78473b;
+}
+.columbia-workbench .tablewrap{
+  border-radius: 6px;
+}
+.columbia-workbench dialog{
+  box-shadow: 0 20px 80px #16130c50;
+}
+@media(min-width:951px) and (min-height:600px) {
+  .columbia-workbench aside{
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+@media(max-width:950px) {
+  .columbia-workbench .layout{
+    grid-template-columns: 1fr;
+  }
+}
+@media(max-width:560px) {
+  .columbia-workbench{
+    padding-inline: 12px;
+  }
+  .columbia-workbench header{
+    gap: 8px;
+  }
+  .columbia-workbench header .brand img{
+    max-width: 145px;
+    height: auto;
+  }
+  .columbia-workbench aside, .columbia-workbench .workspace{
+    padding: 16px;
+  }
+  .columbia-workbench .intro{
+    padding: 22px 16px;
+  }
+  .columbia-workbench .intro::after{
+    width: 35%;
+    opacity: .32;
+  }
+  .columbia-workbench .toolbar, .columbia-workbench .producthead{
+    flex-wrap: wrap;
+  }
+  .columbia-workbench .producthead input{
+    max-width: 100%;
+    width: 180px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .columbia-workbench button, .columbia-workbench .upload{
+    transition: none;
+  }
+}
+
+
+.columbia-workbench .producthead .product-meta, .columbia-workbench .product-meta label, .columbia-workbench .product-tools{
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.columbia-workbench .product-meta label{
+  font-size: 12px;
+  color: #62513e;
+}
+.columbia-workbench .product-meta input{
+  max-width: 100%;
+  border: 1px solid #d7c8ae;
+  border-radius: 6px;
+  padding: 7px 10px;
+}
+.columbia-workbench .view-count{
+  border-radius: 14px;
+  background: #eee5d4;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+.columbia-workbench .product .gallery{
+  background: #f7f3eb;
+}
+.columbia-workbench .photo{
+  position: relative;
+}
+.columbia-workbench .photo img{
+  box-sizing: border-box;
+  padding: 12px;
+  background: #0d031b;
+}
+.columbia-workbench .view-badge{
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #354938;
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  pointer-events: none;
+}
+.columbia-workbench .photo--hero .view-badge{
+  background: #85551e;
+}
+.columbia-workbench .photofoot{
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+}
+.columbia-workbench .photofoot small{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #665742;
+  font-size: 11px;
+}
+.columbia-workbench .view-actions{
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+}
+.columbia-workbench .product-tools{
+  padding: 12px 16px;
+  justify-content: space-between;
+}
+.columbia-workbench .product-tools .regions{
+  flex: 1 1 230px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+
+.columbia-workbench .producthead .product-meta label, .columbia-workbench .producthead .product-meta input{
+  color: #171717;
+  font-weight: 700;
+}
+
+.columbia-workbench { min-width: 0; width: 100%; margin: 0 auto; padding: 28px clamp(16px, 3vw, 42px) 24px; background: transparent; }
+.columbia-workbench .columbia-heading { display: flex; align-items: center; gap: 16px; height: auto; padding: 0 0 14px; border-bottom: 1px solid var(--line, #ddd); background: transparent; color: var(--text, #17243b); }
+.columbia-workbench .columbia-heading img { width: clamp(100px, 13vw, 155px); height: auto; filter: brightness(0) saturate(100%) invert(47%) sepia(48%) saturate(1031%) hue-rotate(357deg) brightness(91%) contrast(92%); }
+.columbia-workbench .columbia-heading h1 { font: 800 16px/1.2 var(--sans, Arial, sans-serif); margin: 0; }
+.columbia-workbench .columbia-heading p { margin: 4px 0 0; font-size: 12px; }
+.columbia-workbench #dialog .tablewrap {
+  border: 1px solid #d8ddcf;
+  border-radius: 12px;
+  background-color: #fff;
+}
+.columbia-workbench #dialog #table td { background-color: #fff; }
+.columbia-workbench #dialog #table th:nth-child(1) { background-color: #e0eddf; }
+.columbia-workbench #dialog #table th:nth-child(2) { background-color: #e1ecf9; }
+.columbia-workbench #dialog #table th:nth-child(3) { background-color: #f8edce; }
+.columbia-workbench #dialog #table th:nth-child(4) { background-color: #ece4f5; }
+.columbia-workbench #dialog #table th:nth-child(5) { background-color: #f7e3dc; }
+
+.columbia-workbench .columbia-wordmark{font-size:28px;color:#155581;font-weight:800}
+.columbia-workbench .primary,.columbia-workbench #find,.columbia-workbench #export{background:#185780;color:#fff;border-color:#185780}
+.columbia-workbench .primary:hover:enabled,.columbia-workbench #find:hover:enabled,.columbia-workbench #export:hover:enabled{background:#123f60;color:#fff}
+.columbia-workbench .workspace,.columbia-workbench .layout>aside,.columbia-workbench .product{background:#fff;border-color:#d7e4ee}
+.columbia-workbench .product .gallery{align-items:start}
+</style>
+</head>
+<body data-page="columbia-images">
+<aside id="side"></aside>
+<main class="columbia-workbench">
+  <header class="columbia-heading">
+    <strong class="columbia-wordmark">Columbia</strong>
+    <div><h1>Image Workbench</h1><p>Find and arrange Columbia product images by style and colour.</p></div>
+  </header>
+      <div class="layout">
+        <aside>
+          <p class="eyebrow">01 — ADD YOUR PRODUCTS</p>
+          <h2>Start with a style code.</h2>
+          <label for="codes">Style and colour codes</label>
+          <textarea id="codes" placeholder="1533891_012&#10;7-digit style + 3-digit colour"></textarea>
+          <button id="find" class="primary">Find official images ↗</button>
+          <div class="or">OR IMPORT A FILE</div>
+          <label class="upload" for="file">↑ Upload Excel / CSV<small>Handle + Item Code · .xlsx, .xls, .csv</small></label>
+          <input hidden id="file" type="file" accept=".xlsx,.xls,.csv">
+          <p class="hint">Imported handles stay exactly as supplied. Pasted codes use their lowercase code as the handle.</p>
+          <button id="sample">Try sample · 1533891_012</button>
+          <div style="display:grid;gap:8px;margin-top:10px">
+            <button id="preview">Preview Export</button>
+            <button id="export-file" class="primary">Export Excel</button>
+          </div>
+          <div class="note">
+            <b>Your workspace, remembered.</b>
+            <p>Edits save in this browser. Export before switching devices or clearing browser data.</p>
+          </div>
+        </aside>
+        <section class="workspace">
+          <div class="toolbar">
+            <div>
+              <p class="eyebrow">02 — CURATE YOUR IMAGES</p>
+              <h2>Batch workspace <span id="count">0</span></h2>
+            </div>
+            <div>
+              <button id="new">＋ New batch</button>
+              <button id="export" class="primary">Export Excel ↓</button>
+            </div>
+          </div>
+          <p id="status" role="status">Ready when you are. Add codes or try the sample.</p>
+          <div id="products"></div>
+          <div id="empty">
+            <span>↗</span>
+            <h2>A clear view starts here.</h2>
+            <p>Your product images will appear in this space.<br>Drag to reorder. The first photo becomes the hero.</p>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <span>OFFICIAL COLUMBIA IMAGE SOURCES</span>
+        <span id="saved">Workspace ready</span>
+      </footer>
+    
+    <dialog id="dialog">
+      <div class="toolbar">
+        <h2>Export preview</h2>
+        <button id="close">Close ×</button>
+      </div>
+      <p>One row per image. Positions and alt text follow your current order.</p>
+      <div class="tablewrap">
+        <table id="table"></table>
+      </div>
+    </dialog>
+  
+</main>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="./shell.js?v=columbia-workbench-6"></script>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id),
+  KEY = 'columbia-workbench-v1',
+  HEAD = ['Handle', 'Item Code', 'Image Position', 'Image Src', 'Image Alt Text'];
+const validCode = /^\d{7}_\d{3}$/;
+function normalizeCode(value) {
+  const match = String(value ?? '').trim().match(/^(\d{7})[ _-]?(\d{3})$/);
+  return match ? match[1] + '_' + match[2] : '';
+}
+const media = 'https://media.columbia.com/i/columbia/';
+const scene = 'https://columbia.scene7.com/is/image/ColumbiaSportswear2/';
+function officialImage(value) {
+  try {
+    const url = new URL(value);
+    return (url.href.startsWith(media) || url.href.startsWith(scene)) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+let products = [], busy = false, drag = null;
+try {
+  const data = JSON.parse(localStorage.getItem(KEY) || '[]');
+  if (Array.isArray(data)) products = data.filter(p => validCode.test(p.code) &&
+    typeof p.handle === 'string' && Array.isArray(p.images)).map(p => ({
+      ...p, source: undefined,
+      images: p.images.filter(i => officialImage(i?.url)).map(i => ({url: i.url}))
+    }));
+} catch {}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+})[c]);
+const verifiedNames = { '1533891_012': "Men’s Watertight II Rain Jacket" };
+
+function setProductName(product, name) {
+  product.name = name.trim();
+  if (!product.autoHandle) return;
+  const slug = product.name.normalize('NFKD').replace(/\p{M}/gu, '')
+    .toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '');
+  product.handle = [slug, product.code.toLowerCase()].filter(Boolean).join('-');
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(products));
+    $('saved').textContent = 'Saved in this browser · ' + new Date().toLocaleTimeString();
+  } catch {
+    $('saved').textContent = 'Browser storage unavailable — export your work.';
+  }
+}
+function rows() {
+  return products.flatMap(p => p.images.map((im, i) => [p.handle, p.code, i + 1, im.url, `${p.code}- ${i === 0 ? 'hero view' : 'Alt ' + i}`]));
+}
+function regionalControls(product, index) {
+  const [style, colour] = product.code.split('_');
+  return `<details class="regions"><summary>Add official image URLs</summary>
+    <p><a href="https://www.columbia.com/search?q=${style}" target="_blank" rel="noopener">Find style ${style} on Columbia ↗</a> · Colour ${colour}</p>
+    <label for="region-${index}">Columbia image URLs, one per line</label>
+    <textarea id="region-${index}" placeholder="https://media.columbia.com/i/columbia/…"></textarea>
+    <button data-add-urls="${index}">Add images</button>
+    <p role="status">${esc(product.regionalMessage || '')}</p></details>`;
+}
+function render() {
+  $('count').textContent = products.length;
+  $('empty').hidden = !!products.length;
+  $('empty').style.display = products.length ? 'none' : 'grid';
+  $('products').innerHTML = products.map((p, pi) => `
+    <article class="product">
+      <div class="producthead">
+        <div class="product-meta">
+          <b>${esc(p.code)}</b>
+          <span class="view-count">${p.images.length} ${p.images.length === 1 ? 'view' : 'views'}</span>
+          <label>Product name <input data-name="${pi}" value="${esc(p.name ?? verifiedNames[p.code] ?? '')}" placeholder="Name unavailable · enter manually"></label>
+          <label>Handle <input data-handle="${pi}" value="${esc(p.handle)}"></label>
+        </div>
+        ${p.source ? `<a href="${esc(p.source)}" target="_blank" rel="noopener">Official source ↗</a>` : ''}
+      </div>
+      ${p.error ? `<div class="message">${esc(p.error)} <button data-retry="${pi}">Retry</button></div>` : ''}
+      <div class="gallery">
+        ${p.images.map((im, i) => `
+          <div class="photo ${i === 0 ? 'photo--hero' : ''}" draggable="true" data-product="${pi}" data-index="${i}">
+            <span class="view-badge">${String(i + 1).padStart(2, '0')} / ${i === 0 ? 'HERO' : 'ALT ' + i}</span>
+            <img src="${esc(im.preview || im.url)}" alt="${esc(p.code)} ${i === 0 ? 'hero view' : 'Alt ' + i}" loading="lazy" data-p="${pi}" data-i="${i}">
+            <div class="photofoot">
+              <small title="${esc(im.url)}">${esc(im.url)}</small>
+              <div class="view-actions">
+                <button data-move="${pi},${i},-1" aria-label="Move image left" ${i === 0 ? 'disabled' : ''}>←</button>
+                <button data-move="${pi},${i},1" aria-label="Move image right" ${i === p.images.length - 1 ? 'disabled' : ''}>→</button>
+                <button data-hero="${pi},${i}" aria-label="Make image hero" ${i === 0 ? 'disabled' : ''}>Hero</button>
+                <button data-delete="${pi},${i}" aria-label="Delete image">×</button>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <div class="product-tools">
+        ${regionalControls(p, pi)}
+        <button data-remove="${pi}" aria-label="Delete product ${p.code}">
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 6h18M9 6V4h6v2M5 6l1 15h12l1-15M10 10v7M14 10v7"/>
+  </svg>
+  Delete
+</button>
+      </div>
+    </article>`).join('');
+  $('export-file').disabled = $('export').disabled = busy || !rows().length;
+  $('preview').disabled = !rows().length;
+}
+function validateImage(im) {
+  return new Promise(resolve => {
+    const image = new Image();
+    const t = setTimeout(() => resolve(null), 4500);
+    image.onload = () => {
+      clearTimeout(t);
+      resolve(image.naturalWidth >= 200 && image.naturalHeight >= 200 ? im : null);
+    };
+    image.onerror = () => {
+      clearTimeout(t);
+      resolve(null);
+    };
+    image.src = im.url;
+  });
+}
+async function load(p) {
+  p.error = '';
+  const views = ['f_om', 'b_om', 's_om', 'f', 'b', 's', 'd1', 'd2'];
+  const byView = await Promise.all(views.map(async view => {
+    for (const base of [media, scene]) {
+      const match = await validateImage({url: base + p.code + '_' + view});
+      if (match) return match;
+    }
+    return null;
+  }));
+  if (!products.includes(p)) return;
+  const found = byView.filter(Boolean);
+  // Prefer on-model views when both aliases exist for the same angle.
+  const seen = new Set();
+  for (const image of found) {
+    const angle = image.url.split(p.code + '_')[1].replace(/_om$/, '');
+    if (!seen.has(angle) && !p.images.some(existing => existing.url === image.url)) p.images.push(image);
+    seen.add(angle);
+  }
+  if (!p.images.length) p.error = 'No official images loaded for this style and colour. Check the code or add official image URLs.';
+  save();
+  render();
+}
+async function add(items) {
+  if (busy) return;
+  busy = true;
+  $('find').disabled = true;
+  $('file').disabled = true;
+  $('new').disabled = true;
+  $('sample').disabled = true;
+  let invalid = 0;
+  try {
+    for (const item of items) {
+      const code = normalizeCode(item.code);
+      if (!code) {
+        invalid++;
+        continue;
+      }
+      const handle = item.handle === undefined ? code.toLowerCase() : String(item.handle);
+      if (!handle.trim()) {
+        invalid++;
+        continue;
+      }
+      if (products.some(p => p.code === code && (p.handle === handle || (item.handle === undefined && p.autoHandle)))) continue;
+      const p = {
+        code,
+        handle,
+        autoHandle: item.handle === undefined,
+        images: [],
+        error: ''
+      };
+      setProductName(p, verifiedNames[code] || '');
+      products.push(p);
+      $('status').textContent = 'Finding official photos for ' + code + '…';
+      render();
+      await load(p);
+    }
+    $('status').textContent = `Batch finished. ${rows().length} usable images.${invalid ? ' Skipped ' + invalid + ' invalid or incomplete rows.' : ''}`;
+  } finally {
+    busy = false;
+    for (const id of ['find', 'file', 'new', 'sample']) $(id).disabled = false;
+    render();
+  }
+}
+$('find').onclick = () => {
+  const codes = $('codes').value.split(/[\n,;]+/).flatMap(line => normalizeCode(line) ? [line] : line.trim().split(/\s+/)).filter(Boolean);
+  if (!codes.length) {
+    $('status').textContent = 'Enter at least one style and colour code.';
+    return;
+  }
+  add(codes.map(code => ({
+    code
+  })));
+};
+$('sample').onclick = () => add([{
+  code: '1533891_012'
+}]);
+$('file').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    if (!window.XLSX) throw Error('Excel library is unavailable. Reload the page.');
+    const workbook = XLSX.read(await file.arrayBuffer(), {
+      type: 'array'
+    });
+    let items = [];
+    for (const name of workbook.SheetNames) {
+      const grid = XLSX.utils.sheet_to_json(workbook.Sheets[name], {
+        header: 1,
+        defval: '',
+        raw: false
+      });
+      const index = grid.findIndex(row => row.some(x => String(x).trim().toLowerCase() === 'handle') && row.some(x => String(x).trim().toLowerCase() === 'item code'));
+      if (index < 0) continue;
+      const headers = grid[index].map(x => String(x).trim().toLowerCase());
+      items.push(...grid.slice(index + 1).filter(r => r.some(x => String(x).trim())).map(r => ({
+        handle: r[headers.indexOf('handle')],
+        code: r[headers.indexOf('item code')]
+      })));
+    }
+    if (!items.length) throw Error('No data found. Include Handle and Item Code headers.');
+    await add(items);
+  } catch (e) {
+    $('status').textContent = e.message;
+  }
+  e.target.value = '';
+};
+$('products').onchange = e => {
+  if (e.target.dataset.name !== undefined) {
+    const product = products[+e.target.dataset.name];
+    setProductName(product, e.target.value);
+    e.target.closest('.product-meta').querySelector('[data-handle]').value = product.handle;
+    save();
+  }
+  if (e.target.dataset.handle !== undefined) {
+    products[+e.target.dataset.handle].autoHandle = false;
+    products[+e.target.dataset.handle].handle = e.target.value;
+    save();
+  }
+};
+$('products').onclick = async e => {
+  const d = e.target.closest('button')?.dataset || e.target.dataset;
+  if (d.addUrls !== undefined) {
+    if (busy) return;
+    const product = products[+d.addUrls];
+    const section = e.target.closest('details');
+    const status = section.querySelector('[role="status"]');
+    const entered = section.querySelector('textarea').value.trim().split(/\s+/);
+    const urls = [...new Set(entered.map(officialImage).filter(Boolean))];
+    if (!urls.length) {
+      status.textContent = 'Enter a direct image URL from the Columbia media library.';
+      return;
+    }
+    busy = true;
+    e.target.disabled = true;
+    status.textContent = 'Checking images…';
+    try {
+      const matches = (await Promise.all(urls.map(url => validateImage({url})))).filter(Boolean);
+      const added = matches.filter(image => !product.images.some(existing => existing.url === image.url));
+      if (!products.includes(product)) return;
+      product.images.push(...added);
+      if (added.length) product.error = '';
+      product.regionalMessage = added.length + ' image(s) added. Review the colour before exporting.';
+      save();
+    } finally {
+      busy = false;
+      render();
+      const current = $('products').children[products.indexOf(product)]?.querySelector('details');
+      if (current) current.open = true;
+    }
+    return;
+  }
+  if (d.delete) {
+    const [p, i] = d.delete.split(',').map(Number);
+    products[p].images.splice(i, 1);
+  } else if (d.hero) {
+    const [productIndex, imageIndex] = d.hero.split(',').map(Number);
+    const images = products[productIndex].images;
+    images.unshift(images.splice(imageIndex, 1)[0]);
+  } else if (d.move) {
+    const [p, i, delta] = d.move.split(',').map(Number);
+    const arr = products[p].images;
+    [arr[i], arr[i + delta]] = [arr[i + delta], arr[i]];
+  } else if (d.remove !== undefined) {
+    products.splice(+d.remove, 1);
+  } else if (d.retry !== undefined) {
+    if (!busy) {
+      busy = true;
+      load(products[+d.retry]).finally(() => {
+        busy = false;
+        render();
+      });
+    }
+    return;
+  } else return;
+  save();
+  render();
+};
+$('products').addEventListener('error', e => {
+  if (e.target.tagName === 'IMG') {
+    const p = products[+e.target.dataset.p],
+      i = +e.target.dataset.i;
+    if (p?.images[i]) {
+      p.images.splice(i, 1);
+      save();
+      render();
+    }
+  }
+}, true);
+$('products').ondragstart = e => {
+  const card = e.target.closest('.photo');
+  if (card) {
+    drag = [+card.dataset.product, +card.dataset.index];
+    e.dataTransfer.effectAllowed = 'move';
+  }
+};
+$('products').ondragover = e => {
+  if (e.target.closest('.photo')) e.preventDefault();
+};
+$('products').ondrop = e => {
+  e.preventDefault();
+  const card = e.target.closest('.photo');
+  if (!card || !drag) return;
+  const [p, i] = drag,
+    j = +card.dataset.index;
+  if (p === +card.dataset.product) {
+    const arr = products[p].images;
+    arr.splice(j, 0, arr.splice(i, 1)[0]);
+    save();
+    render();
+  }
+  drag = null;
+};
+$('new').onclick = () => {
+  if (products.length && !confirm('Start a new batch? Export first if you need to keep this workspace.')) return;
+  products = [];
+  $('codes').value = '';
+  $('status').textContent = 'New batch ready.';
+  save();
+  render();
+};
+$('preview').onclick = () => {
+  $('table').innerHTML = '<thead><tr>' + HEAD.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' + rows().map(r => '<tr>' + r.map(v => `<td>${esc(v)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  $('dialog').showModal();
+};
+$('close').onclick = () => $('dialog').close();
+$('export-file').onclick = () => $('export').click();
+$('export').onclick = () => {
+  if (!window.XLSX) {
+    $('status').textContent = 'Excel library unavailable. Please reload.';
+    return;
+  }
+  if (products.some(p => p.images.length && !p.handle.trim())) {
+    $('status').textContent = 'Every product needs a handle before export.';
+    return;
+  }
+  const book = XLSX.utils.book_new(),
+    sheet = XLSX.utils.aoa_to_sheet([HEAD, ...rows()]);
+  sheet['!cols'] = [{
+    wch: 35
+  }, {
+    wch: 16
+  }, {
+    wch: 16
+  }, {
+    wch: 85
+  }, {
+    wch: 30
+  }];
+  XLSX.utils.book_append_sheet(book, sheet, 'Images');
+  XLSX.writeFile(book, `Columbia_Images_${new Date().toISOString().slice(0, 10)}.xlsx`);
+};
+render();
+
+})();
+</script>
+</body>
+</html>
