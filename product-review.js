@@ -139,7 +139,31 @@ function initProductReview() {
     }
     target.replaceChildren(node);
   }
+  function exportReport(title, headers, rows) {
+    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    worksheet["!autofilter"] = {ref: worksheet["!ref"]};
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Report");
+    const name = title.replace(/[^a-z0-9]+/gi, "_").replace(/^_+|_+$/g, "").slice(0, 100);
+    const file = "Matrixify_" + (name || "Product_Review") + ".xlsx";
+    XLSX.writeFile(workbook, file);
+    window.Runs?.add("Exported Matrixify review report", {file, items: rows.length});
+  }
   function detail(title, headers, rows) {
+    const exportButton = get("detail-export");
+    const exportStatus = get("detail-export-status");
+    if (exportButton && exportStatus) {
+      exportStatus.textContent = "";
+      exportButton.disabled = !rows.length;
+      exportButton.onclick = () => {
+        exportStatus.textContent = "";
+        try {
+          exportReport(title, headers, rows);
+        } catch (error) {
+          exportStatus.textContent = "Could not export the report. " + error.message;
+        }
+      };
+    }
     get("detail-title").textContent = title + " · " + number(rows.length);
     table(get("detail-table"), headers, rows);
     get("detail").hidden = false;
