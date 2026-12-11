@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Matrixify Editor · Dotcom Tools Hub</title>
   <link rel="stylesheet" href="shared.css">
-  <link rel="stylesheet" href="matrixify-editor.css">
+  <link rel="stylesheet" href="matrixify-editor.css?v=columns-1">
 </head>
 <body data-page="matrixify-editor">
   <aside id="side"></aside>
@@ -23,14 +23,17 @@
       <fieldset id="editor-settings" disabled>
         <section class="editor-panel editor-controls">
           <label>Operation<select id="editor-mode">
-            <option value="title">Change title</option><option value="handle">Change handle</option>
-            <option value="metafields">Edit metafields</option><option value="size">Add size</option>
-            <option value="delete">Delete or archive products</option>
+            <option value="update">Update</option><option value="add">Add</option><option value="delete">Delete</option>
           </select></label>
-          <label>Find products<input id="editor-search" type="search" placeholder="ID, handle or title"></label>
+          <label>Find products<input id="editor-search" type="search" placeholder="Search checked columns"></label>
           <label>Filter by status<select id="editor-status"><option value="">All statuses</option></select></label>
         </section>
         <section class="editor-panel">
+          <details id="editor-search-details" open>
+            <summary>Find products by column <span id="editor-search-count"></span></summary>
+            <label>Find a column<input id="editor-search-columns-filter" type="search" placeholder="Column name"></label>
+            <div class="editor-column-list" id="editor-search-columns"></div>
+          </details>
           <div class="editor-row">
             <h2>Products</h2><span id="editor-selection" role="status"></span>
             <button type="button" id="editor-select">Select filtered</button>
@@ -66,6 +69,6 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="shell.js?v=matrixify-editor-1"></script>
-  <script type="module" src="matrixify-editor.js"></script>
+  <script type="module" src="matrixify-editor.js?v=columns-1"></script>
 </body>
 </html>
