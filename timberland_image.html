@@ -793,11 +793,17 @@
 .timberland-workbench .timberland-heading img { width: clamp(100px, 13vw, 155px); height: auto; filter: brightness(0) saturate(100%) invert(47%) sepia(48%) saturate(1031%) hue-rotate(357deg) brightness(91%) contrast(92%); }
 .timberland-workbench .timberland-heading h1 { font: 800 16px/1.2 var(--sans, Arial, sans-serif); margin: 0; }
 .timberland-workbench .timberland-heading p { margin: 4px 0 0; font-size: 12px; }
-.timberland-workbench #dialog #table,
-.timberland-workbench #dialog #table th,
-.timberland-workbench #dialog #table td {
+.timberland-workbench #dialog .tablewrap {
+  border: 1px solid #d8ddcf;
+  border-radius: 12px;
   background-color: #fff;
 }
+.timberland-workbench #dialog #table td { background-color: #fff; }
+.timberland-workbench #dialog #table th:nth-child(1) { background-color: #e0eddf; }
+.timberland-workbench #dialog #table th:nth-child(2) { background-color: #e1ecf9; }
+.timberland-workbench #dialog #table th:nth-child(3) { background-color: #f8edce; }
+.timberland-workbench #dialog #table th:nth-child(4) { background-color: #ece4f5; }
+.timberland-workbench #dialog #table th:nth-child(5) { background-color: #f7e3dc; }
 </style>
 </head>
 <body data-page="timberland-images">
