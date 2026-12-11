@@ -19,6 +19,12 @@
     th { position:sticky; top:0; background:var(--canvas); }
     .btn:disabled { opacity:.55; cursor:default; }
     h2 { margin-top:0; font-size:18px; }
+      .delete-panel { margin-top:22px; padding:18px; border:1px solid var(--line); border-radius:12px; }
+    .delete-choice { display:flex; align-items:flex-start; gap:8px; margin-top:8px; font-weight:400; }
+    .delete-choice input { flex:none; }
+    #delete-preview { max-height:180px; overflow:auto; }
+    #delete-preview:empty { display:none; }
+    #export-delete { background:#a4262c; color:#fff; }
   </style>
 </head>
 <body data-page="duplicates">
@@ -49,14 +55,21 @@
       </div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Duplicate groups">
         <table>
-          <thead><tr><th>Check</th><th>Value</th><th>Records</th><th>Excel rows</th></tr></thead>
+          <thead><tr><th>Check</th><th>Value</th><th>Records</th><th>Excel rows</th><th>Delete selection</th></tr></thead>
           <tbody id="issues"></tbody>
         </table>
+      </div>
+      <div class="delete-panel">
+        <h2>Matrixify delete file</h2>
+        <p class="muted">Select only the duplicates you intend to remove. Use an export with all variants for the affected products. Review the selected IDs and run a Matrixify dry run before importing into the same store.</p>
+        <p id="delete-status" role="status"></p>
+        <ul id="delete-preview" aria-label="Selected record IDs"></ul>
+        <button type="button" class="btn" id="export-delete" disabled>Export delete file (.xlsx)</button>
       </div>
     </section>
   </main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="shell.js?v=sidebar-glass-1"></script>
-  <script src="duplicates.js"></script>
+  <script src="duplicates.js?v=delete-review-1"></script>
 </body>
 </html>
