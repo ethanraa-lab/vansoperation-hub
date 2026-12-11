@@ -216,7 +216,7 @@ body[data-page="product-review"] main{max-width:1440px}
 @media (max-width: 900px) { .review-dashboard { grid-template-columns: 1fr; } }
 }
 
-.review-status-graphic { display:grid; place-items:center; min-height:180px; min-width:0; }
+.review-status-graphic { position:relative; display:grid; place-items:center; min-height:180px; min-width:0; }
 .review-pie { position:relative; width:min(100%, 260px); aspect-ratio:1; }
 .review-pie svg { width:100%; height:100%; display:block; transform:rotate(-90deg); }
 .review-pie-total { position:absolute; inset:22%; display:grid; place-content:center; text-align:center; }
@@ -224,7 +224,15 @@ body[data-page="product-review"] main{max-width:1440px}
 .review-pie-total small { color:var(--muted); }
 .review-status-columns { width:min(100%,270px); height:170px; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; }
 .review-status-column { display:flex; align-items:end; background:#f0f5fa; border-radius:8px; }
-.review-status-column > span { display:block; width:100%; border-radius:8px; background:#00b9eb; }
+.review-status-column > span { display:block; width:100%; border-radius:8px;  }
+.review-pie-total { pointer-events:none; }
+.review-status-tooltip {
+  position:absolute; z-index:2; pointer-events:none; max-width:100%;
+  padding:8px 11px; border:1px solid var(--line); border-radius:10px;
+  background:var(--card); color:var(--text); box-shadow:0 4px 14px #18254a26;
+  font-size:12px; line-height:1.5;
+}
+.review-status-tooltip strong, .review-status-tooltip span { display:block; }
 .review-quality-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .review-quality-tile { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--line); border-radius:16px; min-width:0; }
 .review-quality-ring { flex:0 0 58px; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; background:conic-gradient(#1a9c67 var(--complete),#e8edf3 0); }
@@ -279,6 +287,6 @@ body[data-page="product-review"] main{max-width:1440px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="shell.js?v=sidebar-glass-1"></script>
 <script src="duplicates.js?v=product-review-1"></script>
-<script src="product-review.js?v=chart-views-2"></script>
+<script src="product-review.js?v=chart-views-3"></script>
 </body>
 </html>
