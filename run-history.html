@@ -30,18 +30,23 @@
     .history-table th, .history-table td { padding: 12px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
     .history-table th { position: sticky; top: 0; background: var(--accent-soft); }
     .history-table tr:last-child td { border-bottom: 0; }
+    .history-hero { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px; border-top:4px solid var(--accent); box-shadow:0 8px 28px #1726500c; }
+    .history-metrics { margin:0; }
+    .history-metrics div { flex:1; padding:12px 20px; background:var(--card); border:1px solid var(--line); border-radius:14px; font-size:13px; color:var(--muted); }
+    .history-metrics strong { display:block; font-size:30px; color:var(--accent); font-variant-numeric:tabular-nums; }
+    .history-hero .archive-note { width:100%; margin:0; padding-top:12px; border-top:1px solid var(--line); }
   </style>
 </head>
 <body data-page="history">
   <aside id="side"></aside>
   <main>
     <header class="history-hero">
-      <h1>Run History</h1>
-      <p>Review tool activity and download exports again for up to 3 days in this browser.</p>
+      <div><h1>Run History</h1><p>Review activity across your tools.</p></div>
       <div class="history-metrics">
-        <span id="total-activity">0 activities</span>
-        <span id="available-exports">0 files available</span>
+        <div><strong id="total-activity">—</strong>Logged activities</div>
+        <div><strong id="available-exports">—</strong>Downloadable exports</div>
       </div>
+      <p class="archive-note" id="archive-note">Checking saved exports…</p>
     </header>
     <section class="history-card" aria-label="Activity history">
       <div class="history-controls">
@@ -94,9 +99,13 @@
     function renderHistory() {
       const records = Runs.get();
       const downloadable = records.filter(record => availableIds.has(record.exportId)).length;
-      total.textContent = records.length + (records.length === 1 ? " activity" : " activities");
-      available.textContent = archiveUnavailable ? "File storage unavailable" :
-        downloadable + (downloadable === 1 ? " file available" : " files available");
+      total.textContent = records.length.toLocaleString();
+      available.textContent = archiveUnavailable ? "—" : downloadable.toLocaleString();
+      const recentMissing = records.some(r => r.exportId && Date.now() - r.time < 72 * 3600000 && !availableIds.has(r.exportId));
+      document.getElementById("archive-note").textContent = archiveUnavailable ? "This browser could not open its export storage." :
+        recentMissing ? "A recent export has no saved copy available in this browser." :
+        downloadable ? "Select a filename below to download it again within 72 hours of export." :
+        "Export a file from a hub tool to save a downloadable copy here for 72 hours. Imports and previews only add activity entries.";
       const selectedTool = tool.value;
       const names = [...new Set(records.map(record => record.tool).filter(Boolean))].sort();
       tool.replaceChildren(new Option("All tools", ""), ...names.map(name => new Option(name, name)));
