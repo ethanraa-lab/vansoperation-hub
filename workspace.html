@@ -40,6 +40,12 @@ h2{font-size:22px;font-weight:800;letter-spacing:-.035em;margin:0 0 5px}
 .tool footer a,.guide-button,.history-link a{display:inline-flex;align-items:center;gap:6px;font:750 13px var(--sans);color:var(--accent)}
 .guide-button{cursor:pointer;border:0;background:none;color:var(--muted);padding:4px 0}
 .tool footer a:hover,.guide-button:hover,.history-link a:hover{text-decoration:underline}
+/* Stretch the existing Open link over the card while keeping the guide button separate. */
+#tools .tool{position:relative;isolation:isolate}
+#tools .tool footer a[data-link]::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;cursor:pointer}
+#tools .tool footer a[data-link]:focus-visible::after{outline:2px solid var(--accent);outline-offset:2px;border-radius:16px}
+#tools .tool footer .guide-button{position:relative;z-index:2}
+
 .runs-card{padding:15px;margin-top:12px}
 .runs-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .history-link{margin:12px 0 0}
