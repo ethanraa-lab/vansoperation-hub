@@ -150,7 +150,7 @@ input[type=file]{max-width:100%}
   </section>
 </main>
 </div>
-<script src="shell.js?v=matrixify-editor-1"></script>
+<script src="shell.js?v=export-history-1"></script>
 
 <script>
 /* ---------- Site settings: check these once against the real sites ---------- */
@@ -519,7 +519,7 @@ $("#export").addEventListener("click", ()=>{
   });
   const ws=XLSX.utils.json_to_sheet(out), wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,"Sheet1");
-  XLSX.writeFile(wb,"Product_Detail_Export.xlsx");
+  HubExports.workbook(XLSX, wb, "Product_Detail_Export.xlsx", "Exported Vans product details");
 });
 </script>
 </body>
