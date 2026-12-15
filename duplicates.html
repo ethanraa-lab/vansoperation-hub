@@ -70,7 +70,9 @@
     .duplicate-page .btn:disabled { opacity:.55; cursor:default; }
     .duplicate-page #scan { background:var(--review-blue); }
     .duplicate-page #export-delete { width:100%; background:var(--dup-danger); color:#fff; white-space:normal; }
-    .duplicate-page #export-delete:hover:enabled { background:#7c232b; }
+    .duplicate-page #export-delete:enabled { background:#a52632; box-shadow:0 5px 12px #a5263230; }
+    .duplicate-page #export-delete:hover:enabled { background:#85202b; }
+    .duplicate-page #export-delete:disabled { opacity:1; background:#f2d9dd; color:#71343d; }
     @media(max-width:1100px) {
       .duplicate-page .dup-results-grid { grid-template-columns:minmax(0,1fr); }
       .duplicate-page .delete-panel { position:static; }
