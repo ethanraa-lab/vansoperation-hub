@@ -62,7 +62,7 @@
   if (side) {
     side.innerHTML = `
       <div class="nav-brand-row">
-        <a class="brand" href="${P.dashboard.href}" aria-label="Dotcom Tools Hub workspace" title="Workspace"><div class="mark" aria-hidden="true"></div><div class="sidebar-label"><b>Dotcom<br>Tools Hub</b></div></a>
+        <a class="brand" href="${P.dashboard.href}" aria-label="GMG Dotcom Tools Hub workspace" title="Workspace"><img class="mark" src="./assets/gmg-sidebar.svg" alt="" style="object-fit:contain;background:#03174e"><div class="sidebar-label"><b>Dotcom<br>Tools Hub</b></div></a>
         <button type="button" id="sidebar-pin" aria-controls="sidebar-nav" aria-pressed="false" aria-label="Keep sidebar expanded" title="Keep sidebar expanded">⇥</button>
       </div>
       <nav id="sidebar-nav" aria-label="Main">
