@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="shared.css?v=sidebar-glass-1">
 <style>
 body[data-page="dashboard"]{background:#f3f5f9}
-body[data-page="dashboard"] main{min-width:0;max-width:1550px;padding:38px clamp(20px,4vw,62px) 60px}
+body[data-page="dashboard"] main{min-width:0;max-width:none;padding:24px 24px 42px 14px}
 .top{align-items:flex-start;margin-bottom:32px}
 h1{font-size:clamp(34px,4vw,50px);letter-spacing:-.055em}
 .sub{margin:8px 0 0}
@@ -114,7 +114,6 @@ html{scroll-behavior:smooth}
 .workspace-title{font-size:clamp(32px,4vw,50px);line-height:1.1;letter-spacing:-.055em}
 
 body.home-view[data-page="dashboard"]{background:linear-gradient(145deg,#edf6fb,#e7edf6 68%,#e0eaf4)}
-body.home-view[data-page="dashboard"] main{padding:24px 24px 42px 14px;max-width:none}
 .home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100svh - 48px);display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:clamp(30px,6vw,115px);padding:clamp(32px,4vw,74px);margin-bottom:38px;border:1px solid #c9ddf9;border-radius:clamp(25px,2.4vw,42px);background:#f7fbff;color:#172741;box-shadow:0 20px 60px #263c6114}
 .hero-motion,.hero-glow,.hero-ring,.hero-spark{position:absolute;pointer-events:none}
 .hero-motion{inset:0;z-index:-1;overflow:hidden;background:linear-gradient(120deg,#f4f8fd,#f8fbff 68%,#ebf8ff)}
@@ -191,7 +190,7 @@ body.home-view[data-page="dashboard"] main{padding:24px 24px 42px 14px;max-width
 .hero-float-pill.first{left:-12%;top:13%;--delay:-2s}
 .hero-float-pill.last{right:-8%;bottom:30%;--delay:-5s}
 @media(max-width:1100px){.hero-brand-card{padding:8px 10px}.hero-brand-card > span{width:30px;height:30px}.hero-panel ol{padding:17px 12px}.hero-panel li{gap:8px}.hero-float-pill{padding:6px 10px}}
-@media(max-width:900px){body.home-view[data-page="dashboard"] main{padding:14px 14px 34px}.home-hero{grid-template-columns:minmax(0,1fr);min-height:auto;padding:clamp(22px,5vw,52px);padding-bottom:75px;gap:32px}.hero-stage{transform:none;width:min(100%,500px);margin-top:6px}.hero-scroll{left:clamp(22px,5vw,52px)}.hero-float-pill{display:none}.hero-brand-card.hero-vans{right:7px;top:-14px}.hero-brand-card.hero-timberland,.hero-brand-card.hero-columbia{display:none}}
+@media(max-width:900px){body[data-page="dashboard"] main{padding:14px 14px 34px}.home-hero{grid-template-columns:minmax(0,1fr);min-height:auto;padding:clamp(22px,5vw,52px);padding-bottom:75px;gap:32px}.hero-stage{transform:none;width:min(100%,500px);margin-top:6px}.hero-scroll{left:clamp(22px,5vw,52px)}.hero-float-pill{display:none}.hero-brand-card.hero-vans{right:7px;top:-14px}.hero-brand-card.hero-timberland,.hero-brand-card.hero-columbia{display:none}}
 @media(max-width:475px){.hero-eyebrow{margin-bottom:18px}.hero-window-title{padding:16px 12px;gap:9px}.hero-window-title strong{max-width:58%}.hero-brand-card.hero-vans{display:none}.hero-panel li{grid-template-columns:auto 1fr}.hero-badge{grid-column:2;justify-self:start}.hero-stats li{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.home-hero *{animation:none!important}.hero-ticker-track{flex-wrap:wrap;width:auto}.hero-ticker-track [aria-hidden="true"]{display:none}}
 
