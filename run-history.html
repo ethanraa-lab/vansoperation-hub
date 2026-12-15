@@ -17,7 +17,7 @@
     .history-hero p { margin: 10px 0 0; color: var(--muted); }
     .history-metrics { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
     .history-metrics span { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
-    .history-download { padding: 6px 11px; white-space: nowrap; }
+    .history-download { padding: 6px 11px; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
     .history-filename { min-width: 170px; max-width: 320px; }
     .history-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
     .history-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; padding: 20px; }
@@ -61,7 +61,7 @@
       <p class="history-count" id="history-count" role="status"></p>
       <div class="history-table" role="region" aria-label="Run history table" tabindex="0">
         <table>
-          <thead><tr><th scope="col">Time (MYT)</th><th scope="col">Tool</th><th scope="col">Activity</th><th scope="col">File</th><th scope="col">Market</th><th scope="col">Items</th><th scope="col">Status</th><th scope="col">Duration</th><th scope="col">Download</th></tr></thead>
+          <thead><tr><th scope="col">Time (MYT)</th><th scope="col">Tool</th><th scope="col">Activity</th><th scope="col">File</th><th scope="col">Items</th><th scope="col">Status</th></tr></thead>
           <tbody id="history-rows"></tbody>
         </table>
       </div>
@@ -112,22 +112,22 @@
       count.textContent = matches.length + " of " + records.length + " activities";
       if (!records.length) {
         Runs.render(body);
-        body.rows[0].cells[0].colSpan = 9;
+        body.rows[0].cells[0].colSpan = 6;
         return;
       }
       const rows = matches.map(record => {
         const row = document.createElement("tr");
         for (const value of [record.t, record.tool || "—", record.activity, record.file || "—",
-          record.market || "—", record.items, record.status || "—", record.dur]) {
+          record.items, record.status || "—"]) {
           row.insertCell().textContent = value;
         }
         row.cells[3].className = "history-filename";
-        const download = row.insertCell();
+        const download = row.cells[3];
         if (availableIds.has(record.exportId)) {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "btn history-download";
-          button.textContent = "Download";
+          button.textContent = record.file;
           button.setAttribute("aria-label", "Download " + record.file);
           button.onclick = async () => {
             button.disabled = true;
@@ -142,9 +142,9 @@
               button.disabled = false;
             }
           };
-          download.append(button);
-        } else {
-          download.textContent = record.exportId ? "Unavailable" : "—";
+          download.replaceChildren(button);
+        } else if (record.exportId) {
+          download.append(" (unavailable)");
         }
         return row;
       });
@@ -153,7 +153,7 @@
       body.replaceChildren(fragment);
       if (!rows.length) {
         const cell = body.insertRow().insertCell();
-        cell.colSpan = 9;
+        cell.colSpan = 6;
         cell.textContent = view.value === "available" && !downloadable
           ? "No saved files are available. New hub exports can be downloaded here for 3 days."
           : "No activity matches your filters.";
