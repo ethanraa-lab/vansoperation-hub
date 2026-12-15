@@ -178,93 +178,8 @@ body.home-view[data-page="dashboard"] main{padding:24px 24px 42px 14px;max-width
 .hero-float-pill{border-radius:999px;padding:9px 14px;font-size:12px;font-weight:800}
 .hero-float-pill.first{left:-12%;top:13%;--delay:-2s}
 .hero-float-pill.last{right:-8%;bottom:30%;--delay:-5s}
-body.home-view.sidebar-rail #side{color:#344d6b}
-body.home-view.sidebar-rail #side::before{background:#fafefff5;border:1px solid #d8e3ed;box-shadow:0 12px 36px #24497519}
-body.home-view #side :is(.brand b,.me b){color:#203754!important}
-body.home-view #side :is(.me small,.grp,.nav-planned){color:#536984}
-body.home-view #side .me,body.home-view #side .nav-children{border-color:#dce5ee}
-body.home-view #side .mark{display:grid;place-items:center;background:#e4f2ff;color:#4288e8;box-shadow:inset 0 0 0 1px #c5def8}
-body.home-view #side .mark svg{width:23px;height:23px}
-body.home-view #side .av{background:linear-gradient(135deg,#397df1,#62cae9);color:#0c2441}
-body.home-view #side #sidebar-pin{background:#f1f6fb;border-color:#d9e4ef;color:#435f7f}
-body.home-view #sidebar-nav :is(a,summary),body.home-view #sidebar-nav :is(a,summary) .i{color:#405b7d}
-body.home-view #sidebar-nav > a[aria-current="page"],body.home-view.sidebar-rail #sidebar-nav :is(a,summary):hover{background:#e5efff;color:#215ec0}
-body.home-view #sidebar-nav .nav-count{background:#e5efff;color:#36517b}
-body.home-view #sidebar-nav .nav-chevron{border-color:#536984}
-
-body.home-view #sidebar-nav > a,body.home-view #sidebar-nav summary{
-  --tile:#eef3f9;--tile-hover:#e3edfa;--tile-ink:#526982;
-  background:var(--tile);color:var(--tile-ink);
-}
-body.home-view #sidebar-nav > a .i,body.home-view #sidebar-nav summary .i{color:inherit}
-body.home-view #sidebar-nav [data-group="shopify"]>summary{--tile:#e4f3ed;--tile-hover:#d6ede3;--tile-ink:#227956}
-body.home-view #sidebar-nav [data-group="image-workbench"]>summary{--tile:#e7eeff;--tile-hover:#dce7ff;--tile-ink:#306ad0}
-body.home-view #sidebar-nav [data-group="shared-tools"]>summary{--tile:#e2f2f7;--tile-hover:#d3ebf3;--tile-ink:#21728c}
-body.home-view.sidebar-rail #sidebar-nav > a:hover,
-body.home-view.sidebar-rail #sidebar-nav .nav-group>summary:hover,
-body.home-view.sidebar-rail #sidebar-nav .nav-group[open]>summary{background:var(--tile-hover);color:var(--tile-ink)}
-body.home-view.sidebar-rail #sidebar-nav a[aria-current="page"]{background:#e5efff;color:#215ec0;box-shadow:inset 0 0 0 1px #bfd5fa}
-body.home-view #sidebar-nav .nav-children a:hover{background:#e5efff;color:#215ec0}
-@media(min-width:901px){
-  body.home-view.sidebar-rail[data-page="dashboard"]{
-    --rail-icon-slot:56px;
-    grid-template-columns:100px minmax(0,1fr);
-    grid-template-rows:minmax(100vh,auto);
-    transition:grid-template-columns .36s cubic-bezier(.22,.75,.25,1);
-  }
-  body.home-view.sidebar-rail.sidebar-pinned[data-page="dashboard"]{
-    grid-template-columns:252px minmax(0,1fr);
-  }
-  body.home-view.sidebar-rail[data-page="dashboard"] #side{
-    position:sticky;top:22px;height:calc(100svh - 44px);padding:23px 13px;margin-left:18px;border-right:0;
-  }
-  body.home-view.sidebar-rail #side::before{inset:0;border-radius:29px}
-  body.home-view.sidebar-rail #side .nav-brand-row{
-    display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:10px;
-  }
-  body.home-view.sidebar-rail #side .brand,
-  body.home-view.sidebar-rail #side .me{
-    display:grid;grid-template-columns:var(--rail-icon-slot) minmax(0,1fr);gap:0;
-    align-items:center;width:100%;padding-inline:0;overflow:hidden;
-  }
-  body.home-view.sidebar-rail #side .mark{width:49px;height:49px;border-radius:17px}
-  body.home-view.sidebar-rail #side :is(.mark,.av){justify-self:center}
-  body.home-view.sidebar-rail #side #sidebar-pin{
-    margin-left:calc((var(--rail-icon-slot) - 36px) / 2);
-  }
-  body.home-view.sidebar-rail[data-page="dashboard"] #sidebar-nav > a,
-  body.home-view.sidebar-rail[data-page="dashboard"] #sidebar-nav .nav-group>summary{
-    display:grid;grid-template-columns:var(--rail-icon-slot) minmax(0,1fr) auto auto;
-    gap:0;align-items:center;justify-content:normal;
-    width:100%;height:44px;min-height:44px;margin:6px 0;padding:0;
-    overflow:hidden;border-radius:13px;background:var(--tile);
-    transition:background-color .18s ease,color .18s ease;
-  }
-  body.home-view.sidebar-rail #sidebar-nav :is(a,summary) > .i{justify-self:center}
-  body.home-view.sidebar-rail[data-page="dashboard"] #sidebar-nav > a:hover,
-  body.home-view.sidebar-rail[data-page="dashboard"] #sidebar-nav .nav-group>summary:hover,
-  body.home-view.sidebar-rail[data-page="dashboard"] #sidebar-nav .nav-group[open]>summary{background:var(--tile-hover)}
-  body.home-view.sidebar-rail[data-page="dashboard"] #sidebar-nav a[aria-current="page"]{background:#e5efff}
-  body.home-view.sidebar-rail[data-page="dashboard"] #sidebar-nav .grp{height:25px;padding:5px 8px 0;overflow:hidden}
-  body.home-view.sidebar-rail[data-page="dashboard"] #side :is(.nav-brand-row,.me) .sidebar-label,
-  body.home-view.sidebar-rail[data-page="dashboard"] #sidebar-nav > a .sidebar-label,
-  body.home-view.sidebar-rail[data-page="dashboard"] #sidebar-nav summary .sidebar-label{
-    display:block;white-space:nowrap;overflow:hidden;min-width:0;
-    opacity:var(--sidebar-label-opacity);
-    transform:translateX(calc((var(--sidebar-label-opacity) - 1) * 5px));
-    transition:opacity .16s ease,transform .25s ease;
-  }
-  body.home-view.sidebar-rail #sidebar-nav summary :is(.nav-count,.nav-chevron){margin-inline:4px 8px}
-  body.home-view.sidebar-rail #sidebar-nav .nav-chevron{display:block}
-  body.home-view.sidebar-rail.sidebar-pinned #side :is(.sidebar-label,.grp){transition-delay:.10s}
-  body.home-view.sidebar-rail:not(.sidebar-pinned) #side .nav-children{background:#f9fcff;border-color:#dce5ee}
-}
-@media(prefers-reduced-motion:reduce){
-  body.home-view.sidebar-rail[data-page],
-  body.home-view.sidebar-rail #side :is(.sidebar-label,.grp,a,summary){transition:none!important}
-}
 @media(max-width:1100px){.hero-brand-card{padding:8px 10px}.hero-brand-card > span{width:30px;height:30px}.hero-panel ol{padding:17px 12px}.hero-panel li{gap:8px}.hero-float-pill{padding:6px 10px}}
-@media(max-width:900px){body.home-view[data-page="dashboard"] main{padding:14px 14px 34px}body.home-view #side{background:#f8fcff;color:#344d6b}.home-hero{grid-template-columns:minmax(0,1fr);min-height:auto;padding:clamp(22px,5vw,52px);padding-bottom:75px;gap:32px}.hero-stage{transform:none;width:min(100%,500px);margin-top:6px}.hero-scroll{left:clamp(22px,5vw,52px)}.hero-float-pill{display:none}.hero-brand-card.hero-vans{right:7px;top:-14px}.hero-brand-card.hero-timberland,.hero-brand-card.hero-columbia{display:none}}
+@media(max-width:900px){body.home-view[data-page="dashboard"] main{padding:14px 14px 34px}.home-hero{grid-template-columns:minmax(0,1fr);min-height:auto;padding:clamp(22px,5vw,52px);padding-bottom:75px;gap:32px}.hero-stage{transform:none;width:min(100%,500px);margin-top:6px}.hero-scroll{left:clamp(22px,5vw,52px)}.hero-float-pill{display:none}.hero-brand-card.hero-vans{right:7px;top:-14px}.hero-brand-card.hero-timberland,.hero-brand-card.hero-columbia{display:none}}
 @media(max-width:475px){.hero-eyebrow{margin-bottom:18px}.hero-window-title{padding:16px 12px;gap:9px}.hero-window-title strong{max-width:58%}.hero-brand-card.hero-vans{display:none}.hero-panel li{grid-template-columns:auto 1fr}.hero-badge{grid-column:2;justify-self:start}.hero-stats li{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.home-hero *{animation:none!important}.hero-ticker-track{flex-wrap:wrap;width:auto}.hero-ticker-track [aria-hidden="true"]{display:none}}
 </style>
@@ -466,14 +381,8 @@ body.home-view #sidebar-nav .nav-children a:hover{background:#e5efff;color:#215e
   });
   const toolCount = document.querySelectorAll("#tools .tool").length;
   hero.querySelectorAll("[data-hero-tool-count]").forEach(count => { count.textContent = toolCount; });
-  const sidebarMark = document.querySelector("#side .mark");
-  const originalMark = sidebarMark?.innerHTML;
   function updateHomeView() {
-    const home = !location.hash || location.hash === "#home";
-    document.body.classList.toggle("home-view", home);
-    if (sidebarMark) {
-      sidebarMark.innerHTML = home ? '<svg class="i" aria-hidden="true"><use href="#layers"/></svg>' : originalMark;
-    }
+    document.body.classList.toggle("home-view", !location.hash || location.hash === "#home");
   }
   updateHomeView();
   window.addEventListener("hashchange", updateHomeView);
