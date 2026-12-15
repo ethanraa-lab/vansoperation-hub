@@ -7,62 +7,88 @@
   <link rel="stylesheet" href="shared.css?v=sidebar-glass-1">
   <style>
     body[data-page="duplicates"] > main.duplicate-page {
-      min-width:0; width:100%; max-width:1480px; margin-inline:auto;
+      width:100%; min-width:0; max-width:1480px; margin-inline:auto;
       padding:clamp(16px,3vw,42px);
-      --review-ink:#162541; --review-blue:#244fbd; --review-line:#dce5f4;
+      --review-ink:#172846; --review-blue:#2456bd; --review-line:#d7e3f1;
+      --dup-muted:#526783; --dup-soft:#f2f7fd; --dup-danger:#962d36;
     }
     .duplicate-page .dup-hero {
-      position:relative; isolation:isolate; overflow:hidden;
-      padding:clamp(24px,4vw,52px); margin-bottom:20px; border-radius:24px;
-      background:linear-gradient(115deg,#14223e 24%,#1e3b77 75%,#254d9b);
-      color:#fff;
+      display:flex; align-items:center; gap:clamp(15px,2vw,24px);
+      padding:clamp(24px,4vw,47px); margin-bottom:18px;
+      border:1px solid #cbdcf0; border-radius:24px;
+      background:linear-gradient(118deg,#fcfdff 12%,#edf5ff 65%,#e0f0fa);
+      color:var(--review-ink); box-shadow:0 12px 32px #193a6612;
     }
-    .duplicate-page .dup-hero::after {
-      content:""; position:absolute; z-index:-1; inset:0 0 0 44%;
-      background:repeating-linear-gradient(135deg,transparent 0 15px,#fff2 15px 16px);
-      mask-image:linear-gradient(90deg,transparent,#000);
+    .duplicate-page .dup-hero-icon {
+      display:grid; place-items:center; flex:none; width:58px; height:58px;
+      border:1px solid #c4dafa; border-radius:17px; color:var(--review-blue); background:#e7f0ff;
     }
-    .duplicate-page .dup-hero h1 { margin:0; font-size:clamp(27px,4vw,48px); line-height:1.08; letter-spacing:-.045em; }
-    .duplicate-page .dup-hero .sub { color:#e0eaff; margin:12px 0 0; max-width:54ch; }
-    .duplicate-page .panel { min-width:0; background:var(--card); border:1px solid var(--review-line); border-radius:20px; padding:clamp(16px,2.2vw,26px); margin-bottom:16px; box-shadow:0 8px 24px #15284a0b; }
-    .duplicate-page h2 { margin:0 0 12px; font-size:21px; letter-spacing:-.025em; }
-    .duplicate-page .controls { display:flex; align-items:end; flex-wrap:wrap; gap:12px; }
-    .duplicate-page .controls label { display:grid; gap:6px; flex:1 1 150px; min-width:0; font-size:13px; font-weight:700; }
-    .duplicate-page .controls label:first-child { flex-basis:230px; }
-    .duplicate-page .controls :is(input,select) { min-width:0; max-width:100%; min-height:44px; padding:8px; border:1px solid var(--review-line); border-radius:10px; background:#f7faff; color:var(--review-ink); font:inherit; }
-    .duplicate-page input::file-selector-button { margin-right:9px; padding:5px 8px; border:0; border-radius:6px; background:#e7efff; color:#21499c; font:inherit; cursor:pointer; }
-    .duplicate-page .muted { color:var(--muted); }
-    .duplicate-page .error { color:var(--bad); }
-    .duplicate-page #status:not([hidden]) { padding:10px 12px; border-radius:9px; background:#edf3fe; margin-bottom:0; overflow-wrap:anywhere; }
+    .duplicate-page .dup-hero-icon .i { width:27px; height:27px; }
+    .duplicate-page .dup-hero h1 { margin:0; font-size:clamp(26px,4vw,46px); line-height:1.08; letter-spacing:-.045em; }
+    .duplicate-page .dup-hero .sub { color:var(--dup-muted); margin:10px 0 0; max-width:68ch; }
+    .duplicate-page .panel {
+      min-width:0; background:var(--card); border:1px solid var(--review-line);
+      border-radius:20px; padding:clamp(16px,2.2vw,26px); margin-bottom:16px; box-shadow:0 8px 24px #15284a0b;
+    }
+    .duplicate-page h2 { color:var(--review-ink); margin:0 0 12px; font-size:20px; letter-spacing:-.025em; }
+    .duplicate-page .controls { display:grid; grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(0,1fr)) auto; align-items:end; gap:12px; }
+    .duplicate-page .controls label { display:grid; gap:6px; min-width:0; color:var(--review-ink); font-size:13px; font-weight:750; }
+    .duplicate-page .controls :is(input,select) {
+      width:100%; min-width:0; min-height:45px; padding:8px 9px; border:1px solid #c6d7ec;
+      border-radius:10px; background:var(--dup-soft); color:var(--review-ink); font:inherit;
+    }
+    .duplicate-page .controls :is(input,select):disabled { opacity:.65; }
+    .duplicate-page input::file-selector-button {
+      margin-right:9px; padding:6px 9px; border:0; border-radius:6px; background:#e2edff;
+      color:#204f9f; font:inherit; cursor:pointer;
+    }
+    .duplicate-page .muted { color:var(--dup-muted); }
+    .duplicate-page .error { color:var(--dup-danger); }
+    .duplicate-page #status:not([hidden]) { padding:10px 12px; border-radius:9px; background:var(--dup-soft); margin-bottom:0; overflow-wrap:anywhere; }
     .duplicate-page #status.error:not([hidden]) { background:#fff1ef; }
-    .duplicate-page .dup-results-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(230px,280px); gap:18px; align-items:start; }
+    .duplicate-page .dup-results-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(236px,290px); gap:18px; align-items:start; }
     .duplicate-page .dup-table-panel { min-width:0; }
-    .duplicate-page .table-scroll { overflow:auto; max-height:58vh; margin-top:14px; border:1px solid var(--review-line); border-radius:12px; }
-    .duplicate-page table { width:100%; min-width:660px; border-collapse:collapse; }
+    .duplicate-page .dup-table-panel .controls { grid-template-columns:minmax(0,240px); }
+    .duplicate-page .table-scroll { overflow:auto; max-height:58vh; margin-top:14px; border:1px solid var(--review-line); border-radius:13px; }
+    .duplicate-page table { width:100%; min-width:660px; border-collapse:separate; border-spacing:0; }
     .duplicate-page :is(th,td) { text-align:left; vertical-align:top; padding:12px; border-bottom:1px solid var(--review-line); overflow-wrap:anywhere; }
-    .duplicate-page th { position:sticky; top:0; z-index:1; background:#edf3fe; color:#344c74; font-size:12px; }
-    .duplicate-page tbody tr:nth-child(even) { background:#f8faff; }
-    .duplicate-page tbody tr:focus-within { background:#edf3fe; }
-    .duplicate-page summary { color:var(--review-blue); font-weight:700; cursor:pointer; padding-block:2px; }
-    .duplicate-page .delete-choice { display:flex; align-items:flex-start; gap:7px; padding:7px; margin-top:6px; font-weight:400; border:1px solid var(--review-line); border-radius:8px; background:white; }
-    .duplicate-page .delete-choice:has(input:checked) { background:#fff1ef; border-color:#eab7b4; }
-    .duplicate-page .delete-choice input { flex:none; accent-color:#a4262c; }
-    .duplicate-page .delete-panel { padding:17px; border:1px solid #efd5d5; border-radius:16px; background:#fff7f6; min-width:0; }
+    .duplicate-page th { position:sticky; top:0; z-index:1; background:#e9f1fc; color:#344c74; font-size:12px; font-weight:800; }
+    .duplicate-page tbody tr:nth-child(even) { background:#f8fbfe; }
+    .duplicate-page tbody tr:is(:hover,:focus-within) { background:#edf5ff; }
+    .duplicate-page tbody tr:last-child td { border-bottom:0; }
+    .duplicate-page summary { color:var(--review-blue); font-weight:750; cursor:pointer; padding-block:2px; }
+    .duplicate-page .delete-choice { display:flex; align-items:flex-start; gap:7px; padding:8px; margin-top:6px; font-weight:400; border:1px solid var(--review-line); border-radius:8px; background:#fff; }
+    .duplicate-page .delete-choice:has(input:checked) { background:#fff1ef; border-color:#e6aeb0; }
+    .duplicate-page .delete-choice input { flex:none; accent-color:var(--dup-danger); }
+    .duplicate-page .delete-panel { position:sticky; top:18px; padding:17px; border:1px solid #eed1d3; border-radius:16px; background:#fff7f7; min-width:0; }
+    .duplicate-page .delete-panel h2 { color:#79232c; }
     .duplicate-page .delete-panel .muted { font-size:13px; }
-    .duplicate-page #delete-status { font-weight:700; }
+    .duplicate-page #delete-status { font-weight:750; }
     .duplicate-page #delete-preview { max-height:180px; overflow:auto; padding-inline-start:20px; overflow-wrap:anywhere; }
     .duplicate-page #delete-preview:empty { display:none; }
-    .duplicate-page .btn { min-height:44px; justify-content:center; border-radius:10px; }
+    .duplicate-page .btn { min-height:45px; justify-content:center; border-radius:10px; }
     .duplicate-page .btn:disabled { opacity:.55; cursor:default; }
-    .duplicate-page #export-delete { width:100%; background:#a4262c; color:#fff; border-color:#a4262c; white-space:normal; }
-    .duplicate-page #export-delete:hover:enabled { background:#841e23; }
-    @media(max-width:1100px) { .duplicate-page .dup-results-grid { grid-template-columns:minmax(0,1fr); } }
+    .duplicate-page #scan { background:var(--review-blue); }
+    .duplicate-page #export-delete { width:100%; background:var(--dup-danger); color:#fff; white-space:normal; }
+    .duplicate-page #export-delete:hover:enabled { background:#7c232b; }
+    @media(max-width:1100px) {
+      .duplicate-page .dup-results-grid { grid-template-columns:minmax(0,1fr); }
+      .duplicate-page .delete-panel { position:static; }
+      .duplicate-page .controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:550px) {
+      .duplicate-page .dup-hero { align-items:flex-start; }
+      .duplicate-page .dup-hero-icon { width:38px; height:38px; border-radius:11px; }
+      .duplicate-page .dup-hero-icon .i { width:21px; height:21px; }
+      .duplicate-page .controls { grid-template-columns:minmax(0,1fr); }
+    }
   </style>
 </head>
 <body data-page="duplicates">
   <aside id="side"></aside>
   <main class="duplicate-page">
     <header class="dup-hero">
+      <span class="dup-hero-icon" aria-hidden="true"><svg class="i"><use href="#layers"/></svg></span>
       <div>
         <h1>Matrixify Duplicate Checker</h1>
         <p class="sub">Find duplicate handles, variant SKUs, barcodes, and repeated rows in an export.</p>
