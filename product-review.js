@@ -125,6 +125,43 @@ function reviewExportData(source, records, actionKeys) {
   };
 }
 
+function reviewCompletenessExportData(source, field) {
+  const productLevel = field.level === "product";
+  const productKeys = ["id", "handle", "title"];
+  const variantKeys = ["variant id", "variant sku", "variant barcode"];
+  const records = field.items.map(item => {
+    const first = item.rows[0];
+    const row = first.row.slice();
+    function fillContext(keys, rows) {
+      for (const key of keys) {
+        const index = source.column(key);
+        if (index < 0 || key === field.key || clean(row[index])) continue;
+        const match = rows.find(record => record.get(key));
+        if (match) row[index] = match.row[index];
+      }
+    }
+    fillContext(productKeys, productLevel ? item.rows : item.product.rows);
+    if (productLevel) {
+      for (const key of variantKeys) {
+        const index = source.column(key);
+        if (index >= 0) row[index] = "";
+      }
+    } else {
+      fillContext(variantKeys, item.rows);
+    }
+    return {...first, row};
+  });
+  const report = reviewExportData(source, records, [field.key]);
+  if (!productLevel) return report;
+  const omitted = new Set(variantKeys.map(source.column).filter(index => index >= 0).map(index => source.sourceHeaders[index]));
+  const columns = report.headers.flatMap((header, index) => omitted.has(header) ? [] : [index]);
+  return {
+    headers: columns.map(index => report.headers[index]),
+    rows: report.rows.map(row => columns.map(index => row[index])),
+    highlights: columns.map(index => report.highlights[index])
+  };
+}
+
 function initProductReview() {
   const get = name => document.getElementById("review-" + name);
   const file = get("file"), sheet = get("sheet"), run = get("run"), message = get("message");
@@ -380,6 +417,8 @@ function initProductReview() {
     seasonView.onchange = drawSeasons;
     drawSeasons();
 
+    const qualityExportStatus = get("quality-export-status");
+    qualityExportStatus.textContent = "";
     const completeness = missing.filter(field => field.label !== "Images").map(field => {
       const total = field.level === "product" ? products.length : variants.length;
       const count = total - field.items.length;
@@ -402,6 +441,18 @@ function initProductReview() {
       } else {
         meta.append(element("span", "Column unavailable"));
       }
+      const download = button("Download report", () => {
+        qualityExportStatus.textContent = "";
+        try {
+          const report = reviewCompletenessExportData(result, field);
+          exportReport("Missing " + field.label, report.headers, report.rows, report.highlights);
+        } catch (error) {
+          qualityExportStatus.textContent = "Could not export the " + field.label.toLowerCase() + " report. " + error.message;
+        }
+      }, "review-quality-export");
+      download.setAttribute("aria-label", "Download missing " + field.label.toLowerCase() + " report");
+      download.disabled = !field.available || !field.items.length;
+      meta.append(download);
       tile.append(ring, meta);
       return tile;
     });
