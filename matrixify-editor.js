@@ -739,8 +739,7 @@ function download(test) {
   XLSX.utils.book_append_sheet(book, sheet, 'Products');
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', day: '2-digit', month: '2-digit', year: '2-digit' }).formatToParts();
   const date = parts.filter(part => part.type !== 'literal').map(part => part.value).join('');
-  XLSX.writeFile(book, date + '-Matrixify-' + preview.mode + (test ? '-test' : '') + '.xlsx');
-  globalThis.Runs?.add(test ? 'Exported test workbook' : 'Exported Matrixify import', { items: cells.length });
+  HubExports.workbook(XLSX, book, date + '-Matrixify-' + preview.mode + (test ? '-test' : '') + '.xlsx', test ? 'Exported test workbook' : 'Exported Matrixify import', { items: cells.length });
 }
 
 function resetBatch() {
