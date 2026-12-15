@@ -217,8 +217,7 @@ function initProductReview() {
       timeZone: "Asia/Kuala_Lumpur", day: "2-digit", month: "2-digit", year: "2-digit"
     }).format(new Date()).replaceAll("/", "");
     const file = "(" + date + ") Matrixify_" + (name || "Product_Review") + ".xlsx";
-    XLSX.writeFile(workbook, file);
-    window.Runs?.add("Exported Matrixify review report", {file, items: rows.length});
+    HubExports.workbook(XLSX, workbook, file, "Exported Matrixify review report", { items: rows.length });
   }
   let reviewSource;
   function detail(title, headers, rows, records, actionKeys) {
