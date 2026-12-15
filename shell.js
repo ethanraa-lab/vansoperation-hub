@@ -37,7 +37,7 @@
     "timberland-stock": { label: "Timberland Shopify Stock Sync", icon: "link", href: "soon.html?p=timberland-stock", desc: "Prepare Timberland stock-sync files after confirming the channel mapping." },
     "columbia-images": { label: "Columbia Image Workbench", icon: "image", href: "columbia_image.html", desc: "Find and arrange Columbia images by style and colour." },
     "columbia-stock": { label: "Columbia Shopify Stock Sync", icon: "link", href: "soon.html?p=columbia-stock", desc: "Prepare Columbia stock-sync files after confirming the channel mapping." },
-    history:     { label: "Run History",              icon: "history", href: "soon.html?p=history",          desc: "Review activity recorded by the hub." },
+    history:     { label: "Run History",              icon: "history", href: "run-history.html",          desc: "Review activity recorded by the hub." },
     settings:    { label: "Settings",                 icon: "sliders", href: "soon.html?p=settings",         desc: "Mapping presets, channel codes and naming rules in one place." }
   };
   window.PAGES["marketplace-stock"] = { label: "Marketplace Stock Sync", icon: "marketplace-packages", href: "stock-sync.html", desc: "Convert supported channel exports to eRetail SkuChannel files." };
