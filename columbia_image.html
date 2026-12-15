@@ -877,7 +877,7 @@
   
 </main>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<script src="./shell.js?v=matrixify-editor-1"></script>
+<script src="./shell.js?v=export-history-1"></script>
 
 <script>
 (() => {
@@ -1268,7 +1268,7 @@ $('export').onclick = () => {
     wch: 30
   }];
   XLSX.utils.book_append_sheet(book, sheet, 'Images');
-  XLSX.writeFile(book, `Columbia_Images_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  HubExports.workbook(XLSX, book, `Columbia_Images_${new Date().toISOString().slice(0, 10)}.xlsx`, "Exported Columbia image workbook");
 };
 render();
 
