@@ -180,11 +180,11 @@
         return [];
       }
     },
-    add(activity, { items, market = "", status = "Completed", started, file = "" } = {}) {
+    add(activity, { items, market = "", status = "Completed", started, file = "", exportId = "" } = {}) {
       const now = Date.now();
       const records = this.get();
       records.unshift({
-        time: now, tool: P[cur]?.label || "Dotcom Tools Hub", activity, items, market, status, file,
+        time: now, tool: P[cur]?.label || "Dotcom Tools Hub", activity, items, market, status, file, exportId,
         seconds: started ? Math.max(0, (now - started) / 1000) : null
       });
       try {
@@ -212,5 +212,91 @@
       }
     }
   };
+
+  const retention = 3 * 24 * 60 * 60 * 1000;
+  let archiveDatabase;
+
+  function openArchive() {
+    archiveDatabase ??= new Promise((resolve, reject) => {
+      const request = indexedDB.open("dotcom-export-history", 1);
+      request.onupgradeneeded = () => {
+        const files = request.result.createObjectStore("files", { keyPath: "id" });
+        files.createIndex("expiresAt", "expiresAt");
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    return archiveDatabase;
+  }
+
+  async function archiveRequest(mode, action) {
+    const database = await openArchive();
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction("files", mode);
+      const request = action(transaction.objectStore("files"));
+      transaction.oncomplete = () => resolve(request?.result);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+
+  function purgeExpired() {
+    return archiveRequest("readwrite", files => {
+      const cursor = files.index("expiresAt").openKeyCursor(IDBKeyRange.upperBound(Date.now()));
+      cursor.onsuccess = () => {
+        const entry = cursor.result;
+        if (!entry) return;
+        files.delete(entry.primaryKey);
+        entry.continue();
+      };
+    });
+  }
+
+  function downloadBlob(blob, file) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = file;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  window.HubExports = {
+    save(blob, file, activity, details = {}) {
+      downloadBlob(blob, file);
+      const id = crypto.randomUUID();
+      const expiresAt = Date.now() + retention;
+      // Keep the original download usable if the browser cannot save a copy.
+      void purgeExpired()
+        .then(() => archiveRequest("readwrite", files => files.put({ id, blob, file, expiresAt })))
+        .catch(() => {})
+        .finally(() => {
+          Runs.add(activity, { ...details, file, exportId: id });
+          window.dispatchEvent(new Event("hub-export-saved"));
+        });
+    },
+    workbook(xlsx, workbook, file, activity, details) {
+      const bytes = xlsx.write(workbook, { bookType: "xlsx", type: "array" });
+      this.save(new Blob([bytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      }), file, activity, details);
+    },
+    async availableIds() {
+      await purgeExpired();
+      return new Set(await archiveRequest("readonly", files =>
+        files.index("expiresAt").getAllKeys(IDBKeyRange.lowerBound(Date.now(), true))));
+    },
+    async download(id) {
+      await purgeExpired();
+      const entry = await archiveRequest("readonly", files => files.get(id));
+      if (!entry || entry.expiresAt <= Date.now()) return false;
+      downloadBlob(entry.blob, entry.file);
+      return true;
+    }
+  };
+
+  void purgeExpired().catch(() => {});
+
   if (["hub", "collections", "images", "product-detail", "sku"].includes(cur)) Runs.add("Opened tool");
 })();
