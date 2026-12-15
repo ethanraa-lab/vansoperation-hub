@@ -6,6 +6,19 @@
   <title>Run History · Dotcom Tools Hub</title>
   <link rel="stylesheet" href="./shared.css?v=sidebar-glass-1">
   <style>
+    .history-hero {
+      margin-bottom: 20px;
+      padding: clamp(24px, 5vw, 52px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: radial-gradient(ellipse at top right, var(--accent-soft), transparent 72%), var(--card);
+    }
+    .history-hero h1 { margin: 0; font-size: clamp(34px, 5vw, 56px); line-height: 1.08; }
+    .history-hero p { margin: 10px 0 0; color: var(--muted); }
+    .history-metrics { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
+    .history-metrics span { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+    .history-download { padding: 6px 11px; white-space: nowrap; }
+    .history-filename { min-width: 170px; max-width: 320px; }
     .history-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
     .history-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; padding: 20px; }
     .history-controls label { display: grid; gap: 5px; font-weight: 700; }
@@ -22,10 +35,12 @@
 <body data-page="history">
   <aside id="side"></aside>
   <main>
-    <header class="top">
-      <div>
-        <h1>Run History</h1>
-        <p class="sub">Review tool activity and exports recorded in this browser.</p>
+    <header class="history-hero">
+      <h1>Run History</h1>
+      <p>Review tool activity and download exports again for up to 3 days in this browser.</p>
+      <div class="history-metrics">
+        <span id="total-activity">0 activities</span>
+        <span id="available-exports">0 files available</span>
       </div>
     </header>
     <section class="history-card" aria-label="Activity history">
@@ -36,25 +51,52 @@
         <label>Tool
           <select id="history-tool"><option value="">All tools</option></select>
         </label>
+        <label>Show
+          <select id="history-view">
+            <option value="all">All activity</option>
+            <option value="available">Downloadable files</option>
+          </select>
+        </label>
       </div>
       <p class="history-count" id="history-count" role="status"></p>
       <div class="history-table" role="region" aria-label="Run history table" tabindex="0">
         <table>
-          <thead><tr><th scope="col">Time (MYT)</th><th scope="col">Tool</th><th scope="col">Activity</th><th scope="col">File</th><th scope="col">Market</th><th scope="col">Items</th><th scope="col">Status</th><th scope="col">Duration</th></tr></thead>
+          <thead><tr><th scope="col">Time (MYT)</th><th scope="col">Tool</th><th scope="col">Activity</th><th scope="col">File</th><th scope="col">Market</th><th scope="col">Items</th><th scope="col">Status</th><th scope="col">Duration</th><th scope="col">Download</th></tr></thead>
           <tbody id="history-rows"></tbody>
         </table>
       </div>
     </section>
   </main>
-  <script src="./shell.js?v=run-history-1"></script>
+  <script src="./shell.js?v=export-history-1"></script>
   <script>
     const search = document.getElementById("history-search");
     const tool = document.getElementById("history-tool");
     const count = document.getElementById("history-count");
     const body = document.getElementById("history-rows");
 
+    const view = document.getElementById("history-view");
+    const total = document.getElementById("total-activity");
+    const available = document.getElementById("available-exports");
+    let availableIds = new Set();
+    let archiveUnavailable = false;
+
+    async function refreshHistory() {
+      try {
+        availableIds = await HubExports.availableIds();
+        archiveUnavailable = false;
+      } catch {
+        availableIds = new Set();
+        archiveUnavailable = true;
+      }
+      renderHistory();
+    }
+
     function renderHistory() {
       const records = Runs.get();
+      const downloadable = records.filter(record => availableIds.has(record.exportId)).length;
+      total.textContent = records.length + (records.length === 1 ? " activity" : " activities");
+      available.textContent = archiveUnavailable ? "File storage unavailable" :
+        downloadable + (downloadable === 1 ? " file available" : " files available");
       const selectedTool = tool.value;
       const names = [...new Set(records.map(record => record.tool).filter(Boolean))].sort();
       tool.replaceChildren(new Option("All tools", ""), ...names.map(name => new Option(name, name)));
@@ -62,6 +104,7 @@
 
       const query = search.value.trim().toLowerCase();
       const matches = records.filter(record =>
+        (view.value !== "available" || availableIds.has(record.exportId)) &&
         (!tool.value || record.tool === tool.value) &&
         [record.tool, record.activity, record.file].some(value => String(value ?? "").toLowerCase().includes(query))
       ).sort((a, b) => (b.time || 0) - (a.time || 0));
@@ -69,6 +112,7 @@
       count.textContent = matches.length + " of " + records.length + " activities";
       if (!records.length) {
         Runs.render(body);
+        body.rows[0].cells[0].colSpan = 9;
         return;
       }
       const rows = matches.map(record => {
@@ -77,6 +121,31 @@
           record.market || "—", record.items, record.status || "—", record.dur]) {
           row.insertCell().textContent = value;
         }
+        row.cells[3].className = "history-filename";
+        const download = row.insertCell();
+        if (availableIds.has(record.exportId)) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "btn history-download";
+          button.textContent = "Download";
+          button.setAttribute("aria-label", "Download " + record.file);
+          button.onclick = async () => {
+            button.disabled = true;
+            try {
+              if (!await HubExports.download(record.exportId)) {
+                await refreshHistory();
+                count.textContent = "This saved copy has expired or is unavailable.";
+              }
+            } catch {
+              count.textContent = "Could not read the saved copy from this browser.";
+            } finally {
+              button.disabled = false;
+            }
+          };
+          download.append(button);
+        } else {
+          download.textContent = record.exportId ? "Unavailable" : "—";
+        }
         return row;
       });
       const fragment = document.createDocumentFragment();
@@ -84,15 +153,23 @@
       body.replaceChildren(fragment);
       if (!rows.length) {
         const cell = body.insertRow().insertCell();
-        cell.colSpan = 8;
-        cell.textContent = "No activity matches your search and tool filter.";
+        cell.colSpan = 9;
+        cell.textContent = view.value === "available" && !downloadable
+          ? "No saved files are available. New hub exports can be downloaded here for 3 days."
+          : "No activity matches your filters.";
       }
     }
 
     search.addEventListener("input", renderHistory);
     tool.addEventListener("change", renderHistory);
-    window.addEventListener("pageshow", renderHistory);
-    window.addEventListener("storage", renderHistory);
+    view.addEventListener("change", renderHistory);
+    window.addEventListener("pageshow", refreshHistory);
+    window.addEventListener("storage", refreshHistory);
+    window.addEventListener("hub-export-saved", refreshHistory);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refreshHistory();
+    });
+    setInterval(refreshHistory, 30000);
     renderHistory();
   </script>
 </body>
