@@ -106,63 +106,169 @@ tbody tr:hover td{background:#f9faff}
 html{scroll-behavior:smooth}
 #workspace{scroll-margin-top:24px}
 .workspace-title{font-size:clamp(32px,4vw,50px);line-height:1.1;letter-spacing:-.055em}
-.home-hero{--ink:#15213a;--blue:#214db4;position:relative;isolation:isolate;overflow:hidden;min-height:calc(100svh - 76px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr);align-items:center;gap:clamp(24px,5vw,72px);padding:clamp(24px,5vw,74px);margin-bottom:38px;border:1px solid #dce2ed;border-radius:26px;background:#f3f5f9;color:var(--ink)}
-.hero-motion{position:absolute;inset:0;z-index:-1;pointer-events:none}
-.hero-motion::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#9aa9c34d 1px,transparent 1.5px) 0 0/22px 22px;mask-image:linear-gradient(110deg,transparent 12%,#000 78%)}
-.hero-wave{position:absolute;inset:0;background:radial-gradient(circle at var(--wave-x,25%) var(--wave-y,60%),#e2edff,#c5d7fc 48%,#eaf0ff 85%);clip-path:circle(0 at var(--wave-x,25%) var(--wave-y,60%));transition:clip-path .95s cubic-bezier(.22,.72,.26,1)}
-.home-hero[data-preview] .hero-wave{clip-path:circle(150% at var(--wave-x,25%) var(--wave-y,60%))}
-.home-copy h1{font-size:clamp(44px,6.2vw,96px);font-weight:800;line-height:.98;letter-spacing:-.085em;margin:0}
-.home-copy h1 em{font-style:normal;color:#46536b;transition:color .35s}
-.home-hero[data-preview] h1 em{color:var(--blue)}
-.home-copy p{font-size:clamp(15px,1.4vw,19px);line-height:1.55;max-width:37ch;margin:22px 0;color:#495772}
-.hero-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.hero-switch,.home-action{display:inline-flex;align-items:center;gap:9px;padding:10px 13px;min-height:42px;border-radius:10px;font:inherit;font-size:13px;font-weight:800;text-decoration:none}
-.hero-switch{background:#15213a;color:white;border:1px solid transparent;cursor:pointer}
-.hero-switch span{width:30px;height:17px;padding:3px;border-radius:20px;background:#ffffff45;}
-.hero-switch span::before{content:"";display:block;width:11px;height:11px;background:white;border-radius:50%;transition:transform .28s}
-.hero-switch[aria-checked="true"] span{background:#396de4}
-.hero-switch[aria-checked="true"] span::before{transform:translateX(13px)}
-.home-action{background:#fff;color:var(--blue);border:1px solid #c9d5eb}
-.hero-stage{min-width:0;padding:clamp(14px,2.5vw,26px);background:#ffffffdc;border:1px solid #d6dfed;border-radius:19px;box-shadow:0 20px 48px #15213a18}
-.hero-picker{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
-.hero-picker button{border:1px solid #d5deed;background:#f3f5f9;color:var(--ink);font:inherit;font-size:12px;font-weight:800;border-radius:999px;padding:7px 10px;cursor:pointer}
-.hero-picker button[aria-pressed="true"]{background:#15213a;color:#fff;border-color:#15213a}
-.hero-stage h2{font-size:clamp(21px,2.6vw,32px);line-height:1.12;margin:0 0 6px}
-.hero-panel[hidden]{display:none}
-.hero-panel p{font-size:14px;color:#495772;margin:0 0 15px;line-height:1.5}
-.hero-panel ol{display:grid;gap:7px;padding:0;margin:0;list-style:none;counter-reset:hero-step}
-.hero-panel li{counter-increment:hero-step;display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid #e1e6ef;border-radius:9px;background:#f3f5f9;font-size:13px;font-weight:700;transition:background .3s}
-.hero-panel li::before{content:counter(hero-step,decimal-leading-zero);display:grid;place-items:center;flex:0 0 26px;height:26px;border:1px solid #d5deed;border-radius:50%;color:#495772;font:700 11px Manrope,sans-serif}
-.home-hero[data-preview] .hero-panel li{background:#eaf0ff}
-.home-hero[data-preview] .hero-panel li::before{color:#fff;background:var(--blue);border-color:var(--blue);animation:hero-stamp .42s .28s cubic-bezier(.2,.75,.3,1.4) both}
-.home-hero[data-preview] .hero-panel li:nth-child(2)::before{animation-delay:.38s}
-.home-hero[data-preview] .hero-panel li:nth-child(3)::before{animation-delay:.48s}
-@keyframes hero-stamp{from{opacity:0;transform:rotate(-28deg) scale(1.9)}to{opacity:1;transform:none}}
-@media(max-width:800px){.home-hero{grid-template-columns:minmax(0,1fr);align-content:center}.home-copy h1{font-size:clamp(40px,9vw,72px)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.home-hero *,.home-hero *::before{transition:none!important;animation:none!important}}
+
+body.home-view[data-page="dashboard"]{background:linear-gradient(145deg,#edf6fb,#e7edf6 68%,#e0eaf4)}
+body.home-view[data-page="dashboard"] main{padding:24px 24px 42px 14px;max-width:none}
+.home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100svh - 48px);display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:clamp(30px,6vw,115px);padding:clamp(32px,4vw,74px);margin-bottom:38px;border:1px solid #c9ddf9;border-radius:clamp(25px,2.4vw,42px);background:#f7fbff;color:#172741;box-shadow:0 20px 60px #263c6114}
+.hero-motion,.hero-glow,.hero-ring,.hero-spark{position:absolute;pointer-events:none}
+.hero-motion{inset:0;z-index:-1;overflow:hidden;background:linear-gradient(120deg,#f4f8fd,#f8fbff 68%,#ebf8ff)}
+.hero-motion::after{content:"";position:absolute;inset:0;background:linear-gradient(#5d8ecb14 1px,transparent 1px),linear-gradient(90deg,#5d8ecb14 1px,transparent 1px);background-size:55px 55px;mask-image:linear-gradient(#0007,transparent 65%)}
+.hero-glow{inset:-20% -15%;animation:hero-drift 24s ease-in-out infinite alternate;background:radial-gradient(ellipse at 33% 32%,#81b9f481,transparent 35%),radial-gradient(ellipse at 51% 34%,#53c5e448,transparent 29%),radial-gradient(ellipse at 58% 32%,#799cf078,transparent 30%)}
+.hero-glow.secondary{animation-duration:30s;animation-delay:-11s;background:radial-gradient(ellipse at 23% 62%,#8fdef449,transparent 26%),radial-gradient(ellipse at 62% 77%,#a9b8f84d,transparent 32%),radial-gradient(ellipse at 87% 87%,#8bdbf65c,transparent 32%)}
+.hero-ring{width:42%;aspect-ratio:1;border:1px solid #6889ab25;border-radius:50%;top:-16%;left:51%}
+.hero-ring.secondary{width:24%;top:50%;left:45%}
+.hero-spark{width:6px;height:6px;border-radius:50%;left:var(--x);top:var(--y);background:#4a9ff2;box-shadow:0 0 12px #4a9ff2;animation:hero-float 7s var(--delay,0s) ease-in-out infinite alternate;opacity:.55}
+@keyframes hero-drift{to{transform:translate3d(5%,-3%,0) scale(1.08)}}
+@keyframes hero-float{to{transform:translate3d(0,-10px,0) rotate(1deg)}}
+.home-copy{min-width:0;align-self:center}
+.hero-eyebrow,.hero-brand-label,.hero-scroll{font-size:clamp(10px,.85vw,14px);letter-spacing:.15em;text-transform:uppercase;color:#52667f;font-weight:800}
+.hero-eyebrow{display:flex;align-items:center;gap:14px;margin:0 0 28px}
+.hero-eyebrow::before{content:"";width:34px;height:2px;background:linear-gradient(90deg,#2c75ee,#48bdf0)}
+.home-copy h1{margin:0;font-size:clamp(43px,4.65vw,88px);line-height:1.04;letter-spacing:-.055em;font-weight:800}
+.home-copy h1 em{font-style:normal;color:#2469df}
+.hero-intro{max-width:760px;margin:clamp(23px,3vw,37px) 0;color:#526985;font-size:clamp(16px,1.2vw,22px);line-height:1.75}
+.hero-vans{--brand:#b93240;--brand-tint:#fcebed}
+.hero-timberland{--brand:#905809;--brand-tint:#fbf1e1}
+.hero-columbia{--brand:#205fc1;--brand-tint:#e8f1ff}
+.hero-intro strong{color:var(--brand)}
+.hero-actions,.hero-stats,.hero-picker{display:flex;align-items:center;flex-wrap:wrap}
+.hero-actions{gap:18px clamp(18px,2.2vw,40px)}
+.home-action{display:inline-flex;align-items:center;gap:14px;padding:17px clamp(17px,1.65vw,30px);border-radius:16px;background:linear-gradient(120deg,#4080f1,#63c7e7);color:#071e3c;font-size:clamp(14px,1vw,17px);font-weight:800;box-shadow:0 9px 22px #377be344}
+.home-action:hover{filter:brightness(1.05)}
+.hero-stats{margin:0;color:#506681;gap:9px 0;padding:0;list-style:none;font-weight:650}
+.hero-stats li{display:flex;align-items:baseline;gap:8px;padding-inline:clamp(10px,1.35vw,25px)}
+.hero-stats li:first-child{padding-left:0}
+.hero-stats li+li{border-left:1px solid #a6bbd1}
+.hero-stats strong{font-size:clamp(20px,1.5vw,27px);color:#172741}
+.hero-brand-label{margin:clamp(25px,3vw,42px) 0 16px}
+.hero-picker{gap:10px}
+.hero-picker button{display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:12px 16px;border:1px solid #d8e1eb;border-radius:999px;background:#fffdfd;color:#344d6b;font:700 14px var(--sans)}
+.hero-picker button[aria-pressed="true"]{border-color:#a8c5eb}
+.hero-picker button::before,.hero-float-pill::before,.hero-stage-footer::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--brand,#5ca1f5);box-shadow:0 0 0 4px var(--brand-tint,#e7f2ff)}
+.hero-ticker{margin-top:clamp(22px,3vw,35px);overflow:hidden;border-block:1px solid #a7bdd435;mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent)}
+.hero-ticker-track{display:flex;width:max-content;animation:hero-ticker 34s linear infinite}
+.hero-ticker-track span{padding:16px 22px;color:#506781;font-size:13px;letter-spacing:.045em;font-weight:800;text-transform:uppercase;white-space:nowrap}
+@keyframes hero-ticker{to{transform:translateX(-50%)}}
+.hero-scroll{position:absolute;bottom:clamp(12px,2vw,30px);left:clamp(32px,4vw,74px);display:flex;align-items:center;gap:16px}
+.hero-scroll::after{content:"";width:22px;height:34px;border:2px solid #849bb780;border-radius:20px;background:radial-gradient(circle,#6b8cbb 2px,transparent 2.8px) center 6px/10px 10px no-repeat}
+.hero-stage{position:relative;min-width:0;width:min(100%,500px);justify-self:center;transform:translateY(clamp(38px,10vh,120px))}
+.hero-window{overflow:hidden;background:#fff;border:1px solid #e0e8f1;border-radius:25px;box-shadow:0 22px 55px #26476c2c}
+.hero-window-title{display:flex;align-items:center;gap:16px;padding:22px 24px;background:#fafbfd;border-bottom:1px solid #e8edf3;color:#516984}
+.hero-window-title strong{font-size:14px}
+.hero-window-lights{display:flex;gap:6px}
+.hero-window-lights i{width:9px;height:9px;border-radius:50%;background:#f28b86}
+.hero-window-lights i:nth-child(2){background:#f2be75}
+.hero-window-lights i:nth-child(3){background:#86d091}
+.hero-panel ol{display:grid;gap:12px;padding:24px 22px;margin:0;list-style:none;counter-reset:hero-step}
+.hero-panel li{counter-increment:hero-step;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:13px 11px;border:1px solid transparent;border-radius:13px;font-size:14px;font-weight:800}
+.hero-panel li:nth-child(2){background:#f0f6ff;border-color:#d8e8ff}
+.hero-panel li::before{content:counter(hero-step);display:grid;place-items:center;width:28px;height:28px;border:1px solid #cfe2ff;border-radius:8px;background:#e7f1ff;color:#235fc1;font-size:13px}
+.hero-panel small,.hero-brand-card small{display:block;color:#586f8c;font-size:12px;font-weight:600;margin-top:3px}
+.hero-badge{font-size:10px;white-space:nowrap;padding:6px 8px;border:1px solid #e0e5ec;border-radius:999px;background:#f0f3f7;color:#536782}
+.hero-badge.done{color:#21764b;background:#eaf7ef;border-color:#d1eee0}
+.hero-badge.review{color:#205dbb;background:#e3efff;border-color:#c8e0ff}
+.hero-window-note{margin:0 22px 23px;padding:12px;border-radius:10px;background:#f6f8fb;border:1px solid #e5eaf1;color:#526985}
+.hero-stage-footer{display:flex;align-items:center;gap:10px;padding:19px 22px;border-top:1px dashed #d9e4ee;color:#526985;font-weight:700}
+.hero-brand-card,.hero-float-pill{position:absolute;display:flex;align-items:center;gap:10px;color:#2b405c;background:#fff;border:1px solid #e4eaf1;box-shadow:0 12px 28px #263b551d;animation:hero-float 6s var(--delay,0s) ease-in-out infinite alternate;pointer-events:none}
+.hero-brand-card{padding:13px 16px;border-radius:20px}
+.hero-brand-card > span{display:grid;place-items:center;width:45px;height:45px;border-radius:13px;color:var(--brand);background:var(--brand-tint);font-weight:800;font-size:17px}
+.hero-brand-card.hero-vans{top:-11px;right:-5%;--delay:-1s}
+.hero-brand-card.hero-timberland{left:-10%;bottom:14%;--delay:-3s}
+.hero-brand-card.hero-columbia{right:-3%;bottom:-7px;--delay:-4s}
+.hero-float-pill{border-radius:999px;padding:9px 14px;font-size:12px;font-weight:800}
+.hero-float-pill.first{left:-12%;top:13%;--delay:-2s}
+.hero-float-pill.last{right:-8%;bottom:30%;--delay:-5s}
+body.home-view.sidebar-rail #side{color:#344d6b}
+body.home-view.sidebar-rail #side::before{background:#fafefff5;border:1px solid #d8e3ed;box-shadow:0 12px 36px #24497519}
+body.home-view #side :is(.brand b,.me b){color:#203754!important}
+body.home-view #side :is(.me small,.grp,.nav-planned){color:#536984}
+body.home-view #side .me,body.home-view #side .nav-children{border-color:#dce5ee}
+body.home-view #side .mark{display:grid;place-items:center;background:#e4f2ff;color:#4288e8;box-shadow:inset 0 0 0 1px #c5def8}
+body.home-view #side .mark svg{width:23px;height:23px}
+body.home-view #side .av{background:linear-gradient(135deg,#397df1,#62cae9);color:#0c2441}
+body.home-view #side #sidebar-pin{background:#f1f6fb;border-color:#d9e4ef;color:#435f7f}
+body.home-view #sidebar-nav :is(a,summary),body.home-view #sidebar-nav :is(a,summary) .i{color:#405b7d}
+body.home-view #sidebar-nav > a[aria-current="page"],body.home-view.sidebar-rail #sidebar-nav :is(a,summary):hover{background:#e5efff;color:#215ec0}
+body.home-view #sidebar-nav .nav-count{background:#e5efff;color:#36517b}
+body.home-view #sidebar-nav .nav-chevron{border-color:#536984}
+@media(min-width:901px){body.home-view.sidebar-rail:not(.sidebar-pinned)[data-page]{--sidebar-width:100px}body.home-view.sidebar-rail:not(.sidebar-pinned) #side{top:22px;height:calc(100svh - 44px);padding:23px 13px;margin-left:18px}body.home-view.sidebar-rail:not(.sidebar-pinned) #side::before{inset:0;border-radius:29px}body.home-view.sidebar-rail:not(.sidebar-pinned) #side .nav-children{background:#f9fcff;border-color:#dce5ee}body.home-view.sidebar-rail:not(.sidebar-pinned) #side .mark{width:49px;height:49px;border-radius:17px}body.home-view.sidebar-rail:not(.sidebar-pinned) #sidebar-nav :is(a,summary){margin-block:6px}}
+@media(max-width:1100px){.hero-brand-card{padding:8px 10px}.hero-brand-card > span{width:30px;height:30px}.hero-panel ol{padding:17px 12px}.hero-panel li{gap:8px}.hero-float-pill{padding:6px 10px}}
+@media(max-width:900px){body.home-view[data-page="dashboard"] main{padding:14px 14px 34px}body.home-view #side{background:#f8fcff;color:#344d6b}.home-hero{grid-template-columns:minmax(0,1fr);min-height:auto;padding:clamp(22px,5vw,52px);padding-bottom:75px;gap:32px}.hero-stage{transform:none;width:min(100%,500px);margin-top:6px}.hero-scroll{left:clamp(22px,5vw,52px)}.hero-float-pill{display:none}.hero-brand-card.hero-vans{right:7px;top:-14px}.hero-brand-card.hero-timberland,.hero-brand-card.hero-columbia{display:none}}
+@media(max-width:475px){.hero-eyebrow{margin-bottom:18px}.hero-window-title{padding:16px 12px;gap:9px}.hero-window-title strong{max-width:58%}.hero-brand-card.hero-vans{display:none}.hero-panel li{grid-template-columns:auto 1fr}.hero-badge{grid-column:2;justify-self:start}.hero-stats li{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.home-hero *{animation:none!important}.hero-ticker-track{flex-wrap:wrap;width:auto}.hero-ticker-track [aria-hidden="true"]{display:none}}
 </style>
 </head>
 <body data-page="dashboard">
 <aside id="side"></aside>
 <main>
-  <section class="home-hero" id="home" data-brand="0" aria-labelledby="home-title">
-    <div class="hero-motion" aria-hidden="true"><div class="hero-wave"></div></div>
+  <section class="home-hero" id="home" aria-labelledby="home-title">
+    <div class="hero-motion" aria-hidden="true">
+      <div class="hero-glow"></div><div class="hero-glow secondary"></div>
+      <div class="hero-ring"></div><div class="hero-ring secondary"></div>
+      <i class="hero-spark" style="--x:46%;--y:19%"></i>
+      <i class="hero-spark" style="--x:54%;--y:48%;--delay:-3s"></i>
+      <i class="hero-spark" style="--x:28%;--y:68%;--delay:-5s"></i>
+      <i class="hero-spark" style="--x:78%;--y:29%;--delay:-2s"></i>
+    </div>
     <div class="home-copy">
+      <p class="hero-eyebrow">E-commerce operations workspace</p>
       <h1 id="home-title">Keep products<br><em>moving.</em></h1>
-      <p>Build listings, find images and check product data for Vans, Timberland and Columbia.</p>
+      <p class="hero-intro">Build listings, find images, and check product data for <strong class="hero-vans">Vans</strong>, <strong class="hero-timberland">Timberland</strong>, and <strong class="hero-columbia">Columbia</strong>. One workspace for the tools your team actually uses.</p>
       <div class="hero-actions">
-        <button class="hero-switch" type="button" role="switch" aria-checked="false"><span aria-hidden="true"></span> Workflow preview</button>
-        <a class="home-action" href="#workspace">Explore the workspace <span aria-hidden="true">↓</span></a>
+        <a class="home-action" href="#workspace">Explore workspace <span aria-hidden="true">→</span></a>
+        <ul class="hero-stats"><li><strong data-hero-tool-count>9</strong> Tools</li><li><strong>3</strong> Brands</li><li><strong>1</strong> Workspace</li></ul>
       </div>
+      <p class="hero-brand-label">3 brands in one hub</p>
+      <div class="hero-picker" role="group" aria-label="Choose a brand workflow">
+        <button class="hero-vans" type="button" aria-pressed="true" aria-controls="hero-brand-0">Vans</button>
+        <button class="hero-timberland" type="button" aria-pressed="false" aria-controls="hero-brand-1">Timberland</button>
+        <button class="hero-columbia" type="button" aria-pressed="false" aria-controls="hero-brand-2">Columbia</button>
+      </div>
+      <div class="hero-ticker" aria-hidden="true"><div class="hero-ticker-track">
+        <span>Shopify tools</span><span>Image Workbench</span><span>Shared tools</span><span>One workspace</span><span>Vans</span><span>Timberland</span><span>Columbia</span>
+        <span aria-hidden="true">Shopify tools</span><span aria-hidden="true">Image Workbench</span><span aria-hidden="true">Shared tools</span><span aria-hidden="true">One workspace</span><span aria-hidden="true">Vans</span><span aria-hidden="true">Timberland</span><span aria-hidden="true">Columbia</span>
+      </div></div>
     </div>
     <div class="hero-stage">
-      <div class="hero-picker" role="group" aria-label="Choose a brand workflow"><button type="button" aria-pressed="true" aria-controls="hero-brand-0">Vans</button><button type="button" aria-pressed="false" aria-controls="hero-brand-1">Timberland</button><button type="button" aria-pressed="false" aria-controls="hero-brand-2">Columbia</button></div>
-      <div aria-live="polite">
-      <section class="hero-panel" id="hero-brand-0" aria-label="Vans workflow"><h2>From SAP to Shopify</h2><p>Build a product listing from the files you already have.</p><ol><li>Combine SAP and DAM files</li><li>Check the Matrixify preview</li><li>Download the import workbook</li></ol></section>
-      <section class="hero-panel" id="hero-brand-1" aria-label="Timberland workflow" hidden><h2>From item code to gallery</h2><p>Find product imagery in the Timberland workbench.</p><ol><li>Enter Timberland item codes</li><li>Find matching product images</li><li>Review the matches</li></ol></section>
-      <section class="hero-panel" id="hero-brand-2" aria-label="Columbia workflow" hidden><h2>Review the catalogue</h2><p>Use the shared Matrixify tools to check Columbia product data.</p><ol><li>Upload a Matrixify product export</li><li>Review status, seasons and missing fields</li><li>Check duplicate identifiers</li></ol></section>
+      <div class="hero-window">
+        <div aria-live="polite">
+          <section class="hero-panel" id="hero-brand-0" aria-label="Vans workflow">
+            <header class="hero-window-title"><span class="hero-window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>From SAP to Shopify</strong></header>
+            <ol>
+              <li><div>Combine SAP and DAM files<small>Upload source files</small></div><span class="hero-badge done">DONE</span></li>
+              <li><div>Check the Matrixify preview<small>Review mappings and products</small></div><span class="hero-badge review">IN REVIEW</span></li>
+              <li><div>Download the import workbook<small>Export Matrixify .xlsx</small></div><span class="hero-badge next">NEXT</span></li>
+            </ol>
+            <p class="hero-window-note">Prepare Matrixify product rows.</p>
+          </section>
+          <section class="hero-panel" id="hero-brand-1" aria-label="Timberland workflow" hidden>
+            <header class="hero-window-title"><span class="hero-window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>From item code to gallery</strong></header>
+            <ol>
+              <li><div>Enter Timberland item codes<small>Add the codes you want to look up</small></div></li>
+              <li><div>Find matching product images<small>Review matches for each code</small></div></li>
+              <li><div>Review the matches<small>Check the image order before export</small></div></li>
+            </ol>
+            <p class="hero-window-note">Prepare Timberland image rows.</p>
+          </section>
+          <section class="hero-panel" id="hero-brand-2" aria-label="Columbia workflow" hidden>
+            <header class="hero-window-title"><span class="hero-window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Review the catalogue</strong></header>
+            <ol>
+              <li><div>Upload a Matrixify product export<small>Load the Products worksheet</small></div></li>
+              <li><div>Review status, seasons and missing fields<small>Check the product breakdown</small></div></li>
+              <li><div>Check duplicate identifiers<small>Review the matching rows</small></div></li>
+            </ol>
+            <p class="hero-window-note">Check Columbia product data.</p>
+          </section>
+        </div>
+        <footer class="hero-stage-footer"><span><span data-hero-tool-count>9</span> tools across 3 brands</span></footer>
       </div>
+      <div class="hero-float-pill first" data-vans-accent aria-hidden="true">SAP + DAM merge</div>
+      <div class="hero-float-pill last" data-vans-accent aria-hidden="true">Matrixify ready</div>
+      <div class="hero-brand-card hero-vans" aria-hidden="true"><span>V</span><div><strong>Vans</strong><small>Brand tools</small></div></div>
+      <div class="hero-brand-card hero-timberland" aria-hidden="true"><span>T</span><div><strong>Timberland</strong><small>Brand tools</small></div></div>
+      <div class="hero-brand-card hero-columbia" aria-hidden="true"><span>C</span><div><strong>Columbia</strong><small>Brand tools</small></div></div>
     </div>
+    <a class="hero-scroll" href="#workspace" aria-label="Scroll to Workspace">Scroll</a>
   </section>
   <header class="top" id="workspace" tabindex="-1">
     <div><h2 class="workspace-title">Workspace</h2><p class="sub">E-commerce tools for Vans, Timberland, and Columbia.</p></div>
@@ -279,7 +385,7 @@ html{scroll-behavior:smooth}
   brandButtons.forEach((button, index) => {
     button.addEventListener('click', () => {
       if (button.getAttribute('aria-pressed') === 'true') return;
-      hero.dataset.brand = String(index);
+      hero.querySelectorAll("[data-vans-accent]").forEach(accent => { accent.hidden = index !== 0; });
       brandButtons.forEach((item, position) => {
         const selected = position === index;
         item.setAttribute('aria-pressed', String(selected));
@@ -287,14 +393,19 @@ html{scroll-behavior:smooth}
       });
     });
   });
-  const workflowSwitch = hero.querySelector('.hero-switch');
-  workflowSwitch.addEventListener('click', () => {
-    const bounds = hero.getBoundingClientRect();
-    const button = workflowSwitch.getBoundingClientRect();
-    hero.style.setProperty('--wave-x', (button.left + button.width / 2 - bounds.left) + 'px');
-    hero.style.setProperty('--wave-y', (button.top + button.height / 2 - bounds.top) + 'px');
-    workflowSwitch.setAttribute('aria-checked', String(hero.toggleAttribute('data-preview')));
-  });
+  const toolCount = document.querySelectorAll("#tools .tool").length;
+  hero.querySelectorAll("[data-hero-tool-count]").forEach(count => { count.textContent = toolCount; });
+  const sidebarMark = document.querySelector("#side .mark");
+  const originalMark = sidebarMark?.innerHTML;
+  function updateHomeView() {
+    const home = !location.hash || location.hash === "#home";
+    document.body.classList.toggle("home-view", home);
+    if (sidebarMark) {
+      sidebarMark.innerHTML = home ? '<svg class="i" aria-hidden="true"><use href="#layers"/></svg>' : originalMark;
+    }
+  }
+  updateHomeView();
+  window.addEventListener("hashchange", updateHomeView);
   const guides = {
   "overview": [
     [
