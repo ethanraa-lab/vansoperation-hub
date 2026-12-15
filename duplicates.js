@@ -136,18 +136,50 @@ function planDuplicateDeletes(matrix, sheetName, issues) {
         break;
       }
       const key = type === "variant" ? "variant:" + record.variant : "record:" + record.id;
-      members.set(key, { ...record, key, type });
+      if (!members.has(key)) members.set(key, { ...record, key, type, rowNumber });
     }
     if (!verified || members.size < 2) continue;
     groups.set(issue, [...members.keys()]);
-    for (const [key, record] of members) if (!targets.has(key)) targets.set(key, record);
+    for (const [key, record] of members) {
+      if (!targets.has(key) || record.rowNumber < targets.get(key).rowNumber) targets.set(key, record);
+    }
   }
   return {targetSheet, targets, groups, variantsByProduct};
 }
 
+function automaticDuplicateDeletes(plan, visible) {
+  const groups = visible.flatMap(issue => plan.groups.has(issue) ? [plan.groups.get(issue)] : []);
+  const candidates = [...new Set(groups.flat())].map(key => plan.targets.get(key));
+  const selected = new Set();
+  if (new Set(candidates.map(record => record.type)).size > 1) {
+    return {selected, remaining:groups.length, mixed:true};
+  }
+  const groupCounts = new Map();
+  const memberships = new Map();
+  for (const members of plan.groups.values()) {
+    groupCounts.set(members, members.length);
+    for (const key of members) {
+      if (!memberships.has(key)) memberships.set(key, []);
+      memberships.get(key).push(members);
+    }
+  }
+  const variantsLeft = new Map([...plan.variantsByProduct].map(([id, variants]) => [id, variants.size]));
+  // Prefer keeping the earliest eligible record in the workbook.
+  candidates.sort((a, b) => b.rowNumber - a.rowNumber);
+  for (const {key, id, type} of candidates) {
+    const groupsForRecord = memberships.get(key);
+    if (groupsForRecord.some(group => groupCounts.get(group) <= 1)) continue;
+    if (type === "variant" && variantsLeft.get(id) <= 1) continue;
+    selected.add(key);
+    for (const group of groupsForRecord) groupCounts.set(group, groupCounts.get(group) - 1);
+    if (type === "variant") variantsLeft.set(id, variantsLeft.get(id) - 1);
+  }
+  return {selected, remaining:groups.filter(group => groupCounts.get(group) > 1).length, mixed:false};
+}
+
 function duplicateDeleteRows(plan, selected) {
   const records = [...selected].map(key => plan.targets.get(key));
-  if (!records.length) throw Error("Select at least one duplicate to delete.");
+  if (!records.length) throw Error("No eligible duplicate records to export.");
   if (records.some(record => !record || record.type !== records[0].type)) {
     throw Error("Export product or collection deletions and variant deletions separately.");
   }
@@ -177,7 +209,7 @@ function initialize() {
   let workbook;
   let filename;
   let issues = [], deletePlan;
-  const selected = new Set();
+  let selected = new Set();
   const openGroups = new Set();
   const exportDelete = get("export-delete"), deleteStatus = get("delete-status");
   let revision = 0;
@@ -232,6 +264,8 @@ function initialize() {
     const body = get("issues");
     body.replaceChildren();
     const visible = issues.filter(issue => !filter.value || issue.check === filter.value);
+    const automatic = automaticDuplicateDeletes(deletePlan, visible);
+    selected = automatic.selected;
     for (const issue of visible) {
       const row = body.insertRow();
       const shownRows = issue.rows.slice(0, 20).join(", ");
@@ -249,26 +283,18 @@ function initialize() {
       review.open = openGroups.has(issue);
       review.ontoggle = () => review.open ? openGroups.add(issue) : openGroups.delete(issue);
       const summary = document.createElement("summary");
-      summary.textContent = "Select duplicates";
+      const count = members.filter(key => selected.has(key)).length;
+      summary.textContent = count ? count + " to delete · View records" : "View records";
       review.append(summary);
       for (const key of members) {
         const record = deletePlan.targets.get(key);
-        const label = document.createElement("label");
-        label.className = "delete-choice";
-        const box = document.createElement("input");
-        box.type = "checkbox";
-        box.checked = selected.has(key);
-        box.dataset.deleteKey = key;
-        box.onchange = () => {
-          if (box.checked) selected.add(key);
-          else selected.delete(key);
-          refreshDelete();
-        };
-        const description = document.createElement("span");
+        const line = document.createElement("div");
+        const removing = selected.has(key);
+        line.className = removing ? "delete-choice is-removing" : "delete-choice";
         const identity = record.type === "variant" ? "Variant " + record.variant + " · Product " + record.id : "ID " + record.id;
-        description.textContent = "Delete " + identity + (record.title || record.handle ? " · " + (record.title || record.handle) : "");
-        label.append(box, description);
-        review.append(label);
+        line.textContent = (removing ? "Delete " : "Keep ") + identity +
+          (record.title || record.handle ? " · " + (record.title || record.handle) : "");
+        review.append(line);
       }
       actions.append(review);
     }
@@ -277,12 +303,11 @@ function initialize() {
       cell.colSpan = 5;
       cell.textContent = "No duplicate groups found for these checks.";
     }
-    refreshDelete();
+    refreshDelete(automatic);
   }
 
-  function refreshDelete() {
+  function refreshDelete(automatic) {
     if (!exportDelete || !deleteStatus) return;
-    for (const box of get("issues").querySelectorAll("[data-delete-key]")) box.checked = selected.has(box.dataset.deleteKey);
     const preview = get("delete-preview");
     preview.replaceChildren();
     for (const key of selected) {
@@ -293,7 +318,17 @@ function initialize() {
       preview.append(item);
     }
     exportDelete.disabled = true;
-    deleteStatus.textContent = selected.size ? selected.size + " selected for deletion." : "Expand a duplicate group to select records for deletion.";
+    if (automatic.mixed) {
+      deleteStatus.textContent = "Choose a product, collection or variant check from Show to export one record type at a time.";
+      return;
+    }
+    deleteStatus.textContent = selected.size ? selected.size + " duplicate " + (selected.size === 1 ? "record" : "records") +
+      " ready to export." : "No eligible duplicate records to export.";
+    if (automatic.remaining) {
+      deleteStatus.textContent += " " + automatic.remaining +
+        (automatic.remaining === 1 ? " group still contains duplicates" : " groups still contain duplicates") +
+        " after applying the keep rules.";
+    }
     if (!selected.size) return;
     try {
       duplicateDeleteRows(deletePlan, selected);
