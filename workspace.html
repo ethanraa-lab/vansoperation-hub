@@ -321,6 +321,16 @@ body.home-view[data-page="dashboard"]{
 td{border-bottom-color:var(--line)}
 .guide-note{background:light-dark(#fff2d7,#382b1b);color:light-dark(#694200,#f2c987)}
 
+
+.hero-card-stack{position:relative}
+@media (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference){
+  .hero-card-stack{
+    transform:perspective(900px) translate3d(var(--hero-x,0px),var(--hero-y,0px),0)
+      rotateX(var(--hero-tilt-x,0deg)) rotateY(var(--hero-tilt-y,0deg));
+    transition:transform .42s cubic-bezier(.22,.72,.25,1);
+  }
+  .hero-stage[data-hero-tracking] .hero-card-stack{transition-duration:.16s}
+}
 </style>
 </head>
 <body data-page="dashboard">
@@ -355,43 +365,45 @@ td{border-bottom-color:var(--line)}
       </div></div>
     </div>
     <div class="hero-stage">
-      <div class="hero-window">
-        <div aria-live="polite">
-          <section class="hero-panel" id="hero-brand-0" aria-label="Vans workflow">
-            <header class="hero-window-title"><span class="hero-window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>From SAP to Shopify</strong></header>
-            <ol>
-              <li><div>Combine SAP and DAM files<small>Upload source files</small></div><span class="hero-badge done">DONE</span></li>
-              <li><div>Check the Matrixify preview<small>Review mappings and products</small></div><span class="hero-badge review">IN REVIEW</span></li>
-              <li><div>Download the import workbook<small>Export Matrixify .xlsx</small></div><span class="hero-badge next">NEXT</span></li>
-            </ol>
-            <p class="hero-window-note">Prepare Matrixify product rows.</p>
-          </section>
-          <section class="hero-panel" id="hero-brand-1" aria-label="Timberland workflow" hidden>
-            <header class="hero-window-title"><span class="hero-window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>From item code to gallery</strong></header>
-            <ol>
-              <li><div>Enter Timberland item codes<small>Add the codes you want to look up</small></div></li>
-              <li><div>Find matching product images<small>Review matches for each code</small></div></li>
-              <li><div>Review the matches<small>Check the image order before export</small></div></li>
-            </ol>
-            <p class="hero-window-note">Prepare Timberland image rows.</p>
-          </section>
-          <section class="hero-panel" id="hero-brand-2" aria-label="Columbia workflow" hidden>
-            <header class="hero-window-title"><span class="hero-window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Review the catalogue</strong></header>
-            <ol>
-              <li><div>Upload a Matrixify product export<small>Load the Products worksheet</small></div></li>
-              <li><div>Review status, seasons and missing fields<small>Check the product breakdown</small></div></li>
-              <li><div>Check duplicate identifiers<small>Review the matching rows</small></div></li>
-            </ol>
-            <p class="hero-window-note">Check Columbia product data.</p>
-          </section>
+      <div class="hero-card-stack">
+        <div class="hero-window">
+          <div aria-live="polite">
+            <section class="hero-panel" id="hero-brand-0" aria-label="Vans workflow">
+              <header class="hero-window-title"><span class="hero-window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>From SAP to Shopify</strong></header>
+              <ol>
+                <li><div>Combine SAP and DAM files<small>Upload source files</small></div><span class="hero-badge done">DONE</span></li>
+                <li><div>Check the Matrixify preview<small>Review mappings and products</small></div><span class="hero-badge review">IN REVIEW</span></li>
+                <li><div>Download the import workbook<small>Export Matrixify .xlsx</small></div><span class="hero-badge next">NEXT</span></li>
+              </ol>
+              <p class="hero-window-note">Prepare Matrixify product rows.</p>
+            </section>
+            <section class="hero-panel" id="hero-brand-1" aria-label="Timberland workflow" hidden>
+              <header class="hero-window-title"><span class="hero-window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>From item code to gallery</strong></header>
+              <ol>
+                <li><div>Enter Timberland item codes<small>Add the codes you want to look up</small></div></li>
+                <li><div>Find matching product images<small>Review matches for each code</small></div></li>
+                <li><div>Review the matches<small>Check the image order before export</small></div></li>
+              </ol>
+              <p class="hero-window-note">Prepare Timberland image rows.</p>
+            </section>
+            <section class="hero-panel" id="hero-brand-2" aria-label="Columbia workflow" hidden>
+              <header class="hero-window-title"><span class="hero-window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Review the catalogue</strong></header>
+              <ol>
+                <li><div>Upload a Matrixify product export<small>Load the Products worksheet</small></div></li>
+                <li><div>Review status, seasons and missing fields<small>Check the product breakdown</small></div></li>
+                <li><div>Check duplicate identifiers<small>Review the matching rows</small></div></li>
+              </ol>
+              <p class="hero-window-note">Check Columbia product data.</p>
+            </section>
+          </div>
+          <footer class="hero-stage-footer"><span><span data-hero-tool-count>9</span> tools across 3 brands</span></footer>
         </div>
-        <footer class="hero-stage-footer"><span><span data-hero-tool-count>9</span> tools across 3 brands</span></footer>
+        <div class="hero-float-pill first" data-vans-accent aria-hidden="true">SAP + DAM merge</div>
+        <div class="hero-float-pill last" data-vans-accent aria-hidden="true">Matrixify ready</div>
+        <div class="hero-brand-card hero-vans" aria-hidden="true"><span>V</span><div><strong>Vans</strong><small>Brand tools</small></div></div>
+        <div class="hero-brand-card hero-timberland" aria-hidden="true"><span>T</span><div><strong>Timberland</strong><small>Brand tools</small></div></div>
+        <div class="hero-brand-card hero-columbia" aria-hidden="true"><span>C</span><div><strong>Columbia</strong><small>Brand tools</small></div></div>
       </div>
-      <div class="hero-float-pill first" data-vans-accent aria-hidden="true">SAP + DAM merge</div>
-      <div class="hero-float-pill last" data-vans-accent aria-hidden="true">Matrixify ready</div>
-      <div class="hero-brand-card hero-vans" aria-hidden="true"><span>V</span><div><strong>Vans</strong><small>Brand tools</small></div></div>
-      <div class="hero-brand-card hero-timberland" aria-hidden="true"><span>T</span><div><strong>Timberland</strong><small>Brand tools</small></div></div>
-      <div class="hero-brand-card hero-columbia" aria-hidden="true"><span>C</span><div><strong>Columbia</strong><small>Brand tools</small></div></div>
     </div>
     <a class="hero-scroll" href="#workspace" aria-label="Scroll to Workspace">Scroll</a>
   </section>
@@ -533,6 +545,30 @@ td{border-bottom-color:var(--line)}
 <script>
 (function () {
   const hero = document.querySelector('#home');
+  const heroStage = hero.querySelector(".hero-stage");
+  const heroMotion = matchMedia("(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference)");
+  function resetHeroTilt() {
+    heroStage.removeAttribute("data-hero-tracking");
+    for (const property of ["--hero-x", "--hero-y", "--hero-tilt-x", "--hero-tilt-y"]) {
+      heroStage.style.removeProperty(property);
+    }
+  }
+  heroStage.addEventListener("pointermove", event => {
+    if (!heroMotion.matches || event.pointerType !== "mouse") return;
+    const bounds = heroStage.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const normalize = value => Math.max(-1, Math.min(1, value * 2 - 1));
+    const x = normalize((event.clientX - bounds.left) / bounds.width);
+    const y = normalize((event.clientY - bounds.top) / bounds.height);
+    heroStage.setAttribute("data-hero-tracking", "");
+    heroStage.style.setProperty("--hero-x", (x * 10).toFixed(2) + "px");
+    heroStage.style.setProperty("--hero-y", (y * 8).toFixed(2) + "px");
+    heroStage.style.setProperty("--hero-tilt-x", (-y * 5).toFixed(2) + "deg");
+    heroStage.style.setProperty("--hero-tilt-y", (x * 6).toFixed(2) + "deg");
+  }, { passive: true });
+  heroStage.addEventListener("pointerleave", resetHeroTilt);
+  heroStage.addEventListener("pointercancel", resetHeroTilt);
+  heroMotion.addEventListener("change", resetHeroTilt);
   const brandButtons = [...hero.querySelectorAll('.hero-picker button')];
   const brandPanels = [...hero.querySelectorAll('.hero-panel')];
   brandButtons.forEach((button, index) => {
