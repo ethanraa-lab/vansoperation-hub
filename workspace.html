@@ -182,6 +182,43 @@ body.home-view[data-page="dashboard"] main{padding:24px 24px 42px 14px;max-width
 @media(max-width:900px){body.home-view[data-page="dashboard"] main{padding:14px 14px 34px}.home-hero{grid-template-columns:minmax(0,1fr);min-height:auto;padding:clamp(22px,5vw,52px);padding-bottom:75px;gap:32px}.hero-stage{transform:none;width:min(100%,500px);margin-top:6px}.hero-scroll{left:clamp(22px,5vw,52px)}.hero-float-pill{display:none}.hero-brand-card.hero-vans{right:7px;top:-14px}.hero-brand-card.hero-timberland,.hero-brand-card.hero-columbia{display:none}}
 @media(max-width:475px){.hero-eyebrow{margin-bottom:18px}.hero-window-title{padding:16px 12px;gap:9px}.hero-window-title strong{max-width:58%}.hero-brand-card.hero-vans{display:none}.hero-panel li{grid-template-columns:auto 1fr}.hero-badge{grid-column:2;justify-self:start}.hero-stats li{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.home-hero *{animation:none!important}.hero-ticker-track{flex-wrap:wrap;width:auto}.hero-ticker-track [aria-hidden="true"]{display:none}}
+
+.workspace-area{position:relative;isolation:isolate;overflow:clip;scroll-margin-top:16px;padding:clamp(20px,3.3vw,54px);border:1px solid #d6e5f6;border-radius:28px;background:#f3f8fe}
+.workspace-motion,.workspace-glow{position:absolute;pointer-events:none}
+.workspace-motion{inset:0;z-index:-1;overflow:hidden;background:linear-gradient(110deg,#eaf7fd,#f3f8fe 68%,#eaf1fb)}
+.workspace-motion::after{content:"";position:absolute;inset:0;background:linear-gradient(#5d8ecb15 1px,transparent 1px),linear-gradient(90deg,#5d8ecb15 1px,transparent 1px);background-size:55px 55px}
+.workspace-glow{inset:-110px -12%;background:radial-gradient(ellipse at 46% 28%,#74adf168,transparent 51%),radial-gradient(ellipse at 10% 55%,#83daf057,transparent 43%);background-size:100% 900px;background-repeat:repeat-y;animation:workspace-drift 25s ease-in-out infinite alternate}
+.workspace-glow.secondary{background-image:radial-gradient(ellipse at 63% 48%,#88aafa47,transparent 47%),radial-gradient(ellipse at 91% 75%,#a2dbfb36,transparent 42%);animation-duration:34s;animation-delay:-12s}
+@keyframes workspace-drift{to{transform:translate3d(7%,36px,0) scale(1.05)}}
+.workspace-intro{margin-bottom:30px}
+.workspace-intro .hero-eyebrow{margin:0 0 18px}
+.workspace-intro .workspace-title{margin:0;color:#172741}
+.workspace-title em{font-style:normal;color:#2269d6;background:linear-gradient(100deg,#2469df,#1386ad);background-clip:text;-webkit-text-fill-color:transparent}
+.workspace-intro .sub{max-width:680px;margin-top:16px;line-height:1.65}
+.workspace-intro-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.workspace-total{margin:0;padding:9px 15px;background:#ffffffca;border:1px solid #d6e4f2;border-radius:999px;color:#526984;white-space:nowrap;font-size:13px}
+.workspace-total strong{color:#214574}
+.workspace-filters{margin-bottom:24px}
+.workspace-filters label{display:block;margin-bottom:5px;color:#263d59;font-weight:750}
+.workspace-search{display:flex;align-items:center;gap:9px;max-width:390px;padding:0 13px;border:1px solid #bdcee2;border-radius:13px;background:#fff;color:#526984}
+.workspace-search:focus-within{outline:2px solid #2875d4;outline-offset:2px}
+.workspace-search input{width:100%;min-width:0;padding:12px 0;border:0;outline:0;background:none;color:#172741;font:inherit}
+.workspace-search input:focus-visible{outline:0}
+.workspace-categories{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.workspace-categories button,.workspace-no-tools button{cursor:pointer;border:1px solid #bacfe5;border-radius:12px;background:#f7fbffe3;color:#355373;padding:9px 13px;font:750 13px var(--sans)}
+.workspace-categories button{display:inline-flex;align-items:center;gap:7px}
+.workspace-categories button:not([data-category="all"])::before{content:"";width:7px;height:7px;border-radius:50%;background:#4876d6}
+.workspace-categories [data-category="shopify"]::before{background:#27815c}
+.workspace-categories [data-category="shared"]::before{background:#197b9d}
+.workspace-categories button[aria-pressed="true"]{background:#d9ebff;border-color:#8bbbf7;color:#184f98}
+.workspace-categories button:hover,.workspace-no-tools button:hover{background:#e4f1ff}
+.workspace-categories [data-category-count]{padding:1px 7px;border-radius:999px;background:#dce8f4;color:#395572;font-size:11px}
+.workspace-no-tools{padding:16px;margin-bottom:24px;border-radius:14px;background:#fff;color:#435f7f}
+.workspace-no-tools p{margin:0 0 10px}
+.workspace-sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.workspace-area [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.workspace-glow{animation:none}}
+
 </style>
 </head>
 <body data-page="dashboard">
@@ -256,12 +293,39 @@ body.home-view[data-page="dashboard"] main{padding:24px 24px 42px 14px;max-width
     </div>
     <a class="hero-scroll" href="#workspace" aria-label="Scroll to Workspace">Scroll</a>
   </section>
-  <header class="top" id="workspace" tabindex="-1">
-    <div><h2 class="workspace-title">Workspace</h2><p class="sub">E-commerce tools for Vans, Timberland, and Columbia.</p></div>
-    <button type="button" class="btn workspace-help" data-guide="overview"><span aria-hidden="true">?</span> How to use</button>
-  </header>
+  <section id="workspace" class="workspace-area" aria-labelledby="workspace-title" tabindex="-1">
+    <div class="workspace-motion" aria-hidden="true"><div class="workspace-glow"></div><div class="workspace-glow secondary"></div></div>
+    <header class="top workspace-intro">
+      <div>
+        <p class="hero-eyebrow">Workspace</p>
+        <h2 class="workspace-title" id="workspace-title">Pick a tool and <em>get to work.</em></h2>
+        <p class="sub">Build listings, find product images, and check product data for Vans, Timberland, and Columbia.</p>
+      </div>
+      <div class="workspace-intro-actions">
+        <p class="workspace-total"><strong data-workspace-total>9</strong> tools available</p>
+        <button type="button" class="btn workspace-help" data-guide="overview"><span aria-hidden="true">?</span> How to use</button>
+      </div>
+    </header>
+    <div class="workspace-filters">
+      <label for="workspace-search">Search tools</label>
+      <div class="workspace-search">
+        <svg class="i" aria-hidden="true" viewBox="0 0 20 20"><circle cx="9" cy="9" r="6"/><path d="m14 14 5 5"/></svg>
+        <input type="search" id="workspace-search" placeholder="Search by tool, brand, or keyword…" aria-controls="tools">
+      </div>
+      <div class="workspace-categories" role="group" aria-label="Filter by tool category">
+        <button type="button" data-category="all" aria-pressed="true" aria-controls="tools">All <span data-category-count>9</span></button>
+        <button type="button" data-category="shopify" aria-pressed="false" aria-controls="tools">Shopify <span data-category-count>5</span></button>
+        <button type="button" data-category="images" aria-pressed="false" aria-controls="tools">Image Workbench <span data-category-count>3</span></button>
+        <button type="button" data-category="shared" aria-pressed="false" aria-controls="tools">Shared <span data-category-count>1</span></button>
+      </div>
+      <p class="workspace-sr-only" id="workspace-result-status" role="status"></p>
+    </div>
+    <div id="workspace-no-tools" class="workspace-no-tools" hidden>
+      <p>No tools match your search.</p>
+      <button type="button" id="workspace-clear-filters">Clear filters</button>
+    </div>
   <div id="tools">
-  <section class="tool-section"  aria-labelledby="group-0">
+  <section class="tool-section"  data-tool-category="shopify" aria-labelledby="group-0">
     <header><h2 id="group-0"><svg class="i" aria-hidden="true"><use href="#layers"/></svg> Shopify <small>5 tools</small></h2><p>Prepare and check product data for the Shopify stores.</p></header>
     <div class="tools">
       <article class="tool" data-brand-card="vans">
@@ -296,7 +360,7 @@ body.home-view[data-page="dashboard"] main{padding:24px 24px 42px 14px;max-width
       </article>
     </div>
   </section>
-  <section class="tool-section" id="brands" aria-labelledby="group-1">
+  <section class="tool-section" id="brands" data-tool-category="images" aria-labelledby="group-1">
     <header><h2 id="group-1"><svg class="i" aria-hidden="true"><use href="#image"/></svg> Image Workbench <small>3 tools</small></h2><p>Find and arrange product images by item code. One workbench for each brand.</p></header>
     <div class="tools">
       <article class="tool" data-brand-card="vans">
@@ -319,7 +383,7 @@ body.home-view[data-page="dashboard"] main{padding:24px 24px 42px 14px;max-width
       </article>
     </div>
   </section>
-  <section class="tool-section"  aria-labelledby="group-2">
+  <section class="tool-section"  data-tool-category="shared" aria-labelledby="group-2">
     <header><h2 id="group-2"><svg class="i" aria-hidden="true"><use href="#link"/></svg> Shared tools <small>1 tool</small></h2><p>Tools used across brands.</p></header>
     <div class="tools">
       <article class="tool">
@@ -345,6 +409,7 @@ body.home-view[data-page="dashboard"] main{padding:24px 24px 42px 14px;max-width
   </div>
   <p class="history-link"><a href="soon.html?p=history">View full run history →</a></p>
   </div></section>
+  </section>
   <dialog id="tool-guide" aria-labelledby="guide-title">
     <header class="guide-head">
       <div class="guide-heading"><span class="guide-icon" aria-hidden="true"><svg class="i"><use id="guide-glyph" href="#nav-home"/></svg></span><div><span class="guide-kicker">How to use</span><h2 id="guide-title"></h2></div></div>
@@ -386,6 +451,62 @@ body.home-view[data-page="dashboard"] main{padding:24px 24px 42px 14px;max-width
   }
   updateHomeView();
   window.addEventListener("hashchange", updateHomeView);
+  const toolSearch = document.getElementById("workspace-search");
+  const filterButtons = [...document.querySelectorAll(".workspace-categories [data-category]")];
+  const toolGroups = [...document.querySelectorAll("#tools [data-tool-category]")].map(section => {
+    const heading = section.querySelector("h2");
+    const group = section.dataset.toolCategory;
+    const cards = [...section.querySelectorAll(".tool")].map(card => ({
+      card,
+      keywords: [
+        filterButtons.find(button => button.dataset.category === group)?.firstChild?.textContent,
+        card.querySelector("h3").textContent,
+        card.querySelector("p").textContent,
+        card.dataset.brandCard,
+        ...((group !== "images" && !card.dataset.brandCard) ? ["all brands", "vans", "timberland", "columbia"] : [])
+      ].filter(Boolean).join(" ").toLowerCase()
+    }));
+    return { section, group, cards, count: heading.querySelector("small") };
+  });
+  let toolCategory = "all";
+  function filterTools() {
+    const terms = toolSearch.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const counts = { all: 0 };
+    let visible = 0;
+    for (const { section, group, cards, count } of toolGroups) {
+      const active = toolCategory === "all" || toolCategory === group;
+      let matches = 0;
+      for (const { card, keywords } of cards) {
+        const match = terms.every(term => keywords.includes(term));
+        card.hidden = !match;
+        if (match) matches++;
+      }
+      counts[group] = matches;
+      counts.all += matches;
+      section.hidden = !active || matches === 0;
+      count.textContent = matches + (matches === 1 ? " tool" : " tools");
+      if (active) visible += matches;
+    }
+    for (const button of filterButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.category === toolCategory));
+      button.querySelector("[data-category-count]").textContent = counts[button.dataset.category];
+    }
+    document.getElementById("workspace-no-tools").hidden = visible !== 0;
+    document.getElementById("workspace-result-status").textContent = visible + (visible === 1 ? " tool shown." : " tools shown.");
+  }
+  document.querySelector("[data-workspace-total]").textContent = toolCount;
+  toolSearch.addEventListener("input", filterTools);
+  for (const button of filterButtons) button.addEventListener("click", () => {
+    toolCategory = button.dataset.category;
+    filterTools();
+  });
+  document.getElementById("workspace-clear-filters").addEventListener("click", () => {
+    toolSearch.value = "";
+    toolCategory = "all";
+    filterTools();
+    toolSearch.focus();
+  });
+  filterTools();
   const guides = {
   "overview": [
     [
