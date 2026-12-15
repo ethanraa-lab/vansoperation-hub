@@ -215,9 +215,21 @@ $("#file").addEventListener("change", async e=>{
 /* ---------- Fetch and parse ---------- */
 async function getPage(url){
   const w=$("#worker").value.trim().replace(/\/$/,"");
-  const r=await fetch(`${w}/?url=${encodeURIComponent(url)}`);
-  if (!r.ok) throw new Error(`Worker request failed (${r.status})`);
-  return r.json();
+  if (!w) throw new Error("Set the storefront Worker URL in Sources.");
+  const endpoint = new URL(w);
+  if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password) {
+    throw new Error("Enter a valid HTTPS storefront Worker URL in Sources.");
+  }
+  endpoint.searchParams.set("url", url);
+  const r = await fetch(endpoint, {signal: AbortSignal.timeout(12000)}).catch(error => {
+    throw new Error(error.name === "TimeoutError" ? "Storefront Worker timed out." : "Could not reach the storefront Worker from this page.");
+  });
+  if (!r.ok) throw new Error(`Storefront Worker returned HTTP ${r.status}.`);
+  const page = await r.json().catch(() => null);
+  if (!page || typeof page.html !== "string") {
+    throw new Error("Storefront Worker did not return the expected page data.");
+  }
+  return page;
 }
 function ldProduct(doc){
   for(const s of doc.querySelectorAll('script[type="application/ld+json"]')){
@@ -282,7 +294,12 @@ function verifiedProduct(page, requestedUrl, site, code){
 async function lookup(site, code){
   const searchUrl = site.search(code);
   const searchPage = await getPage(searchUrl);
-  if (!canReadPage(searchPage)) return null;
+  if (!canReadPage(searchPage)) {
+    if (Number(searchPage.status) === 404) return null;
+    throw new Error(`Vans ${site.id} did not return a readable search page` +
+      (searchPage.status ? ` (HTTP ${searchPage.status}).` : "."));
+  }
+  if (extract(searchPage.html).interstitial) throw new Error(`Vans ${site.id} returned a blocked or unsupported page.`);
   const direct = verifiedProduct(searchPage, searchUrl, site, code);
   if (direct) return direct;
 
@@ -292,10 +309,20 @@ async function lookup(site, code){
     const url = storefrontUrl(link.getAttribute("href"), site);
     if (url && matchesProductCode(url.pathname, code)) links.add(url.href);
   }
+  let failedPage;
   for (const url of links) {
-    const product = verifiedProduct(await getPage(url), url, site, code);
-    if (product) return product;
+    try {
+      const page = await getPage(url);
+      if (Number(page.status) === 403 || Number(page.status) === 429) {
+        throw new Error(`Vans ${site.id} returned HTTP ${page.status} for the product page.`);
+      }
+      const product = verifiedProduct(page, url, site, code);
+      if (product) return product;
+    } catch (error) {
+      failedPage = error;
+    }
   }
+  if (failedPage) throw failedPage;
   return null;
 }
 
@@ -306,8 +333,12 @@ async function lookupIndexed(endpoint, token, code){
     body: JSON.stringify({code}),
     signal: AbortSignal.timeout(25000)
   });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Indexed search unavailable.");
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    const error = new Error(data?.error || `Indexed Worker returned an unusable response (HTTP ${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
   const product = data.product;
   if (!product || product.code !== code) return null;
   const site = SITES.find(candidate => storefrontUrl(product.url, candidate));
@@ -338,23 +369,38 @@ $("#run").addEventListener("click", async ()=>{
       return alert("Enter an HTTPS search Worker URL and its access token.");
     }
   }
-  if (!storefrontEnabled && !indexedEndpoint) return alert("Set up a storefront Worker or an indexed search Worker.");
+  if (!storefrontEnabled && !indexedEndpoint) {
+    $("#progress").textContent = "No lookup source configured. Enter your storefront Worker URL or set up indexed search under Sources.";
+    $("#worker").focus();
+    return;
+  }
   const indexedResults = new Map();
   let indexedFailure = "";
   const input=parseInput($("#codes").value);
   if(!input.length) return alert("Add at least one item code that starts with VN.");
   const sites=storefrontEnabled ? SITES.filter(s=>s.on) : [], both=$("#both").checked;
+  if (!sites.length && !indexedEndpoint) {
+    $("#progress").textContent = "Enable at least one Vans storefront under Search order.";
+    $("#sites").closest("details").open = true;
+    return;
+  }
   rows=input.map(r=>({...r,cands:[],pick:0,done:false}));
   $("#run").disabled=true; $("#results").hidden=false; step(1); draw();
   for(let i=0;i<rows.length;i++){
     $("#progress").textContent=`Searching ${i+1} of ${rows.length}: ${rows[i].code}`; $("#barfill").style.width=(i/rows.length*100)+"%";
+    const sourceErrors = new Set();
+    const row = rows[i];
     for(const s of sites){
-      if(both && rows[i].cands.length && !["US","UK"].includes(s.id)) break;
-      try{ const c=await lookup(s, rows[i].code); if(c) rows[i].cands.push(c); }catch(e){}
+      if(both && row.cands.length && !["US","UK"].includes(s.id)) break;
+      try {
+        const candidate = await lookup(s, row.code);
+        if (candidate) row.cands.push(candidate);
+      } catch (error) {
+        sourceErrors.add(error.message);
+      }
       if(!both && rows[i].cands.length) break;
       await wait(300);
     }
-    const row = rows[i];
     if (!row.cands.length && indexedEndpoint) {
       try {
         if (indexedFailure) throw new Error(indexedFailure);
@@ -362,10 +408,11 @@ $("#run").addEventListener("click", async ()=>{
         const candidate = indexedResults.get(row.code);
         if (candidate) row.cands.push({...candidate});
       } catch (error) {
-        indexedFailure = error.message;
-        row.lookupError = indexedFailure;
+        if ([401, 403, 503].includes(error.status)) indexedFailure = error.message;
+        sourceErrors.add(error.name === "TimeoutError" ? "Indexed search timed out." : error.message);
       }
     }
+    if (!row.cands.length && sourceErrors.size) row.lookupError = [...sourceErrors].slice(0, 2).join(" ");
     row.done=true; draw();
   }
   $("#progress").textContent="Done"; $("#barfill").style.width="100%"; $("#run").disabled=false; step(2); draw();
@@ -374,7 +421,7 @@ $("#run").addEventListener("click", async ()=>{
 /* ---------- Preview table ---------- */
 function status(r){
   if(!r.done) return '<span class="badge b-warn">Searching</span>';
-  if (r.lookupError && !r.cands.length) return `<span class="badge b-warn">Indexed search unavailable</span><div>${esc(r.lookupError)}</div>`;
+  if (r.lookupError && !r.cands.length) return `<span class="badge b-warn">Lookup incomplete</span><div>${esc(r.lookupError)}</div>`;
   const c=r.cands[r.pick]; if(!c) return '<span class="badge b-bad">Not found</span>';
   if (c.site.endsWith(" · Indexed") && (!c.body || !c.pdp)) return '<span class="badge b-warn">Review missing content</span>';
   return c.pdp?'<span class="badge b-ok">Found</span>':'<span class="badge b-warn">No bullets</span>';
