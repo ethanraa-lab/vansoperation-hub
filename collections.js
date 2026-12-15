@@ -399,8 +399,7 @@ function initialize() {
     get("download-preview").onclick = () => {
       const book = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), "Collections");
-      XLSX.writeFile(book, filename);
-      window.Runs?.add("Downloaded SG collection " + kind.toLowerCase(), { items: chosen.length, market: "SG", file: filename });
+      HubExports.workbook(XLSX, book, filename, "Downloaded SG collection " + kind.toLowerCase(), { items: chosen.length, market: "SG" });
       dialog.close();
     };
     dialog.showModal();
@@ -432,8 +431,7 @@ function initialize() {
       XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), name);
     }
     const filename = "Vans-MY-SG-Collection-Review.xlsx";
-    XLSX.writeFile(book, filename);
-    window.Runs?.add("Downloaded collection comparison report", { items: entries.length, market: "MY/SG", file: filename });
+    HubExports.workbook(XLSX, book, filename, "Downloaded collection comparison report", { items: entries.length, market: "MY/SG" });
   };
 }
 
