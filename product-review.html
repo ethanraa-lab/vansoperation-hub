@@ -243,6 +243,11 @@ body[data-page="product-review"] main{max-width:1440px}
 .review-quality-track > span { display:block; height:100%; background:#1a9c67; }
 @media(max-width:1250px) { .review-quality-grid { grid-template-columns:1fr; } }
 #review-detail-export-status:empty { display:none; }
+
+.review-quality-export{justify-self:start;margin-top:5px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--accent);font:700 12px var(--sans);cursor:pointer}
+.review-quality-export:enabled:hover{border-color:var(--accent);background:var(--accent-soft)}
+.review-quality-export:disabled{opacity:.55;cursor:not-allowed}
+#review-quality-export-status:empty{display:none}
 </style>
 </head>
 <body data-page="product-review">
@@ -277,6 +282,7 @@ body[data-page="product-review"] main{max-width:1440px}
 <div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Data completeness</h2></div><span class="review-chip">Quality snapshot</span></div>
 <p class="review-message">How complete key product and variant fields are.</p>
 <div class="review-quality-grid" id="review-quality"></div>
+<p id="review-quality-export-status" class="review-message" role="status"></p>
 </section>
 <section class="review-panel review-panel--chart"><div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Missing data</h2></div></div><div class="review-fields" id="review-fields"></div><p id="review-unavailable" class="review-message"></p><div id="review-missing"></div></section>
 <section class="review-panel review-panel--chart review-panel--wide"><div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Duplicate identifiers</h2></div><span class="review-chip" id="review-duplicate-count"></span></div><div id="review-duplicate-chart"></div><div class="review-table" id="review-duplicates"></div><p><a href="duplicates.html">Open Duplicate Checker for other sheets</a></p></section>
@@ -293,6 +299,6 @@ body[data-page="product-review"] main{max-width:1440px}
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="shell.js?v=matrixify-editor-1"></script>
 <script src="duplicates.js?v=product-review-1"></script>
-<script src="product-review.js?v=publication-fallback-1"></script>
+<script src="product-review.js?v=completeness-exports-1"></script>
 </body>
 </html>
