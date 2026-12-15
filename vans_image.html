@@ -331,6 +331,26 @@
       width: 90%;
       padding: 28px;
     }
+    #previewpanel {
+      box-sizing: border-box;
+      width: min(1120px, calc(100% - 24px));
+      max-width: none;
+      max-height: 90dvh;
+      padding: clamp(16px, 3vw, 28px);
+      background: var(--card, Canvas);
+      color: var(--text, CanvasText);
+    }
+    #previewpanel .preview {
+      max-height: 55dvh;
+    }
+    #previewpanel th {
+      position: sticky;
+      top: 0;
+      background: var(--accent-soft, Canvas);
+    }
+    #previewpanel :is(th, td) {
+      border-color: var(--line, #ddd);
+    }
     dialog::backdrop {
       background: #0006;
     }
@@ -511,7 +531,7 @@
         One image per row. Handle and item code repeat. Position 1 = hero; 2
         onwards = Alt 1, 2, 3…
       </p>
-      <button id="preview" class="full" style="margin-top: 15px">
+      <button id="preview" type="button" aria-haspopup="dialog" aria-controls="previewpanel" class="full" style="margin-top: 15px">
         Preview export rows
       </button>
       <div class="image-export-actions">
@@ -550,16 +570,17 @@
         Review the product and colour before exporting. Drag images or use the arrows to reorder them. The first image is the hero.
       </div>
       <div id="products"></div>
-      <section class="panel" id="previewpanel" hidden>
-        <h2>Export preview</h2>
-        <p class="muted">
-          Only retained, loaded images are exported, in the order shown.
-        </p>
-        <div class="preview" id="rows"></div>
-      </section>
     </section>
   </div>
   </main>
+  <dialog id="previewpanel" class="panel" aria-labelledby="export-preview-title">
+    <h2 id="export-preview-title">Export preview</h2>
+    <p class="muted">Only retained, loaded images are exported, in the order shown.</p>
+    <div class="preview" id="rows" tabindex="0" role="region" aria-label="Export rows"></div>
+    <form method="dialog" class="productfoot">
+      <button type="submit" autofocus>Close preview</button>
+    </form>
+  </dialog>
   <dialog id="mapping">
     <h2>Map your catalog columns</h2>
     <p class="muted">
@@ -589,6 +610,6 @@
   </dialog>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="./shell.js?v=matrixify-editor-1"></script>
-  <script src="./public/app.js?v=missing-image-export-2"></script>
+  <script src="./public/app.js?v=export-preview-dialog-1"></script>
 </body>
 </html>
