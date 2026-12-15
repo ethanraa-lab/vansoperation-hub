@@ -252,3 +252,32 @@ body.sidebar-rail #sidebar-nav .nav-group[data-group="shared-tools"]>summary{bac
 #sidebar-nav .nav-group>summary .i{color:inherit}
 #sidebar-nav details:has([aria-current="page"])>summary .nav-chevron,#sidebar-nav .nav-chevron{border-color:currentColor}
 #side .av{background:light-dark(#d5e9fd,#293e5d);color:light-dark(#153e6f,#d2e5ff);border-color:var(--rail-line)}
+
+/* A scroll-attached background for the nine Workspace tools. */
+html body:is(
+  [data-page="hub"],[data-page="product-detail"],[data-page="product-review"],
+  [data-page="duplicates"],[data-page="matrixify-editor"],[data-page="images"],
+  [data-page="timberland-images"],[data-page="columbia-images"],[data-page="marketplace-stock"]
+){
+  background-color:#f4f8fc;
+  background-image:
+    linear-gradient(#7597bc13 1px,transparent 1px),
+    linear-gradient(90deg,#7597bc13 1px,transparent 1px),
+    radial-gradient(ellipse at center,#97c2f080,transparent 68%),
+    radial-gradient(ellipse at center,#97d9e758,transparent 70%);
+  background-size:52px 52px,52px 52px,126% 1040px,118% 1280px;
+  background-repeat:repeat,repeat,repeat-y,repeat-y;
+  background-attachment:scroll;
+  background-position:0 0,0 0,-38% -180px,62% 170px;
+  animation:dotcom-tool-background-drift 28s ease-in-out infinite alternate;
+}
+@keyframes dotcom-tool-background-drift{
+  to{background-position:0 0,0 0,72% -55px,-30% 315px}
+}
+@media(prefers-reduced-motion:reduce){
+  html body:is(
+    [data-page="hub"],[data-page="product-detail"],[data-page="product-review"],
+    [data-page="duplicates"],[data-page="matrixify-editor"],[data-page="images"],
+    [data-page="timberland-images"],[data-page="columbia-images"],[data-page="marketplace-stock"]
+  ){animation:none}
+}
