@@ -58,8 +58,7 @@
     .duplicate-page tbody tr:last-child td { border-bottom:0; }
     .duplicate-page summary { color:var(--review-blue); font-weight:750; cursor:pointer; padding-block:2px; }
     .duplicate-page .delete-choice { display:flex; align-items:flex-start; gap:7px; padding:8px; margin-top:6px; font-weight:400; border:1px solid var(--review-line); border-radius:8px; background:#fff; }
-    .duplicate-page .delete-choice:has(input:checked) { background:#fff1ef; border-color:#e6aeb0; }
-    .duplicate-page .delete-choice input { flex:none; accent-color:var(--dup-danger); }
+    .duplicate-page .delete-choice.is-removing { background:#fff1ef; border-color:#e6aeb0; }
     .duplicate-page .delete-panel { position:sticky; top:18px; padding:17px; border:1px solid #eed1d3; border-radius:16px; background:#fff7f7; min-width:0; }
     .duplicate-page .delete-panel h2 { color:#79232c; }
     .duplicate-page .delete-panel .muted { font-size:13px; }
@@ -117,16 +116,16 @@
       </div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Duplicate groups">
         <table>
-          <thead><tr><th>Check</th><th>Value</th><th>Records</th><th>Excel rows</th><th>Delete selection</th></tr></thead>
+          <thead><tr><th>Check</th><th>Value</th><th>Records</th><th>Excel rows</th><th>Automatic delete plan</th></tr></thead>
           <tbody id="issues"></tbody>
         </table>
       </div>
       </div>
       <div class="delete-panel">
         <h2>Matrixify delete file</h2>
-        <p class="muted">Select only the duplicates you intend to remove. Use an export with all variants for the affected products. Review the selected IDs and run a Matrixify dry run before importing into the same store.</p>
+        <p class="muted">The tool prefers to keep the earliest row in each group and exports the remaining eligible records. It keeps at least one variant per product. Review the IDs below and run a Matrixify dry run before importing into the same store.</p>
         <p id="delete-status" role="status"></p>
-        <ul id="delete-preview" aria-label="Selected record IDs"></ul>
+        <ul id="delete-preview" aria-label="Record IDs planned for deletion"></ul>
         <button type="button" class="btn" id="export-delete" disabled>Export Delete Duplicate</button>
       </div>
       </div>
@@ -134,6 +133,6 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="shell.js?v=matrixify-editor-1"></script>
-  <script src="duplicates.js?v=delete-review-3"></script>
+  <script src="duplicates.js?v=auto-delete-1"></script>
 </body>
 </html>
