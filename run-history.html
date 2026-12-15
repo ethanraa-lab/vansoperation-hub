@@ -35,6 +35,18 @@
     .history-metrics div { flex:1; padding:12px 20px; background:var(--card); border:1px solid var(--line); border-radius:14px; font-size:13px; color:var(--muted); }
     .history-metrics strong { display:block; font-size:30px; color:var(--accent); font-variant-numeric:tabular-nums; }
     .history-hero .archive-note { width:100%; margin:0; padding-top:12px; border-top:1px solid var(--line); }
+
+    .history-hero {
+      background: linear-gradient(115deg, color-mix(in srgb, var(--card) 80%, #859dff), color-mix(in srgb, var(--card) 87%, #66cbbb));
+    }
+    .history-metrics div {
+      --metric-color: #426be0;
+      background: color-mix(in srgb, var(--card) 76%, var(--metric-color));
+      border-color: color-mix(in srgb, var(--line) 48%, var(--metric-color));
+      color: var(--text);
+    }
+    .history-metrics div:nth-child(2) { --metric-color: #159b86; }
+    .history-metrics strong { color: color-mix(in srgb, var(--text) 72%, var(--metric-color)); }
   </style>
 </head>
 <body data-page="history">
