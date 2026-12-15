@@ -1,10 +1,8 @@
 "use strict";
 
-const reviewStatuses = [
-  ["Active & Published", "#14734a"], ["Active & Unpublished", "#3868c5"],
-  ["Draft", "#8450aa"], ["Unlisted", "#98620f"], ["Archived", "#64748b"],
-  ["Needs Review", "#ad3339"]
-];
+const activeStatuses = [["Active & Published", "#14734a"], ["Active & Unpublished", "#3868c5"]];
+const otherStatuses = [["Draft", "#8450aa"], ["Unlisted", "#98620f"], ["Archived", "#64748b"]];
+const unresolvedStatus = ["Needs Review", "#ad3339"];
 const reviewFields = [
   ["Description", "product", "body html"], ["Images", "product", "image src"],
   ["Season", "product", "season"], ["SKU", "variant", "variant sku"],
@@ -43,7 +41,8 @@ function analyzeProducts(matrix) {
     products.get(key).rows.push(record);
   }
   const variants = [];
-  const pubColumn = column("published: online store") >= 0 ? "published: online store" : "published";
+  const pubColumn = ["published: online store", "published"].find(key => column(key) >= 0);
+  const hasOnlineStorePublication = Boolean(pubColumn);
   function values(rows, key) {
     return [...new Set(rows.map(row => row.get(key)).filter(Boolean))];
   }
@@ -56,11 +55,13 @@ function analyzeProducts(matrix) {
     product.title = values(rows, "title")[0] || "";
     product.handle = values(rows, "handle")[0] || "";
     const statuses = [...new Set(values(rows, "status").map(normalized))];
-    const publication = [...new Set(values(rows, pubColumn).map(normalized))];
+    const publication = hasOnlineStorePublication ? [...new Set(values(rows, pubColumn).map(normalized))] : [];
     const [status] = statuses;
     product.status = "Needs Review";
     if (statuses.length === 1) {
-      if (status === "active" && publication.length === 1) {
+      if (status === "active" && !hasOnlineStorePublication) {
+        product.status = "Active";
+      } else if (status === "active" && publication.length === 1) {
         if (publication[0] === "true") product.status = "Active & Published";
         if (publication[0] === "false") product.status = "Active & Unpublished";
       } else if (["draft", "unlisted", "archived"].includes(status)) {
@@ -102,7 +103,9 @@ function analyzeProducts(matrix) {
   // The original checker expects the singular Barcode header.
   const duplicateHeaders = matrix[0].map((header, index) => index === column("variant barcode") ? "Variant Barcode" : header);
   const {issues} = inspectRows([duplicateHeaders, ...matrix.slice(1)], "Products");
-  return {sourceHeaders, column, pubColumn, products: productList, variants, missing, unresolved, rows: records.length,
+  const reviewStatuses = [...(hasOnlineStorePublication ? activeStatuses : [["Active", "#14734a"]]), ...otherStatuses];
+  if (hasOnlineStorePublication || productList.some(product => product.status === unresolvedStatus[0])) reviewStatuses.push(unresolvedStatus);
+  return {sourceHeaders, column, pubColumn, hasOnlineStorePublication, reviewStatuses, products: productList, variants, missing, unresolved, rows: records.length,
     duplicates: issues.filter(issue => issue.check !== "Repeated row"),
     rowIndex: new Map(records.map(row => [row.number, row]))};
 }
@@ -228,7 +231,9 @@ function initProductReview() {
   }
   function render(result) {
     reviewSource = result;
-    const {products, variants, rows, duplicates, missing, rowIndex} = result;
+    const {products, variants, rows, duplicates, missing, rowIndex, reviewStatuses, hasOnlineStorePublication} = result;
+    get("status-title").textContent = hasOnlineStorePublication ? "Product status · Online Store" : "Product status";
+    get("status-note").hidden = hasOnlineStorePublication;
     get("stats").replaceChildren(...[["Spreadsheet rows", rows], ["Unique products", products.length], ["Identified variants", variants.length]]
       .map(([label, count]) => {
         const node = element("div", undefined, "review-panel");
@@ -493,7 +498,7 @@ function initProductReview() {
       const worksheet = workbook.Sheets[sheet.value];
       const matrix = XLSX.utils.sheet_to_json(worksheet, {header:1, defval:"", raw:false, range:0, blankrows:true});
       const headers = (matrix[0] || []).map(normalized);
-      if (!/^products?$/i.test(sheet.value) && !headers.some(header => /^(?:variant (?:id|sku|barcodes?)|body html|published: online store)$/.test(header))) {
+      if (!/^products?$/i.test(sheet.value) && !headers.some(header => /^(?:variant (?:id|sku|barcodes?)|body html|published: online store|status)$/.test(header))) {
         throw Error("Select a Products worksheet with product or variant columns.");
       }
       const started = Date.now(), result = analyzeProducts(matrix);
