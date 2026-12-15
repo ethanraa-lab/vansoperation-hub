@@ -353,8 +353,7 @@ function initialize() {
       XLSX.utils.book_append_sheet(book, sheet, deletePlan.targetSheet);
       const date = new Intl.DateTimeFormat("en-GB", {timeZone:"Asia/Kuala_Lumpur", day:"2-digit", month:"2-digit", year:"2-digit"}).format(new Date()).replaceAll("/", "");
       const file = "(" + date + ") Matrixify_Duplicate_Delete.xlsx";
-      XLSX.writeFile(book, file);
-      window.Runs?.add("Exported Matrixify duplicate deletions", {file, items: rows.length - 1});
+      HubExports.workbook(XLSX, book, file, "Exported Matrixify duplicate deletions", { items: rows.length - 1 });
     } catch (error) {
       deleteStatus.textContent = error.message;
     }
