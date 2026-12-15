@@ -271,7 +271,7 @@ body[data-page="product-review"] main{max-width:1440px}
 </div>
 <div class="review-stats" id="review-stats"></div>
 <div class="review-grid review-dashboard">
-<section class="review-panel review-panel--chart"><div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Product status · Online Store</h2></div><label class="chart-control">View <select id="review-status-view"><option value="pie">Pie chart</option><option value="columns">Column chart</option></select></label></div><div id="review-status"></div></section>
+<section class="review-panel review-panel--chart"><div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2 id="review-status-title">Product status</h2></div><label class="chart-control">View <select id="review-status-view"><option value="pie">Pie chart</option><option value="columns">Column chart</option></select></label></div><p id="review-status-note" class="review-muted" hidden>Showing product status. The export does not include the Online Store Published column.</p><div id="review-status"></div></section>
 <section class="review-panel review-panel--chart"><div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Products by season</h2></div><label class="chart-control">View <select id="review-season-view"><option value="stacked">Stacked bars</option><option value="columns">Columns</option></select></label></div><p class="review-message">Select a season or a status segment to review its products.</p><div class="review-legend" id="review-legend"></div><div id="review-seasons"></div></section>
 <section class="review-panel review-panel--chart">
 <div class="review-panel-head"><div><p class="review-kicker">Chart</p><h2>Data completeness</h2></div><span class="review-chip">Quality snapshot</span></div>
@@ -293,6 +293,6 @@ body[data-page="product-review"] main{max-width:1440px}
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="shell.js?v=matrixify-editor-1"></script>
 <script src="duplicates.js?v=product-review-1"></script>
-<script src="product-review.js?v=chart-views-7"></script>
+<script src="product-review.js?v=publication-fallback-1"></script>
 </body>
 </html>
