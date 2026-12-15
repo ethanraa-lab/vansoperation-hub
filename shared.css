@@ -213,3 +213,42 @@ body.sidebar-rail #side::before{border:1px solid #d5e2ef}
 #sidebar-nav .nav-group[data-group="shared-tools"]>summary{background:#e2f1f6;color:#216b83}
 #sidebar-nav .nav-group>summary .i{color:inherit}
 #sidebar-nav .nav-group>summary:hover,#sidebar-nav .nav-group[open]>summary{box-shadow:inset 0 0 0 1px #acc4df}
+
+/* Shared navigation uses its own scheme so tool work areas keep their local palette. */
+#side{
+  color-scheme:light dark;
+  --rail-surface:light-dark(#fcfbfa,#171614);
+  --rail-tile:light-dark(#f2f0ed,#282523);
+  --rail-hover:light-dark(#e9e4de,#37302b);
+  --rail-line:light-dark(#dfdad4,#403831);
+  --rail-text:light-dark(#443b33,#eee8e0);
+  --rail-muted:light-dark(#655b51,#c4b9ac);
+  --rail-active:light-dark(#eae0d5,#423123);
+  --rail-active-ink:light-dark(#65472f,#f0c592);
+}
+html[data-theme="light"] #side{color-scheme:light}
+html[data-theme="dark"] #side{color-scheme:dark}
+body.sidebar-rail #side,body.sidebar-rail #side::before{color:var(--rail-text);border-color:var(--rail-line)}
+body.sidebar-rail #side::before,body.sidebar-rail:not(.sidebar-pinned) #side .nav-children{
+  background:var(--rail-surface);border-color:var(--rail-line);
+}
+#side .brand b,#side .me b{color:var(--rail-text)!important}
+#side .me,#side .nav-children{border-color:var(--rail-line)}
+#side .me small,#sidebar-nav :is(.grp,.nav-planned){color:var(--rail-muted)}
+#side .nav-brand-row #sidebar-pin,#sidebar-nav .nav-count{background:var(--rail-tile);color:var(--rail-text);border-color:var(--rail-line)}
+#side .nav-brand-row #sidebar-pin:hover{background:var(--rail-hover)}
+#sidebar-nav a .i,#sidebar-nav summary .i{color:var(--rail-muted)}
+body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav > a,
+body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav summary{background:var(--rail-tile)}
+body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav > a:hover,
+body.sidebar-rail:not(.sidebar-pinned) #sidebar-nav summary:hover,
+#sidebar-nav a:hover,#sidebar-nav details[open]>summary{background:var(--rail-hover);color:var(--rail-text)}
+body.sidebar-rail #sidebar-nav a[aria-current="page"],
+body.sidebar-rail #sidebar-nav details:has([aria-current="page"])>summary{background:var(--rail-active);color:var(--rail-active-ink)}
+#sidebar-nav a[aria-current="page"] .i,#sidebar-nav details:has([aria-current="page"])>summary .i{color:var(--rail-active-ink)}
+body.sidebar-rail #sidebar-nav .nav-group[data-group="shopify"]>summary{background:light-dark(#e4f1eb,#20372d);color:light-dark(#267352,#91d5ae)}
+body.sidebar-rail #sidebar-nav .nav-group[data-group="image-workbench"]>summary{background:light-dark(#e7eeff,#243551);color:light-dark(#295cbd,#9bbcff)}
+body.sidebar-rail #sidebar-nav .nav-group[data-group="shared-tools"]>summary{background:light-dark(#e3f1f6,#203942);color:light-dark(#216b83,#9bd9ec)}
+#sidebar-nav .nav-group>summary .i{color:inherit}
+#sidebar-nav details:has([aria-current="page"])>summary .nav-chevron,#sidebar-nav .nav-chevron{border-color:currentColor}
+#side .av{background:light-dark(#d5e9fd,#293e5d);color:light-dark(#153e6f,#d2e5ff);border-color:var(--rail-line)}
