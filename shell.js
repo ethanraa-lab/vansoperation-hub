@@ -31,7 +31,6 @@
     duplicates:  { label: "Matrixify Duplicate Checker", icon: "duplicate-transfer", href: "duplicates.html", desc: "Check Matrixify exports for duplicate records" },
     collections: { label: "Collection Standardizer",    icon: "collection-stack", href: "collections.html",      desc: "Compare MY and SG collection rules and export SG changes" },
     images:      { label: "Vans Image Workbench",     icon: "image",   href: "vans_image.html",           desc: "Find and arrange product images by item code." },
-    "product-detail": { label: "Vans Product Detail", icon: "grid", href: "productfinder.html", desc: "Find Vans titles, descriptions and PDP details" },
     sku:         { label: "Vans Shopify Stock Sync", icon: "link",    href: "soon.html?p=sku",              desc: "Map and sync SKUs with eRetail." },
     "timberland-images": { label: "Timberland Image Workbench", icon: "image", href: "timberland_image.html", desc: "Find Timberland product images by item code." },
     "timberland-stock": { label: "Timberland Shopify Stock Sync", icon: "link", href: "soon.html?p=timberland-stock", desc: "Prepare Timberland stock-sync files after confirming the channel mapping." },
@@ -44,7 +43,7 @@
 
   window.PAGES.home = { label: "Home", icon: "home", href: "workspace.html#home" };
   const GROUPS = [
-    ["shopify", "Shopify", "layers", ["hub", "product-detail", "product-review", "duplicates", "matrixify-editor"]],
+    ["shopify", "Shopify", "layers", ["hub", "product-review", "duplicates", "matrixify-editor"]],
     ["image-workbench", "Image Workbench", "image", ["images", "timberland-images", "columbia-images"]],
     ["shared-tools", "Shared tools", "link", ["marketplace-stock"]]
   ];
@@ -298,5 +297,5 @@
 
   void purgeExpired().catch(() => {});
 
-  if (["hub", "collections", "images", "product-detail", "sku"].includes(cur)) Runs.add("Opened tool");
+  if (["hub", "collections", "images", "sku"].includes(cur)) Runs.add("Opened tool");
 })();
