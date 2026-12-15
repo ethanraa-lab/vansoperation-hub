@@ -166,7 +166,7 @@ render()};let dragged;$('#products').ondragstart=e=>{if(busy){e.preventDefault()
   const panel = $('#previewpanel');
   return panel instanceof HTMLDialogElement ? panel.open : !panel.hidden;
 }
-function preview(){if(!rows().length){$('#rows').textContent='No retained images to export yet.';return;}$('#rows').innerHTML='<table><thead><tr>'+['Handle','Item Code','Image Position','Image Src','Image Alt Text'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows().map(r=>'<tr>'+Object.values(r).map(v=>'<td>'+escape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}$('#preview').onclick=()=>{const panel = $('#previewpanel');preview();if(panel instanceof HTMLDialogElement){if(!panel.open)panel.showModal();}else{panel.hidden=!panel.hidden;}if(isPreviewOpen())window.Runs?.add('Previewed image export', { items: rows().length })};$('#export').onclick=()=>{if(!window.XLSX)return say('Excel library could not load. Please refresh.');if(products.some(p=>p.images.length&&!p.handle.trim()))return say('Every product with images needs a handle.');let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows()),'Products');const file = exportFilename(); XLSX.writeFile(wb,file); window.Runs?.add("Downloaded image workbook", { items: rows().length, file })};
+function preview(){if(!rows().length){$('#rows').textContent='No retained images to export yet.';return;}$('#rows').innerHTML='<table><thead><tr>'+['Handle','Item Code','Image Position','Image Src','Image Alt Text'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows().map(r=>'<tr>'+Object.values(r).map(v=>'<td>'+escape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}$('#preview').onclick=()=>{const panel = $('#previewpanel');preview();if(panel instanceof HTMLDialogElement){if(!panel.open)panel.showModal();}else{panel.hidden=!panel.hidden;}if(isPreviewOpen())window.Runs?.add('Previewed image export', { items: rows().length })};$('#export').onclick=()=>{if(!window.XLSX)return say('Excel library could not load. Please refresh.');if(products.some(p=>p.images.length&&!p.handle.trim()))return say('Every product with images needs a handle.');let wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows()),'Products');const file = exportFilename(); saveImageWorkbook(wb, file, "Downloaded image workbook", rows().length)};
 const missingExport = $('#export-missing-images');
 if (missingExport) missingExport.onclick = () => {
   if (busy) return;
@@ -177,8 +177,7 @@ if (missingExport) missingExport.onclick = () => {
   const sheet = XLSX.utils.aoa_to_sheet([['Item Code'], ...codes.map(code => [code])]);
   XLSX.utils.book_append_sheet(workbook, sheet, 'Missing Images');
   const file = exportFilename().replace('Vans_Product_Image.xlsx', 'Vans_Missing_Images.xlsx');
-  XLSX.writeFile(workbook, file);
-  window.Runs?.add('Downloaded missing image list', { items: codes.length, file });
+  saveImageWorkbook(workbook, file, "Downloaded missing image list", codes.length);
 };
 let catalogFile = '';
 let batchRevision = 0;
@@ -213,8 +212,13 @@ $('#new-batch').onclick = () => {
 };
 
 $('#file').onchange=async e=>{const file=e.target.files[0];if(!file)return;const revision=batchRevision;try{const data=await file.arrayBuffer();if(revision!==batchRevision)return;book=XLSX.read(data,{type:'array'});$('#sheet').innerHTML=book.SheetNames.map((n,i)=>`<option value="${i}">${escape(n)}</option>`).join('');mapSheet();$('#mapping').showModal();catalogFile=file.name;window.Runs?.add('Opened catalog for column mapping', { file: file.name, status: 'Awaiting mapping' })}catch{if(revision!==batchRevision)return;window.Runs?.add('Catalog read failed', { file: file.name, status: 'Failed' });say('Could not read this catalog. Use an Excel or CSV file with a header row.')}e.target.value=''};function mapSheet(){importRows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[+$('#sheet').value]],{header:1,defval:'',raw:false});let h=importRows[0]||[];for(let id of ['codecol','handlecol','imagecol']){$('#'+id).innerHTML=(id==='codecol'?'':'<option value="">None</option>')+h.map((n,i)=>`<option value="${i}">${escape(n||'Column '+(i+1))}</option>`).join('');let re=id==='codecol'?/item.?code|variant.?sku|^sku$|style.?code/i:id==='handlecol'?/handle/i:/image.?src|image.?url/i;let found=h.findIndex(n=>re.test(n));if(found>=0)$('#'+id).value=found}}$('#sheet').onchange=mapSheet;$('#cancelmap').onclick=()=>$('#mapping').close();$('#import').onclick=async()=>{const c=$('#codecol').value,h=$('#handlecol').value,u=$('#imagecol').value;$('#mapping').close();let pending=new Map();for(let row of importRows.slice(1)){if(!String(row[c]||'').trim())continue;let p=get(row[c],h!==''?String(row[h]||'').trim():undefined);if(!pending.has(p))pending.set(p,[]);if(u!==''&&row[u])pending.get(p).push(...String(row[u]).split(/[\n;]/).map(x=>x.trim()).filter(Boolean))}busy++;render();for(let [p,urls]of pending){if(urls.length)await addUrls(p,urls);else await lookup(p)}busy--;render();window.Runs?.add('Imported image catalog', { items: pending.size, file: catalogFile, status: pending.size ? 'Completed' : 'Needs review' });say('Catalog imported: '+pending.size+' products. Blank codes skipped; repeated codes merged.')};function download(name,text){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}$('#backup').onclick=()=>{
-  download('Vans_Workspace.json',JSON.stringify(products,null,2));
-  window.Runs?.add('Saved image workspace', { items: products.length, file: 'Vans_Workspace.json' });
+  const file = "Vans_Workspace.json";
+  const json = JSON.stringify(products, null, 2);
+  if (window.HubExports) {
+    HubExports.save(new Blob([json], { type: "application/json" }), file, "Saved image workspace", { items: products.length });
+  } else {
+    download(file, json);
+  }
 };$('#restore').onchange=async e=>{const file=e.target.files[0];if(!file)return;const revision=batchRevision;try{const text=await file.text();if(revision!==batchRevision)return;const data=JSON.parse(text);if(!Array.isArray(data)||!data.every(p=>typeof p.code==='string'&&typeof p.handle==='string'&&Array.isArray(p.images)&&p.images.every(u=>typeof u==='string'&&safe(u))))throw Error();products=data;render();say('Workspace restored.'); window.Runs?.add('Restored image workspace', { items: products.length, file: file.name })}catch{if(revision!==batchRevision)return;window.Runs?.add('Workspace restore failed', { file: file.name, status: 'Failed' });say('Invalid workspace file. Current workspace was preserved.')}e.target.value=''};render();
 
 function candidateMarkup(p,n){
@@ -282,3 +286,8 @@ async function searchMissingImages() {
 
 if (searchMissing) searchMissing.onclick = searchMissingImages;
 if (receiveListingBatch() && searchMissing) void searchMissingImages();
+
+function saveImageWorkbook(workbook, file, activity, items) {
+  if (window.HubExports) HubExports.workbook(XLSX, workbook, file, activity, { items });
+  else XLSX.writeFile(workbook, file);
+}
