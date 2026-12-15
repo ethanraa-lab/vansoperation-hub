@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run History · Dotcom Tools Hub</title>
+  <link rel="stylesheet" href="./shared.css?v=sidebar-glass-1">
+  <style>
+    .history-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .history-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; padding: 20px; }
+    .history-controls label { display: grid; gap: 5px; font-weight: 700; }
+    .history-search { flex: 1 1 240px; }
+    .history-controls input, .history-controls select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--canvas); color: var(--text); font: inherit; }
+    .history-count { margin: 0; padding: 0 20px 12px; color: var(--muted); }
+    .history-table { overflow: auto; max-height: 65vh; border-top: 1px solid var(--line); }
+    .history-table table { width: 100%; min-width: 800px; border-collapse: separate; border-spacing: 0; }
+    .history-table th, .history-table td { padding: 12px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .history-table th { position: sticky; top: 0; background: var(--accent-soft); }
+    .history-table tr:last-child td { border-bottom: 0; }
+  </style>
+</head>
+<body data-page="history">
+  <aside id="side"></aside>
+  <main>
+    <header class="top">
+      <div>
+        <h1>Run History</h1>
+        <p class="sub">Review tool activity and exports recorded in this browser.</p>
+      </div>
+    </header>
+    <section class="history-card" aria-label="Activity history">
+      <div class="history-controls">
+        <label class="history-search">Search activity
+          <input id="history-search" type="search" placeholder="Search by tool, activity, or file">
+        </label>
+        <label>Tool
+          <select id="history-tool"><option value="">All tools</option></select>
+        </label>
+      </div>
+      <p class="history-count" id="history-count" role="status"></p>
+      <div class="history-table" role="region" aria-label="Run history table" tabindex="0">
+        <table>
+          <thead><tr><th scope="col">Time (MYT)</th><th scope="col">Tool</th><th scope="col">Activity</th><th scope="col">File</th><th scope="col">Market</th><th scope="col">Items</th><th scope="col">Status</th><th scope="col">Duration</th></tr></thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="./shell.js?v=run-history-1"></script>
+  <script>
+    const search = document.getElementById("history-search");
+    const tool = document.getElementById("history-tool");
+    const count = document.getElementById("history-count");
+    const body = document.getElementById("history-rows");
+
+    function renderHistory() {
+      const records = Runs.get();
+      const selectedTool = tool.value;
+      const names = [...new Set(records.map(record => record.tool).filter(Boolean))].sort();
+      tool.replaceChildren(new Option("All tools", ""), ...names.map(name => new Option(name, name)));
+      tool.value = names.includes(selectedTool) ? selectedTool : "";
+
+      const query = search.value.trim().toLowerCase();
+      const matches = records.filter(record =>
+        (!tool.value || record.tool === tool.value) &&
+        [record.tool, record.activity, record.file].some(value => String(value ?? "").toLowerCase().includes(query))
+      ).sort((a, b) => (b.time || 0) - (a.time || 0));
+
+      count.textContent = matches.length + " of " + records.length + " activities";
+      if (!records.length) {
+        Runs.render(body);
+        return;
+      }
+      const rows = matches.map(record => {
+        const row = document.createElement("tr");
+        for (const value of [record.t, record.tool || "—", record.activity, record.file || "—",
+          record.market || "—", record.items, record.status || "—", record.dur]) {
+          row.insertCell().textContent = value;
+        }
+        return row;
+      });
+      const fragment = document.createDocumentFragment();
+      for (const row of rows) fragment.append(row);
+      body.replaceChildren(fragment);
+      if (!rows.length) {
+        const cell = body.insertRow().insertCell();
+        cell.colSpan = 8;
+        cell.textContent = "No activity matches your search and tool filter.";
+      }
+    }
+
+    search.addEventListener("input", renderHistory);
+    tool.addEventListener("change", renderHistory);
+    window.addEventListener("pageshow", renderHistory);
+    window.addEventListener("storage", renderHistory);
+    renderHistory();
+  </script>
+</body>
+</html>
