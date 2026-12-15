@@ -331,6 +331,35 @@ td{border-bottom-color:var(--line)}
   }
   .hero-stage[data-hero-tracking] .hero-card-stack{transition-duration:.16s}
 }
+
+.hero-activity{--activity-row:24px;padding-block:6px}
+.hero-activity-viewport{height:var(--activity-row);overflow:hidden}
+.hero-activity-track{display:flex;flex-direction:column;animation:hero-activity-slide 8s cubic-bezier(.4,0,.2,1) infinite}
+.hero-activity-track span{display:block;flex:none;height:var(--activity-row);line-height:var(--activity-row);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.hero-activity-track span::before{content:"";display:inline-block;width:6px;height:6px;margin-right:9px;vertical-align:2px;border-radius:50%;background:#60a5fa}
+@keyframes hero-activity-slide{
+  0%,20%{transform:translateY(0)}
+  33%,53%{transform:translateY(calc(-1 * var(--activity-row)))}
+  66%,86%{transform:translateY(calc(-2 * var(--activity-row)))}
+  100%{transform:translateY(calc(-3 * var(--activity-row)))}
+}
+.hero-card-stack{animation:hero-stack-drift 8s ease-in-out infinite}
+@keyframes hero-stack-drift{0%,100%{translate:0 0}50%{translate:0 -13px}}
+.hero-window{position:relative}
+.hero-window::after{
+  content:"";position:absolute;inset:-20% auto -20% 0;width:52%;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#60a5fa0b,#7dd3fc23,transparent);
+  animation:hero-card-sweep 6s ease-in-out infinite;
+}
+@keyframes hero-card-sweep{
+  0%,100%{opacity:0;transform:translateX(-120%) skewX(-18deg)}
+  16%{opacity:1}
+  57%,99%{opacity:0;transform:translateX(235%) skewX(-18deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-card-stack,.hero-activity-track,.hero-window::after{animation:none}
+  .hero-window::after{display:none}
+}
 </style>
 </head>
 <body data-page="dashboard">
@@ -375,7 +404,16 @@ td{border-bottom-color:var(--line)}
                 <li><div>Check the Matrixify preview<small>Review mappings and products</small></div><span class="hero-badge review">IN REVIEW</span></li>
                 <li><div>Download the import workbook<small>Export Matrixify .xlsx</small></div><span class="hero-badge next">NEXT</span></li>
               </ol>
-              <p class="hero-window-note">Prepare Matrixify product rows.</p>
+              <div class="hero-window-note hero-activity" aria-label="Prepare Matrixify product rows.">
+                <div class="hero-activity-viewport" aria-hidden="true">
+                  <div class="hero-activity-track">
+                    <span>Merging SAP export with DAM files…</span>
+                    <span>Reviewing Matrixify product rows…</span>
+                    <span>Preparing import workbook…</span>
+                    <span>Merging SAP export with DAM files…</span>
+                  </div>
+                </div>
+              </div>
             </section>
             <section class="hero-panel" id="hero-brand-1" aria-label="Timberland workflow" hidden>
               <header class="hero-window-title"><span class="hero-window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>From item code to gallery</strong></header>
@@ -384,7 +422,16 @@ td{border-bottom-color:var(--line)}
                 <li><div>Find matching product images<small>Review matches for each code</small></div></li>
                 <li><div>Review the matches<small>Check the image order before export</small></div></li>
               </ol>
-              <p class="hero-window-note">Prepare Timberland image rows.</p>
+              <div class="hero-window-note hero-activity" aria-label="Prepare Timberland image rows.">
+                <div class="hero-activity-viewport" aria-hidden="true">
+                  <div class="hero-activity-track">
+                    <span>Looking up Timberland item codes…</span>
+                    <span>Reviewing matching images…</span>
+                    <span>Preparing image rows…</span>
+                    <span>Looking up Timberland item codes…</span>
+                  </div>
+                </div>
+              </div>
             </section>
             <section class="hero-panel" id="hero-brand-2" aria-label="Columbia workflow" hidden>
               <header class="hero-window-title"><span class="hero-window-lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Review the catalogue</strong></header>
@@ -393,7 +440,16 @@ td{border-bottom-color:var(--line)}
                 <li><div>Review status, seasons and missing fields<small>Check the product breakdown</small></div></li>
                 <li><div>Check duplicate identifiers<small>Review the matching rows</small></div></li>
               </ol>
-              <p class="hero-window-note">Check Columbia product data.</p>
+              <div class="hero-window-note hero-activity" aria-label="Check Columbia product data.">
+                <div class="hero-activity-viewport" aria-hidden="true">
+                  <div class="hero-activity-track">
+                    <span>Checking Columbia product data…</span>
+                    <span>Reviewing status and missing fields…</span>
+                    <span>Checking duplicate identifiers…</span>
+                    <span>Checking Columbia product data…</span>
+                  </div>
+                </div>
+              </div>
             </section>
           </div>
           <footer class="hero-stage-footer"><span><span data-hero-tool-count>9</span> tools across 3 brands</span></footer>
