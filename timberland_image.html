@@ -958,7 +958,39 @@ const SEARCH = {
 async function lookup(product, region, page = '') {
   try {
     if (location.hostname.endsWith('.github.io')) {
-      return { images: [], message: 'Direct regional page lookup requires the Timberland backend. Use the regional store links or add image URLs manually.' };
+      const search = new URL(SEARCH[region] + encodeURIComponent(product.code));
+      const target = page ? new URL(page) : search;
+      if (target.origin !== search.origin || (region === 'US' && !target.pathname.startsWith('/en-us/')) ||
+          (region === 'Europe' && !target.pathname.startsWith('/en-gb/'))) {
+        return { images: [], message: 'Choose a product link from the selected regional store.' };
+      }
+      const read = async url => {
+        const response = await fetch(url, {signal: AbortSignal.timeout(8000)});
+        if (!response.ok || new URL(response.url).origin !== target.origin) throw Error();
+        return (await response.text()).replaceAll('\\/', '/').replaceAll('&amp;', '&');
+      };
+      let source = target.href;
+      let html = await read(source);
+      if (!page) {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        for (const link of doc.querySelectorAll('a[href]')) {
+          const url = new URL(link.getAttribute('href'), target);
+          if (url.origin === target.origin && url.pathname.toUpperCase().includes(product.code) &&
+              (region === 'Japan' || url.pathname.startsWith(target.pathname.split('/search')[0] + '/'))) {
+            source = url.href;
+            html += '\n' + await read(source);
+            break;
+          }
+        }
+      }
+      const urls = html.match(/https:\/\/assets\.timberland\.com\/[^"'<>\s\\]+/g) || [];
+      const views = new Map();
+      for (const url of urls) {
+        const view = url.match(new RegExp('(?:^|/)' + product.code + '-(HERO|ALT\\d+)(?=[/?.#]|$)', 'i'))?.[1].toUpperCase();
+        if (view && !views.has(view)) views.set(view, {view, url});
+      }
+      const images = (await Promise.all([...views.values()].map(validateImage))).filter(Boolean);
+      return {source, images, message: 'No matching official gallery images were found in ' + region + '.'};
     }
     const query = new URLSearchParams({
       code: product.code,
@@ -978,7 +1010,7 @@ async function lookup(product, region, page = '') {
   } catch {
     return {
       images: [],
-      message: 'Regional lookup needs the local Node server or a Netlify deploy with Functions.'
+      message: 'Could not read the selected regional store. Open its link to check availability.'
     };
   }
 }
@@ -1130,7 +1162,11 @@ async function add(items) {
         invalid++;
         continue;
       }
-      if (products.some(p => p.code === code && (p.handle === handle || (item.handle === undefined && p.autoHandle)))) continue;
+      const existing = products.find(p => p.code === code && (p.handle === handle || (item.handle === undefined && p.autoHandle)));
+      if (existing) {
+        if (!existing.images.length) await load(existing);
+        continue;
+      }
       const p = {
         code,
         handle,
