@@ -34,6 +34,17 @@
             <label>Find a column<input id="editor-search-columns-filter" type="search" placeholder="Column name"></label>
             <div class="editor-column-list" id="editor-search-columns"></div>
           </details>
+          <details open>
+            <summary>Product filters</summary>
+            <p>Match all applied conditions. Filters select whole products, including their variants.</p>
+            <div class="editor-row">
+              <label>Column<select id="editor-filter-column" style="max-width:min(320px,100%)"></select></label>
+              <label>Condition<select id="editor-filter-method"></select></label>
+              <label>Value<input id="editor-filter-value" type="text"></label>
+              <button type="button" id="editor-apply-filter">Apply filter</button>
+            </div>
+            <div class="editor-row" id="editor-filter-rules" aria-label="Applied filters"></div>
+          </details>
           <div class="editor-row">
             <h2>Products</h2><span id="editor-selection" role="status"></span>
             <button type="button" id="editor-select">Select filtered</button>
@@ -69,6 +80,6 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <script src="shell.js?v=export-history-1"></script>
-  <script type="module" src="matrixify-editor.js?v=export-history-1"></script>
+  <script type="module" src="matrixify-editor.js?v=column-filters-1"></script>
 </body>
 </html>
