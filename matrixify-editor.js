@@ -96,10 +96,86 @@ function readCatalog(buffer, name) {
   return { columns, products, handles };
 }
 
+const columnFilters = [];
+const filterMethods = [
+  ['equals','Equals'], ['contains','Contains'], ['starts','Starts with'], ['ends','Ends with'],
+  ['excludes','Does not contain'], ['different','Does not equal'], ['blank','Is blank'],
+  ['filled','Is not blank'], ['greater','Greater than'], ['less','Less than']
+];
+
+function matchesColumn(product, rule) {
+  const values = product.rows.map(row => String(row[rule.column] ?? '').trim().toLowerCase()).filter(Boolean);
+  const target = rule.value.toLowerCase();
+  switch (rule.method) {
+    case 'blank': return !values.length;
+    case 'filled': return !!values.length;
+    case 'equals': return values.includes(target);
+    case 'different': return !values.includes(target);
+    case 'contains': return values.some(v => v.includes(target));
+    case 'excludes': return !values.some(v => v.includes(target));
+    case 'starts': return values.some(v => v.startsWith(target));
+    case 'ends': return values.some(v => v.endsWith(target));
+    case 'greater': return values.some(v => Number.isFinite(Number(v)) && Number(v) > Number(target));
+    case 'less': return values.some(v => Number.isFinite(Number(v)) && Number(v) < Number(target));
+  }
+}
+
+function filterChanged() {
+  page = 0;
+  const matching = new Set(visibleProducts().map(p => p.id));
+  for (const id of selected) if (!matching.has(id)) selected.delete(id);
+  invalidate();
+  renderProducts();
+}
+
+function renderFilterRules() {
+  const list = get('filter-rules');
+  list.replaceChildren();
+  columnFilters.forEach((rule, index) => {
+    const label = rule.column + ' · ' + filterMethods.find(([id]) => id === rule.method)[1] + ' ' + rule.value;
+    const remove = element('button', label.trim() + ' ×');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Remove filter ' + label);
+    remove.onclick = () => {
+      columnFilters.splice(index, 1);
+      renderFilterRules();
+      filterChanged();
+    };
+    list.append(remove);
+  });
+}
+
+function setupFilters() {
+  options(get('filter-column'), catalog.columns.filter(Boolean).map(c => [c,c]));
+  options(get('filter-method'), filterMethods);
+  const value = get('filter-value');
+  value.disabled = false;
+  get('filter-method').onchange = () => {
+    value.disabled = ['blank','filled'].includes(get('filter-method').value);
+    value.setCustomValidity('');
+  };
+  value.oninput = () => value.setCustomValidity('');
+  get('apply-filter').onclick = () => {
+    const method = get('filter-method').value;
+    const text = value.disabled ? '' : value.value.trim();
+    if (!value.disabled && (!text || (['greater','less'].includes(method) && !Number.isFinite(Number(text))))) {
+      value.setCustomValidity('Enter a valid filter value.');
+      value.reportValidity();
+      value.setCustomValidity('');
+      return;
+    }
+    columnFilters.push({ column: get('filter-column').value, method, value: text });
+    value.value = '';
+    renderFilterRules();
+    filterChanged();
+  };
+}
+
 function visibleProducts() {
   const search = get('search').value.trim().toLowerCase();
   const status = get('status').value;
   return [...catalog.products.values()].filter(product =>
+    columnFilters.every(rule => matchesColumn(product, rule)) &&
     (!status || product.fields.Status === status) &&
     (!search || [...searchColumns].some(column => product.rows.some(row => row[column]?.toLowerCase().includes(search)))));
 }
@@ -173,8 +249,7 @@ function columnPicker(node, columns, checked, changed, disabledReason = () => ''
 function renderSearchColumns() {
   const query = get('search-columns-filter').value.trim().toLowerCase();
   columnPicker(get('search-columns'), catalog.columns.filter(name => name && name.toLowerCase().includes(query)), searchColumns, () => {
-    page = 0;
-    renderProducts();
+    filterChanged();
     get('search-count').textContent = '(' + searchColumns.size + ' checked)';
     refreshEditColumns?.();
   });
@@ -743,6 +818,8 @@ function download(test) {
 }
 
 function resetBatch() {
+  columnFilters.length = 0;
+  renderFilterRules();
   uploadVersion++;
   catalog = null;
   refreshEditColumns = null;
@@ -774,6 +851,7 @@ get('file').addEventListener('change', async () => {
     if (version !== uploadVersion) return;
     catalog = readCatalog(buffer, file.name);
     for (const name of ['ID', 'Handle', 'Title', 'Status']) if (catalog.columns.includes(name)) searchColumns.add(name);
+    setupFilters();
     renderSearchColumns();
     const statuses = [...new Set([...catalog.products.values()].map(p => p.fields.Status).filter(Boolean))].sort();
     options(get('status'), [['', 'All statuses'], ...statuses.map(value => [value, value])]);
@@ -791,7 +869,7 @@ get('file').addEventListener('change', async () => {
 get('reset').onclick = resetBatch;
 get('mode').onchange = renderOperation;
 get('search-columns-filter').oninput = renderSearchColumns;
-get('search').oninput = get('status').onchange = () => { page = 0; renderProducts(); };
+get('search').oninput = get('status').onchange = filterChanged;
 get('prev').onclick = () => { page--; renderProducts(); };
 get('next').onclick = () => { page++; renderProducts(); };
 get('select').onclick = () => { visibleProducts().forEach(product => selected.add(product.id)); renderProducts(); invalidate(); };
