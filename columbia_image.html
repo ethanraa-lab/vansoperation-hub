@@ -1037,7 +1037,22 @@ async function load(p) {
     if (!seen.has(angle) && !p.images.some(existing => existing.url === image.url)) p.images.push(image);
     seen.add(angle);
   }
-  if (!p.images.length) p.error = 'No official images loaded for this style and colour. Check the code or use Import from Columbia.com.';
+  if (!p.images.length) {
+    const [style, colour] = p.code.split('_');
+    const source = new URL('https://www.columbia.com/p/' + style + '.html');
+    source.searchParams.set('color', colour);
+    try {
+      const response = await fetch(source, { signal: AbortSignal.timeout(9000) });
+      if (!response.ok) throw Error();
+      const links = galleryLinks(await response.text(), p.code);
+      const images = await Promise.all(links.slice(0, 24).map(url => validateImage({url})));
+      if (!products.includes(p)) return;
+      p.images.push(...images.filter(Boolean));
+      if (!p.images.length) p.error = 'The US store returned no gallery matching this exact style and colour.';
+    } catch {
+      p.error = 'No matching CDN photos loaded and the browser could not read the US product page. Use Import from Columbia.com.';
+    }
+  }
   save();
   render();
 }
@@ -1061,7 +1076,11 @@ async function add(items) {
         invalid++;
         continue;
       }
-      if (products.some(p => p.code === code && (p.handle === handle || (item.handle === undefined && p.autoHandle)))) continue;
+      const existing = products.find(p => p.code === code && (p.handle === handle || (item.handle === undefined && p.autoHandle)));
+      if (existing) {
+        if (!existing.images.length) await load(existing);
+        continue;
+      }
       const p = {
         code,
         handle,
