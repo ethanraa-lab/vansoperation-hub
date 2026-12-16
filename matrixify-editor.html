@@ -6,6 +6,20 @@
   <title>Matrixify Editor · Dotcom Tools Hub</title>
   <link rel="stylesheet" href="shared.css">
   <link rel="stylesheet" href="matrixify-editor.css?v=options-1">
+  <style>
+    .editor .filter-panel { margin:18px 0; padding:16px; border:1px solid var(--line); border-radius:14px; background:var(--canvas); }
+    .filter-panel p { margin:8px 0 14px; }
+    .filter-fields { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.3fr) auto; gap:12px; align-items:end; }
+    .editor .filter-fields label { display:grid; gap:5px; min-width:0; margin:0; }
+    .editor .filter-fields :is(input, select, button) { width:100%; min-width:0; box-sizing:border-box; height:42px; margin:0; }
+    .editor #editor-filter-rules:not(:empty) { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
+    .editor #editor-filter-rules:empty { display:none; }
+    .editor #editor-filter-rules button { background:var(--accent-soft); color:var(--accent); padding:5px 12px; border-radius:999px; overflow-wrap:anywhere; text-align:left; }
+    .editor .product-selection { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:0 0 12px; }
+    .product-selection h2 { margin:0; }
+    @media(max-width:1050px) { .filter-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:540px) { .filter-fields { grid-template-columns:minmax(0,1fr); } }
+  </style>
 </head>
 <body data-page="matrixify-editor">
   <aside id="side"></aside>
@@ -34,18 +48,18 @@
             <label>Find a column<input id="editor-search-columns-filter" type="search" placeholder="Column name"></label>
             <div class="editor-column-list" id="editor-search-columns"></div>
           </details>
-          <details open>
+          <details class="filter-panel" open>
             <summary>Product filters</summary>
             <p>Match all applied conditions. Filters select whole products, including their variants.</p>
-            <div class="editor-row">
-              <label>Column<select id="editor-filter-column" style="max-width:min(320px,100%)"></select></label>
+            <div class="filter-fields">
+              <label>Column<select id="editor-filter-column"></select></label>
               <label>Condition<select id="editor-filter-method"></select></label>
               <label>Value<input id="editor-filter-value" type="text"></label>
               <button type="button" id="editor-apply-filter">Apply filter</button>
             </div>
             <div class="editor-row" id="editor-filter-rules" aria-label="Applied filters"></div>
           </details>
-          <div class="editor-row">
+          <div class="editor-row product-selection">
             <h2>Products</h2><span id="editor-selection" role="status"></span>
             <button type="button" id="editor-select">Select filtered</button>
             <button type="button" id="editor-unselect">Clear selection</button>
