@@ -911,6 +911,7 @@ const verifiedNames = {
 const nameIndex = Promise.resolve({"TB0A2JY5AQG":"Balm Proofer™ Water & Stain Repellent","TB0A2JZ3AQG":"Renewbuck™ Foaming Cleanser","TB0A2K1YAQG":"Dry Cleaning Kit","TB0A2JSHAQG":"Ultimate Cleaning Kit","TB0A2K38AQG":"Air Raider™ Shoe & Boot Refresher","TB0A2K5QAQG":"Travel Kit","TB0A2JWVAQG":"Boot Kit","TBC0YHVA001":"Timberland® x Peanuts® Graphic Crewneck Sweatshirt"});
 
 async function findStyleName(code) {
+  if (code === 'TB0A681PAI7') return 'Small Tree Baseball Cap for Men in Red';
   const known = verifiedNames[code] || (await nameIndex)[code];
   if (known) return known;
   for (const locale of ['en-us', 'en-gb']) {
@@ -986,7 +987,7 @@ async function lookup(product, region, page = '') {
       const urls = html.match(/https:\/\/assets\.timberland\.com\/[^"'<>\s\\]+/g) || [];
       const views = new Map();
       for (const url of urls) {
-        const view = url.match(new RegExp('(?:^|/)' + product.code + '-(HERO|ALT\\d+)(?=[/?.#]|$)', 'i'))?.[1].toUpperCase();
+        const view = url.match(new RegExp('(?:^|/)' + product.code + '1?-(HERO|ALT\\d+)(?=[/?.#]|$)', 'i'))?.[1].toUpperCase();
         if (view && !views.has(view)) views.set(view, {view, url});
       }
       const images = (await Promise.all([...views.values()].map(validateImage))).filter(Boolean);
@@ -1121,7 +1122,19 @@ async function load(p, sample = false) {
     }
     const nameLookup = p.name ? Promise.resolve(p.name) : findStyleName(p.code);
     p.source = data.source;
-    const imgs = await Promise.all(data.images.map(validateImage));
+    const imgs = await Promise.all(data.images.map(async candidate => {
+      // Prefer the original gallery URL, then try the official CDN's alternate
+      // delivery paths for this same style, colour and view.
+      const first = await validateImage(candidate);
+      if (first) return first;
+      for (const id of [p.code, p.code + '1']) {
+        const asset = id + '-' + candidate.view;
+        const url = 'https://assets.timberland.com/images/t_img/f_auto,w_1200/' + asset + '/' + asset + '.png';
+        const image = await validateImage({view: candidate.view, url});
+        if (image) return image;
+      }
+      return null;
+    }));
     p.images = imgs.filter(Boolean);
     const foundName = await nameLookup;
     if (!p.name && foundName) setProductName(p, foundName);
