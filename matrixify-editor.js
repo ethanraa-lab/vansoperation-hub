@@ -277,7 +277,7 @@ function supportedField(column, mode) {
     /^Published: .+/.test(column);
 }
 
-function editRule(parent, column, mode) {
+function editRule(parent, column, mode, draft) {
   const box = element('div');
   box.className = 'editor-rule';
   box.append(element('h3', column));
@@ -341,6 +341,18 @@ function editRule(parent, column, mode) {
   }
   action.onchange = configure;
   configure();
+  if (draft) {
+    action.value = draft.method;
+    configure();
+    if (value) value.value = draft.value;
+    if (second) second.value = draft.second;
+    if (file && draft.file) {
+      const transfer = new DataTransfer();
+      transfer.items.add(draft.file);
+      file.files = transfer.files;
+    }
+  }
+  box.snapshot = () => ({ method: action.value, value: value?.value, second: second?.value, file: file?.files[0] });
   parent.append(box);
   box.readRule = async () => {
     const rule = { column, action: action.value, value: value?.value ?? '', second: second?.value ?? '' };
@@ -364,8 +376,8 @@ function editRule(parent, column, mode) {
   return box;
 }
 
-let readOperation, refreshEditColumns;
-function renderOperation() {
+let readOperation, refreshEditColumns, snapshotOperation;
+function renderOperation(draft) {
   const node = get('operation');
   node.replaceChildren();
   const operation = get('mode').value;
@@ -381,6 +393,7 @@ function renderOperation() {
     controls.replaceChildren();
     refreshEditColumns = null;
     const mode = action?.value || 'update';
+    snapshotOperation = () => ({ mode });
     if (mode === 'products') {
       controls.append(element('p', 'This generates a permanent deletion import for the selected products. Type DELETE after reviewing the preview.'));
       readOperation = () => ({ mode });
@@ -403,7 +416,9 @@ function renderOperation() {
     const picker = element('div');
     picker.className = 'editor-column-list';
     controls.append(picker);
-    const checked = new Set();
+    const checked = new Set(draft?.checked || []);
+    allColumns.checked = draft?.all || false;
+    query.value = draft?.query || "";
     const rules = new Map();
     const ruleList = element('div');
     controls.append(ruleList);
@@ -426,6 +441,10 @@ function renderOperation() {
       }, reason);
       if (!available.length) picker.append(element('p', 'No matching columns. Check a column in Find products or show all export columns.'));
     }
+    if (mode !== 'size') for (const name of checked) rules.set(name, editRule(ruleList, name, mode, draft?.rules?.get(name)));
+    const commonSnapshot = () => ({ mode, all: allColumns.checked, query: query.value, checked: [...checked],
+      rules: new Map([...rules].map(([name, box]) => [name, box.snapshot?.()])) });
+    snapshotOperation = commonSnapshot;
     refreshEditColumns = showColumns;
     allColumns.onchange = showColumns;
     query.oninput = showColumns;
@@ -439,13 +458,19 @@ function renderOperation() {
       const quantity = input(controls, 'Starting quantity for the selected inventory column');
       quantity.type = 'number';
       quantity.min = '0';
-      quantity.value = '0';
+      quantity.value = draft?.quantity ?? '0';
+      stock.value = draft?.stock || '';
+      data.value = draft?.data || '';
+      snapshotOperation = () => ({ ...commonSnapshot(), quantity: quantity.value, stock: stock.value, data: data.value });
       readOperation = () => ({ mode, data: data.value, stock: stock.value, quantity: quantity.value, copy: [...checked] });
     } else {
       readOperation = async () => ({ mode, rules: await Promise.all([...rules.values()].map(box => box.readRule())) });
     }
   }
-  if (action) action.onchange = configure;
+  if (action) {
+    if (draft?.mode) action.value = draft.mode;
+    action.onchange = () => { draft = null; configure(); };
+  }
   configure();
 }
 
@@ -828,6 +853,7 @@ function resetBatch() {
   get('search-count').textContent = '';
   selected.clear();
   page = 0;
+  get('file').disabled = false;
   get('file').value = '';
   get('form').reset();
   get('settings').disabled = true;
@@ -841,8 +867,8 @@ function resetBatch() {
 
 get('file').addEventListener('change', async () => {
   const file = get('file').files[0];
-  resetBatch();
   if (!file) return;
+  resetBatch();
   const version = uploadVersion;
   get('file-status').textContent = 'Reading ' + file.name + '…';
   try {
@@ -850,15 +876,15 @@ get('file').addEventListener('change', async () => {
     const buffer = await file.arrayBuffer();
     if (version !== uploadVersion) return;
     catalog = readCatalog(buffer, file.name);
-    for (const name of ['ID', 'Handle', 'Title', 'Status']) if (catalog.columns.includes(name)) searchColumns.add(name);
-    setupFilters();
-    renderSearchColumns();
-    const statuses = [...new Set([...catalog.products.values()].map(p => p.fields.Status).filter(Boolean))].sort();
-    options(get('status'), [['', 'All statuses'], ...statuses.map(value => [value, value])]);
-    get('settings').disabled = false;
-    get('file-status').textContent = file.name + ' · ' + catalog.products.size.toLocaleString() + ' products';
-    renderProducts();
-    renderOperation();
+    batchId = crypto.randomUUID();
+    batchName = file.name;
+    get('file').disabled = true;
+    initialiseCatalog();
+    if (db) {
+      const store = batchStore('readwrite');
+      store.put({ catalog, batchName, batchId }, 'catalog');
+      
+    }
   } catch (error) {
     if (version !== uploadVersion) return;
     get('file-status').textContent = 'Could not read ' + file.name;
@@ -866,8 +892,11 @@ get('file').addEventListener('change', async () => {
   }
 });
 
-get('reset').onclick = resetBatch;
-get('mode').onchange = renderOperation;
+get('reset').onclick = () => {
+  resetBatch();
+  if (db) batchStore('readwrite').clear();
+};
+get('mode').onchange = () => renderOperation();
 get('search-columns-filter').oninput = renderSearchColumns;
 get('search').oninput = get('status').onchange = filterChanged;
 get('prev').onclick = () => { page--; renderProducts(); };
@@ -899,3 +928,87 @@ get('preview-prev').onclick = () => { previewPage--; renderPreviewPage(); };
 get('preview-next').onclick = () => { previewPage++; renderPreviewPage(); };
 get('test').onclick = () => download(true);
 get('export').onclick = () => download(false);
+
+let db, batchName, batchId, saveTimer;
+function initialiseCatalog() {
+    for (const name of ['ID', 'Handle', 'Title', 'Status']) if (catalog.columns.includes(name)) searchColumns.add(name);
+    setupFilters();
+    renderSearchColumns();
+    const statuses = [...new Set([...catalog.products.values()].map(p => p.fields.Status).filter(Boolean))].sort();
+    options(get('status'), [['', 'All statuses'], ...statuses.map(value => [value, value])]);
+    get('settings').disabled = false;
+    get('file-status').textContent = batchName + ' · ' + catalog.products.size.toLocaleString() + ' products';
+    renderProducts();
+    renderOperation();
+}
+function batchStore(mode) {
+  const tx = db.transaction('batch', mode);
+  tx.onabort = () => { get('file-status').textContent = 'Browser storage could not save this batch. Keep the editor open.'; };
+  return tx.objectStore('batch');
+}
+function saveDraft() {
+  if (!db || !catalog) return;
+  const controls = {};
+  for (const id of ['mode','search','status','search-columns-filter','filter-column','filter-method','filter-value']) controls[id] = get(id).value;
+  batchStore('readwrite').put({ controls, selected: [...selected], columns: [...searchColumns], filters: columnFilters,
+    page, preview, previewPage, operation: snapshotOperation?.() }, 'draft-' + batchId);
+}
+function restoreDraft(state) {
+  if (!state) return;
+  for (const [id, value] of Object.entries(state.controls)) get(id).value = value;
+  get('filter-method').onchange();
+  searchColumns.clear();
+  for (const name of state.columns) searchColumns.add(name);
+  for (const id of state.selected) selected.add(id);
+  columnFilters.push(...state.filters);
+  page = state.page;
+  renderFilterRules();
+  renderSearchColumns();
+  renderProducts();
+  renderOperation(state.operation);
+  if (state.preview) {
+    showPreview(state.preview);
+    previewPage = state.previewPage;
+    renderPreviewPage();
+  }
+}
+function queueSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveDraft, 350);
+}
+for (const event of ['input', 'change', 'click']) get('form').addEventListener(event, queueSave);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
+window.addEventListener('pagehide', saveDraft);
+async function openBatch() {
+  get('file').disabled = get('reset').disabled = true;
+  try {
+    db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open('matrixify-editor-batch', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('batch');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const store = batchStore('readonly');
+    const read = key => new Promise((resolve, reject) => {
+      const req = store.get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const saved = await read('catalog');
+    if (saved) {
+      batchId = saved.batchId;
+      const req = batchStore('readonly').get('draft-' + batchId);
+      const draft = await new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+      catalog = saved.catalog;
+      batchName = saved.batchName;
+      initialiseCatalog();
+      restoreDraft(draft);
+    }
+  } catch {
+    get('file-status').textContent = 'Could not restore the saved batch. Choose a Products export to continue.';
+  } finally {
+    get('file').disabled = Boolean(catalog);
+    get('reset').disabled = false;
+  }
+}
+openBatch();
