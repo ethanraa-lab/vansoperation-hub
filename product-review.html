@@ -60,7 +60,7 @@
 
 /* Review dashboard surfaces and chart controls. */
 body[data-page="product-review"]{background:#f4f7fc}
-body[data-page="product-review"] main{max-width:1440px}
+body[data-page="product-review"] main{width:100%;min-width:0;max-width:none;box-sizing:border-box;container:review-page / inline-size}
 .review-hero{position:relative;isolation:isolate;overflow:hidden;min-height:154px;align-items:center;margin-bottom:18px;padding:clamp(23px,4vw,43px);border-radius:24px;background:#172b51;color:white}
 .review-hero::after{content:"";position:absolute;z-index:-1;inset:0 0 0 58%;background:repeating-linear-gradient(135deg,transparent 0 18px,#ffffff14 18px 19px);mask-image:linear-gradient(90deg,transparent,#000)}
 .review-hero h1{font-size:clamp(29px,4vw,49px);letter-spacing:-.055em}
@@ -248,6 +248,16 @@ body[data-page="product-review"] main{max-width:1440px}
 .review-quality-export:enabled:hover{border-color:var(--accent);background:var(--accent-soft)}
 .review-quality-export:disabled{opacity:.55;cursor:not-allowed}
 #review-quality-export-status:empty{display:none}
+
+@container review-page (max-width: 55rem) {
+  .review-grid.review-dashboard {grid-template-columns:minmax(0,1fr)}
+}
+@container review-page (max-width: 38rem) {
+  .review-controls {display:grid;grid-template-columns:minmax(0,1fr)}
+  .review-controls :is(input,select,label) {min-width:0;width:100%;box-sizing:border-box}
+  .review-section-head,.review-summary-head,.review-panel-head {flex-wrap:wrap}
+  .review-stats {grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body data-page="product-review">
