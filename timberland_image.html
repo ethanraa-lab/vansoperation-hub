@@ -948,7 +948,7 @@ function save() {
   }
 }
 function rows() {
-  return products.flatMap(p => p.images.map((im, i) => [p.handle, p.code, i + 1, im.url, `${p.code}- ${i === 0 ? 'hero view' : 'Alt ' + i}`]));
+  return products.flatMap(p => p.images.filter(im => im.photoChecked).map((im, i) => [p.handle, p.code, i + 1, im.url, `${p.code}- ${i === 0 ? 'hero view' : 'Alt ' + i}`]));
 }
 const REGIONS = ['US', 'Europe', 'Japan'];
 const SEARCH = {
@@ -1081,20 +1081,64 @@ function render() {
   $('export-file').disabled = $('export').disabled = busy || !rows().length;
   $('preview').disabled = !rows().length;
 }
-function validateImage(im) {
+// The CDN can return a successful, full-size image containing only its tree icon.
+function isLogoPlaceholder(pixels) {
+  const background = pixels[0];
+  if (background < 222 || background > 248 || Math.abs(background - pixels[1]) > 3 ||
+      Math.abs(background - pixels[2]) > 3) return false;
+  let centreInk = 0;
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 64; x++) {
+      const i = (64 * y + x) * 4;
+      const contrast = Math.max(...[0, 1, 2].map(c => Math.abs(pixels[i+c] - background)));
+      if (contrast < 12) continue;
+      if (x < 25 || x > 38 || y < 25 || y > 38) return false;
+      centreInk++;
+    }
+  }
+  return centreInk > 0;
+}
+
+function inspectImage(im) {
   return new Promise(resolve => {
     const image = new Image();
-    const t = setTimeout(() => resolve(null), 15000);
+    image.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => resolve('unknown'), 15000);
+    image.onerror = () => { clearTimeout(timer); resolve('unknown'); };
     image.onload = () => {
-      clearTimeout(t);
-      resolve(image.naturalWidth >= 300 && image.naturalHeight >= 300 && !(image.naturalWidth === 2000 && image.naturalHeight === 2000) ? im : null);
+      clearTimeout(timer);
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0, 64, 64);
+        const placeholder = isLogoPlaceholder(ctx.getImageData(0, 0, 64, 64).data);
+        resolve(placeholder ? 'placeholder' : Math.min(image.naturalWidth, image.naturalHeight) >= 300 ? 'photo' : 'unknown');
+      } catch { resolve('unknown'); }
     };
-    image.onerror = () => {
-      clearTimeout(t);
-      resolve(null);
-    };
-    image.src = im.preview || im.url;
+    image.src = im.url;
   });
+}
+async function validateImage(im) {
+  return await inspectImage(im) === 'photo' ? {...im, photoChecked: true} : null;
+}
+
+async function cleanSavedGallery() {
+  for (const product of [...products]) {
+    const unchecked = product.images.filter(image => !image.photoChecked);
+    if (!unchecked.length) continue;
+    const results = await Promise.all(unchecked.map(inspectImage));
+    const placeholders = new Set();
+    unchecked.forEach((image, i) => {
+      if (results[i] === 'photo') image.photoChecked = true;
+      if (results[i] === 'placeholder') placeholders.add(image);
+    });
+    product.images = product.images.filter(image => !placeholders.has(image));
+    if (!product.images.length) product.error = 'The saved views were Timberland logo placeholders. Retry to check for product photos.';
+    else if (product.images.some(image => !image.photoChecked)) product.error = 'Some saved views could not be verified and are excluded from export.';
+    save();
+    render();
+  }
 }
 async function load(p, sample = false) {
   p.error = '';
@@ -1415,6 +1459,7 @@ function enableSnoopyFollower() {
 }
 
 enableSnoopyFollower();
+cleanSavedGallery();
 restoreMissingNames();
 
 })();
