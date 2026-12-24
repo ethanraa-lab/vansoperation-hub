@@ -50,3 +50,7 @@ body[data-page="matrixify-editor"] > main.editor {
 
 .editor .editor-show-columns-label { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: .5rem; margin-top: .8rem; }
 .editor .editor-show-columns-label > input { margin: 0; }
+
+#editor-products { min-width: 0; max-width: 100%; overflow: auto; }
+#editor-products table { width: max-content; min-width: 100%; table-layout: auto; }
+#editor-products :is(th, td) { max-width: none; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
