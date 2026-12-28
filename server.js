@@ -22,6 +22,8 @@ const files = {
   '/matrixify-editor.html': ['matrixify-editor.html', 'text/html; charset=utf-8'],
   '/matrixify-editor.css': ['matrixify-editor.css', 'text/css; charset=utf-8'],
   '/matrixify-editor.js': ['matrixify-editor.js', 'text/javascript; charset=utf-8'],
+  '/collection-sorter.html': ['collection-sorter.html', 'text/html; charset=utf-8'],
+  '/sorter.css': ['sorter.css', 'text/css; charset=utf-8'],
   '/duplicates.html': ['duplicates.html', 'text/html; charset=utf-8'],
   '/duplicates.js': ['duplicates.js', 'text/javascript; charset=utf-8'],
   '/productfinder.html': ['productfinder.html', 'text/html; charset=utf-8'],
@@ -82,7 +84,8 @@ const server = http.createServer(async (req, res) => {
       catch (error) { json(error.status || 500,{error:error.status ? error.message : 'Image search failed.'}); }
       return;
     }
-    const entry = Object.hasOwn(files, path) ? files[path] : null;
+    const sorterAsset = /^\/sorter-assets\/_next\/static\/(?:[\w-]+\/)+[\w.-]+\.js$/.test(path);
+    const entry = sorterAsset ? [path.slice(1), 'text/javascript; charset=utf-8'] : Object.hasOwn(files, path) ? files[path] : null;
     if (!entry) { json(404,{error:'Not found.'}); return; }
     const data = await readFile(new URL(entry[0],import.meta.url));
     res.setHeader('Content-Type',entry[1]); res.end(req.method === 'HEAD' ? undefined : data);
