@@ -1,0 +1,16 @@
+#__next {min-width:0}
+.sorter {width:100%;box-sizing:border-box;padding:clamp(14px,3vw,48px);color:var(--text)}
+.sorter header,.sorter section {padding:clamp(18px,2vw,32px);border:1px solid var(--line);border-radius:20px;background:var(--card,#fff);margin-bottom:18px}
+.sorter header {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(108deg,var(--accent-soft,#e5f0fc),var(--card,#fff))}
+.sorter h1,.sorter h2 {margin:4px 0;letter-spacing:-.035em}.sorter h1 {font-size:clamp(28px,4vw,48px)}
+.sorter small {font-weight:750;letter-spacing:.15em;color:var(--accent)}
+.sorter .inputs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.sorter .inputs label {display:grid;gap:6px;font-weight:650}
+.sorter :is(button,select,input[type=file]) {font:inherit;border:1px solid var(--line);border-radius:9px;background:var(--card,#fff);color:inherit;padding:10px;min-width:0}
+.sorter button {cursor:pointer}.sorter button:disabled {opacity:.5;cursor:default}
+.sorter .primary {background:#234eb5;color:white;font-weight:bold}
+.sorter .choice {display:flex;gap:10px;align-items:center;padding:8px 0}
+.sorter .grid {overflow:auto;max-height:24rem}.sorter table {border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+.sorter td,.sorter th {padding:9px 15px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.sorter th {position:sticky;top:0;background:var(--canvas)}
+.sorter .issue {border-inline-start:3px solid #bf8520;padding-inline-start:12px}
