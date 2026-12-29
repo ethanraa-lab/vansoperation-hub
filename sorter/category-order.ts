@@ -1,16 +1,11 @@
 export const defaultOrder = [0,1,2,4,5,6];
 export const names = ['Regular Footwear','Regular Apparel','Regular Accessories','Regular Unknown','Sale Footwear','Sale Apparel','Sale Accessories','Sale Unknown'];
 
-export function moveGroups(order:number[], checked:number[], direction:-1|1){
-  const moved=[...order];
-  for(let step=0;step<order.length;step++){
-    const i=direction===-1?step:order.length-1-step;
-    const j=i+direction;
-    if(j>=0 && j<moved.length && checked.includes(moved[i]) && !checked.includes(moved[j])){
-      [moved[i],moved[j]]=[moved[j],moved[i]];
-    }
-  }
-  return moved;
+export function dropGroups(order:number[], moving:number[], target:number, after:boolean){
+  if(moving.includes(target) || !order.includes(target))return order;
+  const result=order.filter(g=>!moving.includes(g));
+  result.splice(result.indexOf(target)+Number(after),0,...order.filter(g=>moving.includes(g)));
+  return result;
 }
 
 export function arrange<T extends {group:number}>(rows:T[],order:number[]){
