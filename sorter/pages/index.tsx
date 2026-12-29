@@ -1,15 +1,30 @@
 import UploadCard from '../UploadCard';
 import Head from 'next/head';
-import {useMemo,useState} from 'react';
+import {loadDraft,saveDraft,type Draft} from '../draft';
+import {useEffect,useMemo,useState} from 'react';
 import * as XLSX from 'xlsx';
 import {plan,type Row} from '../engine';
 declare global {interface Window {HubExports:{workbook:(x:typeof XLSX,w:XLSX.WorkBook,file:string,activity:string,details:{market:string,items:number})=>void}; Runs:{add:(s:string,d:{market:string,items?:number})=>void}}}
-export default function Page(){const [batch,setBatch]=useState(0);return <Batch key={batch} reset={()=>setBatch(n=>n+1)}/>}
-function Batch({reset}:{reset:()=>void}){
-  const [market,setMarket]=useState('MY'),[products,setProducts]=useState<Row[]>([]),[links,setLinks]=useState<Row[]>([]);
-  const [selected,select]=useState<string[]>([]),[busy,setBusy]=useState(false),[ack,setAck]=useState(false);
+export default function Page(){
+  const [saved,setSaved]=useState<Draft>(),[loaded,setLoaded]=useState(false),[batch,setBatch]=useState(0),[notice,warn]=useState('');
+  useEffect(()=>{loadDraft().then(setSaved).catch(()=>warn('Browser storage is unavailable. This batch may be lost on reload.')).finally(()=>setLoaded(true))},[]);
+  async function reset(){
+    try{await saveDraft();setSaved(undefined);setBatch(n=>n+1)}
+    catch{warn('Could not clear the saved batch in this browser.')}
+  }
+  if(!loaded)return <main className="sorter">Opening your batch…</main>;
+  return <>{notice&&<p role="alert">{notice}</p>}<Batch key={batch} saved={saved} reset={reset} warn={warn}/></>
+}
+function Batch({saved,reset,warn}:{saved?:Draft;reset:()=>Promise<void>;warn:(message:string)=>void}){
+  const [market,setMarket]=useState(saved?.market??'MY'),[products,setProducts]=useState<Row[]>(saved?.products??[]),[links,setLinks]=useState<Row[]>(saved?.links??[]);
+  const [selected,select]=useState<string[]>(saved?.selected??[]),[busy,setBusy]=useState(false),[ack,setAck]=useState(saved?.ack??false);
+  const [uploads,setUploads]=useState<Draft['uploads']>(saved?.uploads??{});
   const result=useMemo(()=>{try{return {groups:plan(products,links,market),error:''}}catch(e){return {groups:[],error:String(e)}}},[products,links,market]);
-  const [review,setReview]=useState(false);
+  const [review,setReview]=useState(saved?.review??false);
+  useEffect(()=>{
+    if(!Object.keys(uploads).length && market==='MY'){saveDraft().catch(()=>warn('Browser storage is unavailable.'));return}
+    saveDraft({market,products,links,selected,ack,review,uploads}).catch(()=>warn('This batch could not be saved. Check browser storage before reloading.'));
+  },[market,products,links,selected,ack,review,uploads,warn]);
   const ready=products.length>0 && links.length>0 && !result.error && result.groups.length>0;
   function showCollections(){
     setReview(true);
@@ -25,10 +40,10 @@ function Batch({reset}:{reset:()=>void}){
     window.HubExports.workbook(XLSX,wb,'Vans-'+market+'-Collections-'+new Date().toISOString().slice(0,10)+'.xlsx','Exported collection sort order',{market,items:rows.length});
   }
   return <main className="sorter"><Head><title>Shopify Collection Auto-Sorter · Dotcom Tools Hub</title></Head>
-  <header><div><small>VANS · SHOPIFY</small><h1>Shopify Collection Auto-Sorter</h1><p>Prepare collection positions for a manual Matrixify import.</p></div><button disabled={busy} onClick={()=>{window.Runs.add('Started new sorting batch',{market});reset()}}>New batch</button></header>
+  <header><div><small>VANS · SHOPIFY</small><h1>Shopify Collection Auto-Sorter</h1><p>Prepare collection positions for a manual Matrixify import.</p></div><button disabled={busy} onClick={async()=>{setBusy(true);await reset();setBusy(false);window.Runs.add('Started new sorting batch',{market})}}>New batch</button></header>
   <section><h2>1. Upload your store exports</h2><p>Use files from the same store. Include variant prices in Products and linked products in Collections. A product goes into Sale when any variant has a compare-at price above its price.</p>
   <div className="inputs"><label>Store<select disabled={busy||!!products.length||!!links.length} value={market} onChange={e=>setMarket(e.target.value)}><option>MY</option><option>SG</option></select></label>
-</div><div className="uploads">{['Products','Collections'].map(kind=><UploadCard key={kind} kind={kind} busy={busy} lock={setBusy} change={rows=>{
+</div><div className="uploads">{['Products','Collections'].map(kind=><UploadCard key={kind} kind={kind} value={uploads[kind]} update={value=>setUploads(previous=>({...previous,[kind]:value}))} busy={busy} lock={setBusy} change={rows=>{
     (kind==='Products'?setProducts:setLinks)(rows);select([]);setAck(false);setReview(false);
     if(rows.length)window.Runs.add('Loaded '+kind+' for sorting',{market,items:rows.length});
   }}/>)}</div>

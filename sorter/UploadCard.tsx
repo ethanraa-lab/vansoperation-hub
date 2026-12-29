@@ -1,38 +1,40 @@
-import {useRef,useState} from 'react';
+import {useRef} from 'react';
 import * as XLSX from 'xlsx';
 import {importHeader} from './headers';
 import type {Row} from './engine';
 
-type Props={kind:string; busy:boolean; lock:(value:boolean)=>void; change:(rows:Row[])=>void};
-export default function UploadCard({kind,busy,lock,change}:Props){
+import type {Upload} from './draft';
+const empty:Upload={file:'',sheet:'',sample:[],count:0,error:''};
+type Props={value?:Upload; update:(value:Upload)=>void; kind:string; busy:boolean; lock:(value:boolean)=>void; change:(rows:Row[])=>void};
+export default function UploadCard({value=empty,update,kind,busy,lock,change}:Props){
   const picker=useRef<HTMLInputElement>(null), dialog=useRef<HTMLDialogElement>(null);
-  const [file,setFile]=useState(''),[book,setBook]=useState<XLSX.WorkBook>(),[sheet,setSheet]=useState('');
-  const [sample,setSample]=useState<string[][]>([]),[count,setCount]=useState(0),[error,setError]=useState('');
-  function selectSheet(wb:XLSX.WorkBook,name:string){
-    setSheet(name);setError('');setSample([]);setCount(0);change([]);
-    if(!name)return;
+  const {file,book,sheet,sample,count,error}=value;
+  function selectSheet(wb:XLSX.WorkBook,name:string,filename=file){
+    const next={...empty,file:filename,book:wb,sheet:name};
+    change([]);
+    if(!name){update({...next,error:'Choose the worksheet containing your '+kind.toLowerCase()+' export.'});return}
     const matrix=XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[name],{header:1,raw:true,blankrows:false});
     const [first=[],...data]=matrix;
-    setSample(matrix.slice(0,21).map(row=>Array.from(row,v=>String(v??''))));setCount(data.length);
+    next.sample=matrix.slice(0,21).map(row=>Array.from(row,v=>String(v??'')));next.count=data.length;
     const headers=first.map(v=>importHeader(v,kind));
     const required=kind==='Products'?[['ID','Handle'],['Variant Price'],['Variant Compare At Price']]:[['ID'],['Handle'],['Sort: Product ID','Sort: Product Handle']];
     const missing=required.filter(options=>!options.some(k=>headers.includes(k)));
-    if(missing.length){setError('Missing columns: '+missing.map(keys=>keys.join(' or ')).join(', '));return}
-    if(!data.length){setError('This worksheet has no data rows.');return}
+    if(missing.length){update({...next,error:'Missing columns: '+missing.map(keys=>keys.join(' or ')).join(', ')});return}
+    if(!data.length){update({...next,error:'This worksheet has no data rows.'});return}
+    update(next);
     change(data.map(cells=>Object.fromEntries(headers.map((k,i)=>[k,String(cells[i]??'').trim()]))));
   }
   function remove(){
-    change([]);setFile('');setBook(undefined);setSheet('');setError('');setSample([]);setCount(0);
+    change([]);update(empty);
     if(picker.current)picker.current.value='';
   }
   async function upload(f:File){
-    remove();setFile(f.name);lock(true);
+    lock(true);
     try{
-      const wb=XLSX.read(await f.arrayBuffer(),{type:'array',raw:true});setBook(wb);
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array',raw:true});
       const name=wb.SheetNames.find(n=>n.trim().toLowerCase()===kind.toLowerCase()) || (wb.SheetNames.length===1?wb.SheetNames[0]:'');
-      selectSheet(wb,name);
-      if(!name)setError('Choose the worksheet containing your '+kind.toLowerCase()+' export.');
-    }catch{setError('This file could not be read. Choose an Excel or CSV export.')}finally{lock(false)}
+      selectSheet(wb,name,f.name);
+    }catch{change([]);update({...empty,file:f.name,error:'This file could not be read. Choose an Excel or CSV export.'})}finally{lock(false)}
   }
   return <article className={'upload '+kind.toLowerCase()}><h3>{kind} export</h3>
     <p>{kind==='Products'?'Product types and variant prices':'Collection identities and linked products'}</p>
