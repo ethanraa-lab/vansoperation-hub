@@ -45,8 +45,14 @@ function Batch({saved,reset,warn}:{saved?:Draft;reset:()=>Promise<void>;warn:(me
   return <main className="sorter"><Head><title>Shopify Collection Auto-Sorter · Dotcom Tools Hub</title></Head>
   <header><div><small>VANS · SHOPIFY</small><h1>Shopify Collection Auto-Sorter</h1><p>Prepare collection positions for a manual Matrixify import.</p></div><button disabled={busy} onClick={async()=>{setBusy(true);await reset();setBusy(false);window.Runs.add('Started new sorting batch',{market})}}>New batch</button></header>
   <section><h2>1. Upload your store exports</h2><p>Use files from the same store. Include variant prices in Products and linked products in Collections. A product goes into Sale when any variant has a compare-at price above its price.</p>
-  <div className="inputs"><label>Store<select disabled={busy} value={market} onChange={e=>{setMarket(e.target.value);setAck(false)}}><option>MY</option><option>SG</option></select></label>
-</div><div className="uploads">{['Products','Collections'].map(kind=><UploadCard key={kind} kind={kind} value={uploads[kind]} update={value=>setUploads(previous=>({...previous,[kind]:value}))} busy={busy} lock={setBusy} change={rows=>{
+  <fieldset className="store-picker" disabled={busy}>
+    <legend>Store</legend>
+    <div>{['MY','SG'].map(store=><label key={store}>
+      <input type="radio" name="sorter-store" value={store} checked={market===store} onChange={()=>{setMarket(store);setAck(false)}}/>
+      <span>{store}</span>
+    </label>)}</div>
+  </fieldset>
+  <div className="uploads">{['Products','Collections'].map(kind=><UploadCard key={kind} kind={kind} value={uploads[kind]} update={value=>setUploads(previous=>({...previous,[kind]:value}))} busy={busy} lock={setBusy} change={rows=>{
     (kind==='Products'?setProducts:setLinks)(rows);select([]);setOrders({});setAck(false);setReview(false);
     if(rows.length)window.Runs.add('Loaded '+kind+' for sorting',{market,items:rows.length});
   }}/>)}</div>

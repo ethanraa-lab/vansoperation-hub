@@ -4,8 +4,6 @@
 .sorter header {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(108deg,var(--accent-soft,#e5f0fc),var(--card,#fff))}
 .sorter h1,.sorter h2 {margin:4px 0;letter-spacing:-.035em}.sorter h1 {font-size:clamp(28px,4vw,48px)}
 .sorter small {font-weight:750;letter-spacing:.15em;color:var(--accent)}
-.sorter .inputs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
-.sorter .inputs label {display:grid;gap:6px;font-weight:650}
 .sorter :is(button,select,input[type=file]) {font:inherit;border:1px solid var(--line);border-radius:9px;background:var(--card,#fff);color:inherit;padding:10px;min-width:0}
 .sorter button {cursor:pointer}.sorter button:disabled {opacity:.5;cursor:default}
 .sorter .primary {background:#234eb5;color:white;font-weight:bold}
@@ -22,7 +20,6 @@
   .sorter .uploads {grid-template-columns:minmax(0,1fr)}
   .sorter .sorter-next .primary {width:100%}
 }
-.sorter .inputs {display:block;margin:20px 0}.sorter .inputs label {max-width:13rem}
 .uploads {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:16px}
 .sorter .upload {--stripe:#4775d8;min-width:0;padding:clamp(16px,2vw,26px);border:1px solid var(--line);border-top:4px solid var(--stripe);border-radius:16px;background:linear-gradient(130deg,color-mix(in srgb,var(--stripe) 8%,transparent),transparent 85%)}
 .sorter .collections {--stripe:#168179}.upload h3 {font-size:1.2rem;margin:0}.upload p {margin:.4rem 0 1rem}
@@ -49,3 +46,13 @@
 .sort-category.drop-before::before,.sort-category.drop-after::after {content:"";position:absolute;left:0;right:0;height:4px;background:#2459db;border-radius:4px;pointer-events:none}
 .sort-category.drop-before::before {top:-5px}.sort-category.drop-after::after {bottom:-5px}
 .export-errors {border-inline-start:4px solid #bf623a;padding:12px 16px;margin:12px 0;background:var(--canvas)}
+
+.sorter .store-picker {margin:20px 0;padding:0;border:0}
+.store-picker legend {margin-bottom:6px;padding:0;font-weight:700}
+.store-picker > div {display:inline-flex;gap:4px;padding:3px;background:var(--canvas);border:1px solid var(--line);border-radius:12px}
+.store-picker label {position:relative;cursor:pointer}
+.store-picker input {position:absolute;opacity:0;width:1px;height:1px}
+.store-picker span {display:grid;place-items:center;min-width:64px;min-height:44px;border-radius:8px;font-weight:650}
+.store-picker input:checked + span {color:white;background:#234eb5}
+.store-picker input:focus-visible + span {outline:3px solid #599bf2;outline-offset:2px}
+.store-picker:disabled {opacity:.6}
