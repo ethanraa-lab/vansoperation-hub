@@ -39,6 +39,7 @@ export default function UploadCard({kind,busy,lock,change}:Props){
     <div className="filebox">{file?<strong>{file}</strong>:<span>Excel or CSV</span>}
     <button disabled={busy} onClick={()=>picker.current?.click()}>{file?'Replace file':'Choose file'}</button></div>
     {book&&<label className="sheet">Worksheet<select disabled={busy} value={sheet} onChange={e=>selectSheet(book,e.target.value)}><option value="">Select worksheet</option>{book.SheetNames.map(n=><option key={n}>{n}</option>)}</select></label>}
+    {sheet && !error && count>0 && <p className="file-ready" role="status">✓ Required columns found · {count.toLocaleString()} data rows</p>}
     {error&&<p className="file-error" role="alert">{error}</p>}
     {file&&<footer>{sheet&&<span>{count.toLocaleString()} rows</span>}<button disabled={!sheet||busy} onClick={()=>dialog.current?.showModal()}>Preview file</button><button className="remove" disabled={busy} onClick={remove}>Remove</button></footer>}
     <dialog ref={dialog} aria-label={kind+' file preview'}><h2>{kind} file preview</h2><p>{file} · {sheet} · Showing {Math.max(0,sample.length-1)} of {count.toLocaleString()} rows</p>
