@@ -24,7 +24,7 @@ export default function CategoryEditor({order,rows,change}:Props){
   }
   return <div className="category-editor"><h3>Category order</h3>
     <p>Drag a handle to change the order. Tick categories to drag them together. With a handle focused, use the up and down arrow keys.</p>
-    <ol ref={list}>{visible.map((g,i)=><li key={g} data-category-row={g} className={'sort-category '+(target?.group===g?(target.after?'drop-after':'drop-before'):'')}>
+    <ol ref={list}>{visible.map((g,i)=><li key={g} data-price={g<4?'regular':'sale'} data-category-row={g} className={'sort-category '+(target?.group===g?(target.after?'drop-after':'drop-before'):'')}>
       <button className="grip" aria-label={'Drag '+names[g]} onPointerDown={e=>{if(e.button===0 && e.isPrimary)e.currentTarget.setPointerCapture(e.pointerId)}}
         onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))setTarget(destination(e))}}
         onPointerUp={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){const hit=destination(e);if(hit)move(g,hit.group,hit.after)}setTarget(null)}}
@@ -36,7 +36,7 @@ export default function CategoryEditor({order,rows,change}:Props){
           const peers=down?visible.slice(i+1):visible.slice(0,i).reverse();
           const peer=peers.find(v=>!moving.includes(v));
           if(peer!==undefined)move(g,peer,down);
-        }}>⠿</button>
+        }}><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m7 6 3-3 3 3M4 10h12M4 13h12m-9 4 3 3 3-3"/></svg></button>
       <label><input type="checkbox" checked={checked.includes(g)} onChange={e=>setChecked(e.target.checked?[...checked,g]:checked.filter(x=>x!==g))}/><span>{i+1}</span><strong>{names[g]}</strong></label>
       <button className="category-preview" onClick={()=>open(g)} aria-label={'Preview '+names[g]}>Preview ({counts[g]})</button>
     </li>)}</ol>
