@@ -56,3 +56,23 @@
 .store-picker input:checked + span {color:white;background:#234eb5}
 .store-picker input:focus-visible + span {outline:3px solid #599bf2;outline-offset:2px}
 .store-picker:disabled {opacity:.6}
+.sorter button.download-workbook {
+  display:inline-flex; align-items:center; justify-content:center; gap:.6rem;
+  min-height:46px; max-width:100%; padding:12px 20px; border:1px solid #234fa7;
+  border-radius:12px; color:#fff; font-weight:700;
+  background:linear-gradient(115deg,#214798,#295db6,#126478) left center / 200% 100%;
+  box-shadow:0 3px 8px #183a752e;
+  transition:background-position .24s ease,transform .16s ease,box-shadow .16s ease;
+}
+.sorter button.download-workbook svg {flex:none;transition:transform .2s ease}
+@media (hover:hover) {
+  .sorter button.download-workbook:enabled:hover {background-position:right center;transform:translateY(-2px);box-shadow:0 6px 14px #183a7540}
+  .sorter button.download-workbook:enabled:hover svg {transform:translateY(2px)}
+}
+.sorter button.download-workbook:focus-visible {outline:3px solid #5b99ed;outline-offset:3px}
+.sorter button.download-workbook:enabled:active {transform:translateY(1px);box-shadow:none}
+.sorter button.download-workbook:disabled {opacity:1;background:#e5eaf1;color:#526073;border-color:#c8d1df;box-shadow:none}
+@media (prefers-reduced-motion:reduce) {
+  .sorter button.download-workbook,.sorter button.download-workbook svg {transition:none}
+  .sorter button.download-workbook:enabled:is(:hover,:active),.sorter button.download-workbook:enabled:hover svg {transform:none}
+}
