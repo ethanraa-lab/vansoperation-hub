@@ -565,6 +565,7 @@
         <button id="new-batch" type="button">+ New batch</button>
       </div>
       <div class="divider"></div>
+      <button id="dam-open" class="full" type="button">Edit DAM background</button>
       <button id="backup" class="full">Save workspace JSON</button
       ><label class="muted"
         >Restore workspace<input type="file" id="restore" accept=".json"
@@ -636,5 +637,97 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="./shell.js?v=export-history-1"></script>
   <script src="./public/app.js?v=export-history-1"></script>
+  <dialog id="dam-editor" aria-labelledby="dam-title">
+    <form method="dialog"><button style="float:right">Close</button></form>
+    <h2 id="dam-title">DAM background editor</h2>
+    <label>DAM product photo <input id="dam-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <p>For solid studio backdrops, click an empty area in Original to sample its colour. Transparent photos use their existing cutout.</p>
+    <div class="dam-controls">
+      <label>Original backdrop <input id="dam-source" type="color" value="#ffffff"></label>
+      <label>New backdrop <input id="dam-target" type="color" value="#ebe8e3"></label>
+      <label>Colour tolerance <input id="dam-range" type="range" min="0" max="64" value="15"></label>
+    </div>
+    <div class="dam-pair"><figure><figcaption>Original</figcaption><canvas id="dam-before" hidden></canvas></figure><figure><figcaption>Preview</figcaption><canvas id="dam-after" hidden></canvas></figure></div>
+    <p id="dam-status" role="status"></p>
+    <button id="dam-save" disabled>Download edited PNG</button>
+  </dialog>
+  <style>
+    #dam-editor{width:min(900px,94vw);max-height:88vh;overflow:auto;box-sizing:border-box}
+    .dam-pair,.dam-controls{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}
+    .dam-pair figure{flex:1 1 210px;min-width:0;margin:0}.dam-pair canvas{display:block;max-width:100%;max-height:40vh;width:auto;height:auto}
+    .dam-pair canvas[hidden]{display:none}#dam-before{cursor:crosshair}.dam-controls label{display:grid;gap:4px}
+  </style>
+  <script>
+  (() => {
+    const el=id=>document.getElementById('dam-'+id);
+    const before=el('before'), after=el('after'), file=el('file'), source=el('source'), target=el('target'), range=el('range'), save=el('save');
+    const ctx=before.getContext('2d',{willReadFrequently:true}), output=after.getContext('2d');
+    let original, transparent=false, revision=0, filename='';
+    const rgb=hex=>[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16));
+    const hex=colour=>'#'+Array.from(colour,c=>c.toString(16).padStart(2,'0')).join('');
+    el('open').onclick=()=>el('editor').showModal();
+    function render(){
+      if(!original)return;
+      const {width:w,height:h,data}=original;
+      const edited=new ImageData(new Uint8ClampedArray(data),w,h), pixels=edited.data;
+      const from=rgb(source.value), to=rgb(target.value);
+      if(!transparent){
+        // Only recolour matching pixels connected to the frame. Model shadows as a darker shade of the sampled backdrop.
+        const visited=new Uint8Array(w*h),queue=new Int32Array(w*h);
+        const energy=from.reduce((sum,c)=>sum+c*c,0), tolerance=Number(range.value);
+        let read=0,write=0;
+        function visit(i){
+          if(visited[i])return;
+          visited[i]=1;
+          const k=i*4;
+          const scale=energy?Math.min(1.08,(data[k]*from[0]+data[k+1]*from[1]+data[k+2]*from[2])/energy):1;
+          if(scale<0.56)return;
+          for(let c=0;c<3;c++)if(Math.abs(data[k+c]-from[c]*scale)>tolerance)return;
+          for(let c=0;c<3;c++)pixels[k+c]=data[k+c]+scale*(to[c]-from[c]);
+          queue[write++]=i;
+        }
+        for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x)}
+        for(let y=0;y<h;y++){visit(y*w);visit(y*w+w-1)}
+        while(read<write){
+          const i=queue[read++],x=i%w;
+          if(x)visit(i-1);if(x<w-1)visit(i+1);if(i>=w)visit(i-w);if(i+w<w*h)visit(i+w);
+        }
+      }
+      output.putImageData(edited,0,0);
+      output.globalCompositeOperation='destination-over';output.fillStyle=target.value;output.fillRect(0,0,w,h);output.globalCompositeOperation='source-over';
+    }
+    file.onchange=async()=>{
+      const token=++revision,f=file.files[0];
+      original=null;save.disabled=true;before.hidden=after.hidden=true;el('status').textContent='';
+      if(!f)return;
+      let bitmap;
+      try{
+        bitmap=await createImageBitmap(f);if(token!==revision)return;
+        before.width=after.width=bitmap.width;before.height=after.height=bitmap.height;
+        ctx.drawImage(bitmap,0,0);original=ctx.getImageData(0,0,before.width,before.height);
+        const d=original.data;
+        transparent=[0,bitmap.width-1,bitmap.width*(bitmap.height-1),bitmap.width*bitmap.height-1].some(i=>d[i*4+3]===0);
+        source.disabled=range.disabled=transparent;source.value=hex(d.slice(0,3));
+        filename=f.name.replace(/\.[^.]+$/,'')+'-background.png';
+        render();before.hidden=after.hidden=false;save.disabled=false;
+        el('status').textContent=transparent?'Existing transparency and shadow opacity are preserved.':'Inspect the sole, shadow and light-coloured details before downloading.';
+      }catch{original=null;el('status').textContent='Could not process this photo. Try a smaller PNG, WebP or JPEG.'}
+      finally{bitmap?.close()}
+    };
+    before.onclick=e=>{
+      if(!original||transparent)return;
+      const b=before.getBoundingClientRect(),x=Math.min(before.width-1,Math.floor((e.clientX-b.left)*before.width/b.width)),y=Math.min(before.height-1,Math.floor((e.clientY-b.top)*before.height/b.height));
+      const i=(y*before.width+x)*4;source.value=hex(original.data.slice(i,i+3));render();
+    };
+    for(const control of [source,target,range])control.onchange=render;
+    save.onclick=()=>{
+      const name=filename;
+      after.toBlob(blob=>{
+        if(!blob){el('status').textContent='PNG export failed.';return}
+        window.HubExports.save(blob,name,'Downloaded DAM background edit',{items:1});
+      },'image/png');
+    };
+  })();
+  </script>
 </body>
 </html>
