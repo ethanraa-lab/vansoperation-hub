@@ -14,3 +14,17 @@
 .sorter td,.sorter th {padding:9px 15px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .sorter th {position:sticky;top:0;background:var(--canvas)}
 .sorter .issue {border-inline-start:3px solid #bf8520;padding-inline-start:12px}
+.sorter header {background:radial-gradient(ellipse at top right,#365ba0,transparent 62%),#142746;color:#fff;box-shadow:0 12px 34px #12284822;border-color:#294877}
+.sorter header p,.sorter header small {color:#ccdffa}.sorter header button {background:#fff;color:#172943}
+.sorter .inputs {display:block;margin:20px 0}.sorter .inputs label {max-width:13rem}
+.uploads {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:16px}
+.sorter .upload {--stripe:#4775d8;min-width:0;padding:clamp(16px,2vw,26px);border:1px solid var(--line);border-top:4px solid var(--stripe);border-radius:16px;background:linear-gradient(130deg,color-mix(in srgb,var(--stripe) 8%,transparent),transparent 85%)}
+.sorter .collections {--stripe:#168179}.upload h3 {font-size:1.2rem;margin:0}.upload p {margin:.4rem 0 1rem}
+.filebox,.upload footer {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.filebox {justify-content:space-between;padding:14px;border:1px dashed var(--stripe);border-radius:10px}.filebox strong {overflow-wrap:anywhere}
+.sorter .filebox button {background:var(--stripe);color:white;font-weight:650;border:0}
+.sheet {display:grid;gap:5px;margin-top:14px}.sheet select{width:100%}
+.upload footer {margin-top:16px}.upload footer span {margin-right:auto}.sorter .remove,.sorter .file-error {color:#a13439}
+.upload dialog {width:min(92vw,1100px);max-height:86vh;box-sizing:border-box;padding:24px;color:var(--text);background:var(--card,#fff);border:1px solid var(--line);border-radius:18px}.upload dialog::backdrop {background:#10203c99}.upload dialog button {margin-top:16px}
+.sorter-next {margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sorter-next p {margin:0}.sorter .file-ready {color:#126747;background:#e3f4ec;border-radius:8px;padding:8px 12px}.sorter .file-error {background:#fff1ef;padding:8px 12px;border-radius:8px}.sorter .remove {border-color:#d9a5a5}
