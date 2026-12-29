@@ -1,5 +1,5 @@
 #__next {min-width:0}
-.sorter {width:100%;box-sizing:border-box;padding:clamp(14px,3vw,48px);color:var(--text)}
+.sorter {width:100%;max-width:none;min-width:0;box-sizing:border-box;padding:clamp(14px,3vw,48px);color:var(--text)}
 .sorter header,.sorter section {padding:clamp(18px,2vw,32px);border:1px solid var(--line);border-radius:20px;background:var(--card,#fff);margin-bottom:18px}
 .sorter header {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(108deg,var(--accent-soft,#e5f0fc),var(--card,#fff))}
 .sorter h1,.sorter h2 {margin:4px 0;letter-spacing:-.035em}.sorter h1 {font-size:clamp(28px,4vw,48px)}
@@ -15,7 +15,13 @@
 .sorter th {position:sticky;top:0;background:var(--canvas)}
 .sorter .issue {border-inline-start:3px solid #bf8520;padding-inline-start:12px}
 .sorter header {background:radial-gradient(ellipse at top right,#365ba0,transparent 62%),#142746;color:#fff;box-shadow:0 12px 34px #12284822;border-color:#294877}
-.sorter header p,.sorter header small {color:#ccdffa}.sorter header button {background:#fff;color:#172943}
+.sorter header p,.sorter header small {color:#ccdffa}main.sorter header > button:not(:disabled), main.sorter header > button:disabled {background:#fff;color:#172943;font-weight:700;min-height:44px;padding-inline:18px}
+.sorter header > button:focus-visible {outline:3px solid #81ceff;outline-offset:3px}
+@media (max-width:600px) {
+  .sorter header {align-items:flex-start;flex-direction:column}
+  .sorter .uploads {grid-template-columns:minmax(0,1fr)}
+  .sorter .sorter-next .primary {width:100%}
+}
 .sorter .inputs {display:block;margin:20px 0}.sorter .inputs label {max-width:13rem}
 .uploads {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:16px}
 .sorter .upload {--stripe:#4775d8;min-width:0;padding:clamp(16px,2vw,26px);border:1px solid var(--line);border-top:4px solid var(--stripe);border-radius:16px;background:linear-gradient(130deg,color-mix(in srgb,var(--stripe) 8%,transparent),transparent 85%)}
