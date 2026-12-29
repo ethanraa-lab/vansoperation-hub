@@ -1,5 +1,6 @@
 import {useRef,useState} from 'react';
 import * as XLSX from 'xlsx';
+import {importHeader} from './headers';
 import type {Row} from './engine';
 
 type Props={kind:string; busy:boolean; lock:(value:boolean)=>void; change:(rows:Row[])=>void};
@@ -13,7 +14,7 @@ export default function UploadCard({kind,busy,lock,change}:Props){
     const matrix=XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[name],{header:1,raw:true,blankrows:false});
     const [first=[],...data]=matrix;
     setSample(matrix.slice(0,21).map(row=>Array.from(row,v=>String(v??''))));setCount(data.length);
-    const headers=first.map(v=>String(v).trim().replace(/^Variant Compare[- ]At Price$/i,'Variant Compare At Price'));
+    const headers=first.map(v=>importHeader(v,kind));
     const required=kind==='Products'?[['ID','Handle'],['Variant Price'],['Variant Compare At Price']]:[['ID'],['Handle'],['Sort: Product ID','Sort: Product Handle']];
     const missing=required.filter(options=>!options.some(k=>headers.includes(k)));
     if(missing.length){setError('Missing columns: '+missing.map(keys=>keys.join(' or ')).join(', '));return}
