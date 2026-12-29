@@ -1,7 +1,7 @@
 import type {WorkBook} from 'xlsx';
 import type {Row} from './engine';
 export type Upload = {file:string; book?:WorkBook; sheet:string; sample:string[][]; count:number; error:string};
-export type Draft = {market:string;products:Row[];links:Row[];selected:string[];ack:boolean;review:boolean;uploads:Record<string,Upload>};
+export type Draft = {orders?:Record<string,number[]>;market:string;products:Row[];links:Row[];selected:string[];ack:boolean;review:boolean;uploads:Record<string,Upload>};
 let connection:Promise<IDBDatabase>;
 function database(){
   return connection ??= new Promise((resolve,reject)=>{

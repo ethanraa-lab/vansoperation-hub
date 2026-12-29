@@ -1,3 +1,5 @@
+import CategoryEditor from '../CategoryEditor';
+import {arrange,defaultOrder} from '../category-order';
 import UploadCard from '../UploadCard';
 import Head from 'next/head';
 import {loadDraft,saveDraft,type Draft} from '../draft';
@@ -19,18 +21,19 @@ function Batch({saved,reset,warn}:{saved?:Draft;reset:()=>Promise<void>;warn:(me
   const [market,setMarket]=useState(saved?.market??'MY'),[products,setProducts]=useState<Row[]>(saved?.products??[]),[links,setLinks]=useState<Row[]>(saved?.links??[]);
   const [selected,select]=useState<string[]>(saved?.selected??[]),[busy,setBusy]=useState(false),[ack,setAck]=useState(saved?.ack??false);
   const [uploads,setUploads]=useState<Draft['uploads']>(saved?.uploads??{});
+  const [orders,setOrders]=useState<NonNullable<Draft['orders']>>(saved?.orders??{});
   const result=useMemo(()=>{try{return {groups:plan(products,links,market),error:''}}catch(e){return {groups:[],error:String(e)}}},[products,links,market]);
   const [review,setReview]=useState(saved?.review??false);
   useEffect(()=>{
     if(!Object.keys(uploads).length && market==='MY'){saveDraft().catch(()=>warn('Browser storage is unavailable.'));return}
-    saveDraft({market,products,links,selected,ack,review,uploads}).catch(()=>warn('This batch could not be saved. Check browser storage before reloading.'));
-  },[market,products,links,selected,ack,review,uploads,warn]);
+    saveDraft({market,products,links,selected,ack,review,uploads,orders}).catch(()=>warn('This batch could not be saved. Check browser storage before reloading.'));
+  },[market,products,links,selected,ack,review,uploads,orders,warn]);
   const ready=products.length>0 && links.length>0 && !result.error && result.groups.length>0;
   function showCollections(){
     setReview(true);
     requestAnimationFrame(()=>document.getElementById('choose-collections')?.focus());
   }
-  const chosen=result.groups.filter(c=>selected.includes(c.id));
+  const chosen=result.groups.filter(c=>selected.includes(c.id)).map(c=>({...c,rows:arrange(c.rows,orders[c.id]??defaultOrder)}));
   const blocked=!products.length || !chosen.length || chosen.some(c=>c.errors.length);
   const warnings=chosen.some(c=>c.warnings.length || c.rows.some(r=>r.issue));
   function download(){
@@ -44,13 +47,13 @@ function Batch({saved,reset,warn}:{saved?:Draft;reset:()=>Promise<void>;warn:(me
   <section><h2>1. Upload your store exports</h2><p>Use files from the same store. Include variant prices in Products and linked products in Collections. A product goes into Sale when any variant has a compare-at price above its price.</p>
   <div className="inputs"><label>Store<select disabled={busy||!!products.length||!!links.length} value={market} onChange={e=>setMarket(e.target.value)}><option>MY</option><option>SG</option></select></label>
 </div><div className="uploads">{['Products','Collections'].map(kind=><UploadCard key={kind} kind={kind} value={uploads[kind]} update={value=>setUploads(previous=>({...previous,[kind]:value}))} busy={busy} lock={setBusy} change={rows=>{
-    (kind==='Products'?setProducts:setLinks)(rows);select([]);setAck(false);setReview(false);
+    (kind==='Products'?setProducts:setLinks)(rows);select([]);setOrders({});setAck(false);setReview(false);
     if(rows.length)window.Runs.add('Loaded '+kind+' for sorting',{market,items:rows.length});
   }}/>)}</div>
   <div className="sorter-next"><p role="status">{busy?'Reading workbook…':result.error||(!products.length&&!links.length?'Choose a Products file and a Collections file to continue.':!products.length?'Choose a valid Products worksheet to continue.':!links.length?'Choose a valid Collections worksheet to continue.':'Both files passed the worksheet checks. Continue to select your collections.')}</p><button className="primary" disabled={busy||!ready} onClick={showCollections}>Continue to collections →</button></div></section>
-  {review && <section><h2 id="choose-collections" tabIndex={-1}>2. Select collections</h2><p>Select a collection to preview its new order. Review flagged rows before downloading.</p>{result.groups.map(c=><label className="choice" key={c.id}><input type="checkbox" checked={selected.includes(c.id)} onChange={e=>{select(e.target.checked?[...selected,c.id]:selected.filter(id=>id!==c.id));setAck(false)}}/>{c.handle} · {c.id} · {c.rows.length} links</label>)}</section>}
-  {chosen.map(c=><section key={c.id}><h2>{c.handle}</h2>{[...new Set([...c.errors,...c.warnings])].map(s=><p className="issue" key={s}>{s}</p>)}<p>{Object.entries(c.rows.reduce<Record<string,number>>((counts,r)=>{counts[r.label]=(counts[r.label]||0)+1;return counts},{})).map(([k,v])=>k+' '+v).join(' · ')}</p>
-  <div className="grid" tabIndex={0}><table><thead><tr>{['Old position','New position','Product','Group','Validation'].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{c.rows.map((r,i)=><tr key={i}><td>{r.old||'—'}</td><td>{i+1}</td><td>{r.handle||r.id}</td><td>{r.label}</td><td>{r.issue||'—'}</td></tr>)}</tbody></table></div></section>)}
+  {review && <section><h2 id="choose-collections" tabIndex={-1}>2. Select collections</h2><p>Select the collections you want to arrange. Review flagged rows before downloading.</p>{result.groups.map(c=><label className="choice" key={c.id}><input type="checkbox" checked={selected.includes(c.id)} onChange={e=>{select(e.target.checked?[...selected,c.id]:selected.filter(id=>id!==c.id));setAck(false)}}/>{c.handle} · {c.id} · {c.rows.length} links</label>)}</section>}
+  {chosen.map(c=><section key={c.id}><h2>{c.handle}</h2>{[...new Set([...c.errors,...c.warnings])].map(s=><p className="issue" key={s}>{s}</p>)}<CategoryEditor rows={c.rows} order={orders[c.id]??defaultOrder} change={order=>{setOrders(prev=>({...prev,[c.id]:order}));setAck(false)}}/>
+  <details className="position-preview"><summary>Preview {c.rows.length} product positions</summary><div className="grid" tabIndex={0}><table><thead><tr>{['Old position','New position','Product','Group','Validation'].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{c.rows.map((r,i)=><tr key={i}><td>{r.old||'—'}</td><td>{i+1}</td><td>{r.handle||r.id}</td><td>{r.label}</td><td>{r.issue||'—'}</td></tr>)}</tbody></table></div></details></section>)}
   {!!chosen.length && <section>{warnings&&<label className="choice"><input type="checkbox" checked={ack} onChange={e=>setAck(e.target.checked)}/>I reviewed the flagged types and collection warnings.</label>}<button className="primary" disabled={blocked||busy||(warnings&&!ack)} onClick={download}>Download Collections workbook</button></section>}
   </main>
 }
