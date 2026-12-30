@@ -636,7 +636,7 @@
   </dialog>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="./shell.js?v=export-history-1"></script>
-  <script src="./public/app.js?v=export-history-1"></script>
+  <script src="./public/app.js?v=local-image-import"></script>
   <dialog id="dam-editor" aria-labelledby="dam-title">
     <form method="dialog"><button style="float:right">Close</button></form>
     <h2 id="dam-title">DAM background editor</h2>
@@ -645,9 +645,9 @@
     <label>Or upload one product photo <input id="dam-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
     <p>For solid studio backdrops, click an empty area in Original to sample its colour. Transparent photos use their existing cutout.</p>
     <div class="dam-controls">
-      <label>Original backdrop <input id="dam-source" type="color" value="#ffffff"></label>
-      <label>New backdrop <input id="dam-target" type="color" value="#ebe8e3"></label>
-      <label>Colour tolerance <input id="dam-range" type="range" min="0" max="64" value="15"></label>
+      <label>Original backdrop <output id="dam-source-value">#FFFFFF</output><input id="dam-source" type="color" value="#ffffff"></label>
+      <label>New backdrop <output id="dam-target-value">#EBE8E3</output><input id="dam-target" type="color" value="#ebe8e3"></label>
+      <label>Colour tolerance <output id="dam-range-value">15 / 64</output><input id="dam-range" type="range" min="0" max="64" value="15"><span class="dam-scale"><span>Strict</span><span>Broad</span></span></label>
     </div>
     <button type="button" class="primary" id="dam-change">Change background</button>
     <button type="button" id="dam-zip" disabled>Download edited images (.zip)</button>
@@ -663,6 +663,38 @@
     .dam-pair,.dam-controls{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}
     .dam-pair figure{flex:1 1 210px;min-width:0;margin:0}.dam-pair canvas{display:block;max-width:100%;max-height:40vh;width:auto;height:auto}
     .dam-pair canvas[hidden]{display:none}#dam-before{cursor:crosshair}.dam-controls label{display:grid;gap:4px}
+
+    #dam-editor{color:var(--text,#252923);background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:20px;padding:clamp(18px,3vw,32px);box-shadow:0 18px 64px #10191840}
+    #dam-editor::backdrop{background:#141b25a8}
+    #dam-editor h2{margin:0 0 16px;font-size:clamp(21px,3vw,30px)}
+    #dam-editor .dam-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));padding:14px;background:var(--canvas,#f4f4f2);border-radius:12px}
+    #dam-editor .dam-controls label{align-content:start;gap:6px;margin:0}
+    .dam-controls output{font:600 12px monospace;color:var(--muted)}
+    #dam-editor input[type=color]{appearance:none;width:100%;height:36px;padding:3px;border:1px solid #a8afb3;border-radius:8px;cursor:pointer}
+    #dam-editor input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+    #dam-editor input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+    #dam-range{appearance:none;align-self:center;width:100%;height:8px;padding:0;border:0;margin:12px 0 0;border-radius:8px;background:linear-gradient(to right,#25685b var(--fill),#ccd6d3 var(--fill))}
+    #dam-range::-webkit-slider-thumb{appearance:none;width:19px;height:19px;border:2px solid white;border-radius:50%;background:#25685b;box-shadow:0 0 0 1px #25685b}
+    #dam-range::-moz-range-thumb{background:#25685b;border:2px solid white;border-radius:50%}
+    .dam-scale{display:flex;justify-content:space-between;font-size:11px}
+    .dam-pair figure:has(canvas[hidden]),#dam-save:disabled{display:none}
+    #dam-editor #dam-results:empty{display:none}
+    body[data-page="images"] .workbench #preview {background:#445e99;border-color:#445e99;color:white}
+    body[data-page="images"] .workbench #export {background:#236449;border-color:#236449;color:white}
+    body[data-page="images"] .workbench #export-missing-images {background:#895520;border-color:#895520;color:white}
+    body[data-page="images"] .workbench #new-batch {background:#684988;border-color:#684988;color:white}
+    body[data-page="images"] .workbench #dam-open {background:#176972;border-color:#176972;color:white}
+    body[data-page="images"] .workbench #backup {background:#435363;border-color:#435363;color:white}
+    body[data-page="images"] .workbench [data-action="import-image"] {background:#216843;border-color:#216843;color:white}
+    body[data-page="images"] .workbench [data-action="lookup"] {background:#365c91;border-color:#365c91;color:white}
+    body[data-page="images"] .workbench [data-action="urls"] {background:#196b72;border-color:#196b72;color:white}
+    body[data-page="images"] .workbench [data-action="cdn"] {background:#694c87;border-color:#694c87;color:white}
+    body[data-page="images"] .workbench .productfoot a button {background:#805821;border-color:#805821;color:white}
+    body[data-page="images"] .workbench [data-action="remove"] {background:#993946;border-color:#993946;color:white}
+    #dam-editor #dam-change {background:#285d94;border-color:#285d94;color:white}
+    #dam-editor #dam-zip {background:#286749;border-color:#286749;color:white}
+    #dam-editor #dam-save {background:#654987;border-color:#654987;color:white}
+    @media (hover:hover){body[data-page="images"] .workbench #preview:enabled:hover,body[data-page="images"] .workbench #export:enabled:hover,body[data-page="images"] .workbench #export-missing-images:enabled:hover,body[data-page="images"] .workbench #new-batch:enabled:hover,body[data-page="images"] .workbench #dam-open:enabled:hover,body[data-page="images"] .workbench #backup:enabled:hover,body[data-page="images"] .workbench [data-action="import-image"]:enabled:hover,body[data-page="images"] .workbench [data-action="lookup"]:enabled:hover,body[data-page="images"] .workbench [data-action="urls"]:enabled:hover,body[data-page="images"] .workbench [data-action="cdn"]:enabled:hover,body[data-page="images"] .workbench .productfoot a button:enabled:hover,body[data-page="images"] .workbench [data-action="remove"]:enabled:hover,#dam-editor #dam-change:enabled:hover,#dam-editor #dam-zip:enabled:hover,#dam-editor #dam-save:enabled:hover{filter:brightness(1.14);box-shadow:0 3px 9px #14253335}}
   </style>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
@@ -674,7 +706,16 @@
     const rgb=hex=>[1,3,5].map(start=>parseInt(hex.slice(start,start+2),16));
     const hex=colour=>'#'+Array.from(colour,c=>c.toString(16).padStart(2,'0')).join('');
     el('open').onclick=()=>el('editor').showModal();
+    function showSettings(){
+      el('source-value').value=source.value.toUpperCase();
+      el('target-value').value=target.value.toUpperCase();
+      el('range-value').value=range.value+' / '+range.max;
+      range.style.setProperty('--fill',(100*Number(range.value)/Number(range.max))+'%');
+    }
+    for(const control of [source,target,range])control.oninput=showSettings;
+    showSettings();
     function render(){
+      showSettings();
       if(original)applyBackground(original,output,transparent,rgb(source.value),target.value,Number(range.value));
     }
     function hasTransparency(image){
