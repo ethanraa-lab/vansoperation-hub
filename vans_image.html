@@ -679,13 +679,14 @@
     .dam-scale{display:flex;justify-content:space-between;font-size:11px}
     .dam-pair figure:has(canvas[hidden]),#dam-save:disabled{display:none}
     #dam-editor #dam-results:empty{display:none}
-    body[data-page="images"] .workbench #preview {background:#445e99;border-color:#445e99;color:white}
-    body[data-page="images"] .workbench #export {background:#236449;border-color:#236449;color:white}
-    body[data-page="images"] .workbench #export-missing-images {background:#895520;border-color:#895520;color:white}
-    body[data-page="images"] .workbench #new-batch {background:#684988;border-color:#684988;color:white}
-    body[data-page="images"] .workbench #dam-open {background:#176972;border-color:#176972;color:white}
-    body[data-page="images"] .workbench #backup {background:#435363;border-color:#435363;color:white}
+    body[data-page="images"] .workbench #preview {background:#cedbe4cc;border-color:#283c4b40;color:#283c4b}
+    body[data-page="images"] .workbench #export {background:#c8d9c9cc;border-color:#2a403140;color:#2a4031}
+    body[data-page="images"] .workbench #export-missing-images {background:#e5d5bccc;border-color:#4b392640;color:#4b3926}
+    body[data-page="images"] .workbench #new-batch {background:#dbd1d9cc;border-color:#46364140;color:#463641}
+    body[data-page="images"] .workbench #dam-open {background:#c6dbd6cc;border-color:#263f3b40;color:#263f3b}
+    body[data-page="images"] .workbench #backup {background:#d7d5cfcc;border-color:#37373140;color:#373731}
     body[data-page="images"] .workbench [data-action="remove"] {background:#993946;border-color:#993946;color:white}
+    body[data-page="images"] .workbench :is(#preview,#export,#export-missing-images,#new-batch,#dam-open,#backup):disabled {opacity:1;color:#535751;border-style:dashed;cursor:not-allowed;box-shadow:none}
     #dam-editor #dam-change {background:#285d94;border-color:#285d94;color:white}
     #dam-editor #dam-zip {background:#286749;border-color:#286749;color:white}
     #dam-editor #dam-save {background:#654987;border-color:#654987;color:white}
