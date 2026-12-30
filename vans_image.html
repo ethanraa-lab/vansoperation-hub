@@ -640,23 +640,31 @@
   <dialog id="dam-editor" aria-labelledby="dam-title">
     <form method="dialog"><button style="float:right">Close</button></form>
     <h2 id="dam-title">DAM background editor</h2>
-    <label>DAM product photo <input id="dam-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <label>Bulk DAM image URLs<textarea id="dam-urls" rows="4" placeholder="Paste one direct HTTPS image URL per line"></textarea></label>
+    <p>Choose the new backdrop below, then process the batch. Each image’s original backdrop is sampled automatically.</p>
+    <label>Or upload one product photo <input id="dam-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
     <p>For solid studio backdrops, click an empty area in Original to sample its colour. Transparent photos use their existing cutout.</p>
     <div class="dam-controls">
       <label>Original backdrop <input id="dam-source" type="color" value="#ffffff"></label>
       <label>New backdrop <input id="dam-target" type="color" value="#ebe8e3"></label>
       <label>Colour tolerance <input id="dam-range" type="range" min="0" max="64" value="15"></label>
     </div>
+    <button type="button" class="primary" id="dam-change">Change background</button>
+    <button type="button" id="dam-zip" disabled>Download edited images (.zip)</button>
+    <p id="dam-progress" role="status"></p><ul id="dam-results"></ul>
     <div class="dam-pair"><figure><figcaption>Original</figcaption><canvas id="dam-before" hidden></canvas></figure><figure><figcaption>Preview</figcaption><canvas id="dam-after" hidden></canvas></figure></div>
     <p id="dam-status" role="status"></p>
     <button id="dam-save" disabled>Download edited PNG</button>
   </dialog>
   <style>
+    #dam-urls{width:100%;box-sizing:border-box}#dam-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;padding:0;list-style:none;max-height:48vh;overflow:auto}
+    #dam-results li{overflow-wrap:anywhere;padding:8px;border:1px solid var(--line,#ddd);border-radius:10px}#dam-results img{display:block;width:100%;height:130px;object-fit:contain}
     #dam-editor{width:min(900px,94vw);max-height:88vh;overflow:auto;box-sizing:border-box}
     .dam-pair,.dam-controls{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}
     .dam-pair figure{flex:1 1 210px;min-width:0;margin:0}.dam-pair canvas{display:block;max-width:100%;max-height:40vh;width:auto;height:auto}
     .dam-pair canvas[hidden]{display:none}#dam-before{cursor:crosshair}.dam-controls label{display:grid;gap:4px}
   </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
   (() => {
     const el=id=>document.getElementById('dam-'+id);
@@ -667,14 +675,20 @@
     const hex=colour=>'#'+Array.from(colour,c=>c.toString(16).padStart(2,'0')).join('');
     el('open').onclick=()=>el('editor').showModal();
     function render(){
-      if(!original)return;
+      if(original)applyBackground(original,output,transparent,rgb(source.value),target.value,Number(range.value));
+    }
+    function hasTransparency(image){
+      const {width,height,data}=image;
+      return [0,width-1,width*(height-1),width*height-1].some(i=>data[i*4+3]===0);
+    }
+    function applyBackground(original,output,transparent,from,colour,tolerance){
       const {width:w,height:h,data}=original;
       const edited=new ImageData(new Uint8ClampedArray(data),w,h), pixels=edited.data;
-      const from=rgb(source.value), to=rgb(target.value);
+      const to=rgb(colour);
       if(!transparent){
         // Only recolour matching pixels connected to the frame. Model shadows as a darker shade of the sampled backdrop.
         const visited=new Uint8Array(w*h),queue=new Int32Array(w*h);
-        const energy=from.reduce((sum,c)=>sum+c*c,0), tolerance=Number(range.value);
+        const energy=from.reduce((sum,c)=>sum+c*c,0);
         let read=0,write=0;
         function visit(i){
           if(visited[i])return;
@@ -694,7 +708,7 @@
         }
       }
       output.putImageData(edited,0,0);
-      output.globalCompositeOperation='destination-over';output.fillStyle=target.value;output.fillRect(0,0,w,h);output.globalCompositeOperation='source-over';
+      output.globalCompositeOperation='destination-over';output.fillStyle=colour;output.fillRect(0,0,w,h);output.globalCompositeOperation='source-over';
     }
     file.onchange=async()=>{
       const token=++revision,f=file.files[0];
@@ -706,13 +720,68 @@
         before.width=after.width=bitmap.width;before.height=after.height=bitmap.height;
         ctx.drawImage(bitmap,0,0);original=ctx.getImageData(0,0,before.width,before.height);
         const d=original.data;
-        transparent=[0,bitmap.width-1,bitmap.width*(bitmap.height-1),bitmap.width*bitmap.height-1].some(i=>d[i*4+3]===0);
-        source.disabled=range.disabled=transparent;source.value=hex(d.slice(0,3));
+        transparent=hasTransparency(original);
+        source.disabled=transparent;source.value=hex(d.slice(0,3));
         filename=f.name.replace(/\.[^.]+$/,'')+'-background.png';
         render();before.hidden=after.hidden=false;save.disabled=false;
         el('status').textContent=transparent?'Existing transparency and shadow opacity are preserved.':'Inspect the sole, shadow and light-coloured details before downloading.';
       }catch{original=null;el('status').textContent='Could not process this photo. Try a smaller PNG, WebP or JPEG.'}
       finally{bitmap?.close()}
+    };
+    let results=[];
+    const batch=el('change'), archive=el('zip'), progress=el('progress');
+    batch.onclick=async()=>{
+      const urls=[...new Set(el('urls').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
+      if(!urls.length){progress.textContent='Paste one direct image URL per line.';return}
+      const colour=target.value, tolerance=Number(range.value);
+      for(const item of results)URL.revokeObjectURL(item.url);
+      results=[];el('results').replaceChildren();batch.disabled=archive.disabled=true;
+      try{
+        for(const [index,address] of urls.entries()){
+          progress.textContent='Processing '+(index+1)+' of '+urls.length+'…';
+          const card=document.createElement('li');
+          el('results').append(card);
+          let bitmap;
+          try{
+            const link=new URL(address);
+            if(link.protocol!=='https:')throw Error('Use a direct HTTPS image link.');
+            const response=await fetch(link,{credentials:'omit',signal:AbortSignal.timeout(45000)});
+            if(!response.ok)throw Error('Image request returned '+response.status+'.');
+            bitmap=await createImageBitmap(await response.blob());
+            const canvas=document.createElement('canvas');
+            canvas.width=bitmap.width;canvas.height=bitmap.height;
+            const context=canvas.getContext('2d',{willReadFrequently:true});
+            context.drawImage(bitmap,0,0);
+            const original=context.getImageData(0,0,canvas.width,canvas.height);
+            applyBackground(original,context,hasTransparency(original),Array.from(original.data.slice(0,3)),colour,tolerance);
+            const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+            if(!blob)throw Error('PNG encoding failed.');
+            const base=(link.pathname.split('/').pop()||'image').replace(/\.[^.]+$/,'').replace(/[^a-z0-9_-]/gi,'-').slice(0,90)||'image';
+            const name=String(index+1).padStart(3,'0')+'-'+base+'-background.png';
+            const url=URL.createObjectURL(blob);
+            results.push({name,blob,url});
+            const img=new Image();img.src=url;img.alt='Edited '+base;img.loading='lazy';
+            const download=document.createElement('a');download.href=url;download.download=name;download.textContent=name;
+            card.append(img,download);
+          }catch(error){
+            card.textContent='Image '+(index+1)+' · '+(error.name==='TypeError'?'Check the URL and DAM sharing permissions. The host must allow cross-origin image access.':error.message);
+          }finally{bitmap?.close()}
+        }
+      }finally{
+        batch.disabled=false;archive.disabled=!results.length;
+        progress.textContent=results.length+' of '+urls.length+' images ready.';
+      }
+    };
+    archive.onclick=async()=>{
+      batch.disabled=archive.disabled=true;
+      try{
+        if(!window.JSZip)throw Error('ZIP library unavailable. Use the individual PNG links.');
+        const zip=new JSZip();
+        for(const item of results)zip.file(item.name,item.blob);
+        const blob=await zip.generateAsync({type:'blob'});
+        window.HubExports.save(blob,'Vans-DAM-backgrounds.zip','Downloaded DAM background batch',{items:results.length});
+      }catch(error){progress.textContent=error.message}
+      finally{batch.disabled=false;archive.disabled=!results.length}
     };
     before.onclick=e=>{
       if(!original||transparent)return;
