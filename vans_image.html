@@ -650,6 +650,7 @@
       <label>Colour tolerance <output id="dam-range-value">15 / 64</output><input id="dam-range" type="range" min="0" max="64" value="15"><span class="dam-scale"><span>Strict</span><span>Broad</span></span></label>
     </div>
     <button type="button" class="primary" id="dam-change">Change background</button>
+    <button type="button" id="dam-folder" hidden disabled>Save PNGs to folder</button>
     <button type="button" id="dam-zip" disabled>Download edited images (.zip)</button>
     <p id="dam-progress" role="status"></p><ul id="dam-results"></ul>
     <div class="dam-pair"><figure><figcaption>Original</figcaption><canvas id="dam-before" hidden></canvas></figure><figure><figcaption>Preview</figcaption><canvas id="dam-after" hidden></canvas></figure></div>
@@ -697,6 +698,8 @@
     }
     body[data-page="images"] .workbench :is(#preview,#export,#export-missing-images,#new-batch,#dam-open,#backup):disabled {opacity:1;color:#535751;border-style:dashed;cursor:not-allowed;box-shadow:none}
     #dam-editor #dam-change {background:#285d94;border-color:#285d94;color:white}
+    #dam-editor #dam-folder[hidden]{display:none}
+    #dam-editor #dam-folder{background:#205958;color:white;border-color:#205958}
     #dam-editor #dam-zip {background:#286749;border-color:#286749;color:white}
     #dam-editor #dam-save {background:#654987;border-color:#654987;color:white}
     @media (hover:hover){body[data-page="images"] .workbench [data-action="remove"]:enabled:hover,#dam-editor #dam-change:enabled:hover,#dam-editor #dam-zip:enabled:hover,#dam-editor #dam-save:enabled:hover{filter:brightness(1.14);box-shadow:0 3px 9px #14253335}}
@@ -780,6 +783,8 @@
     };
     let results=[];
     const batch=el('change'), archive=el('zip'), progress=el('progress');
+    const folder=el('folder');
+    folder.hidden=typeof window.showDirectoryPicker!=='function';
     batch.onclick=async()=>{
       const urls=[...new Set(el('urls').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
       const files=Array.from(file.files);
@@ -787,7 +792,7 @@
       const colour=target.value, tolerance=Number(range.value);
       const jobs=urls.map(address=>({address}));
       for(const item of results)URL.revokeObjectURL(item.url);
-      results=[];el('results').replaceChildren();batch.disabled=archive.disabled=file.disabled=true;
+      results=[];el('results').replaceChildren();folder.disabled=batch.disabled=archive.disabled=file.disabled=true;
       try{
         for(const f of files){
           if(!/\.zip$/i.test(f.name)){jobs.push({name:f.name,load:()=>f});continue}
@@ -838,12 +843,35 @@
           }finally{bitmap?.close()}
         }
       }finally{
-        batch.disabled=file.disabled=false;archive.disabled=!results.length;
+        batch.disabled=file.disabled=false;folder.disabled=archive.disabled=!results.length;
         progress.textContent=results.length+' of '+jobs.length+' images ready.';
       }
     };
+    folder.onclick=async()=>{
+      if(!results.length)return;
+      folder.disabled=batch.disabled=archive.disabled=true;
+      let written=0, directoryName='';
+      try{
+        const parent=await window.showDirectoryPicker({mode:'readwrite'});
+        directoryName='Vans-DAM-'+new Date().toISOString().slice(0,10)+'-'+crypto.randomUUID().slice(0,8);
+        const directory=await parent.getDirectoryHandle(directoryName,{create:true});
+        for(const item of results){
+          const handle=await directory.getFileHandle(item.name,{create:true});
+          const stream=await handle.createWritable();
+          try{await stream.write(item.blob);await stream.close()}
+          catch(error){await stream.abort().catch(()=>{});throw error}
+          written++;
+          progress.textContent='Saved '+written+' of '+results.length+' PNGs…';
+        }
+        progress.textContent='Saved '+written+' PNGs in '+directoryName+'. Select them together when uploading to Shopify.';
+        window.Runs?.add('Saved DAM PNGs to folder',{items:written});
+      }catch(error){
+        progress.textContent=error.name==='AbortError' && !directoryName?'Folder selection cancelled. Your edited images are ready.':
+          'Saved '+written+' of '+results.length+(directoryName?' in '+directoryName:'')+'. '+error.message;
+      }finally{batch.disabled=false;folder.disabled=archive.disabled=!results.length}
+    };
     archive.onclick=async()=>{
-      batch.disabled=archive.disabled=true;
+      folder.disabled=batch.disabled=archive.disabled=true;
       try{
         if(!window.JSZip)throw Error('ZIP library unavailable. Use the individual PNG links.');
         const zip=new JSZip();
@@ -851,7 +879,7 @@
         const blob=await zip.generateAsync({type:'blob'});
         window.HubExports.save(blob,'Vans-DAM-backgrounds.zip','Downloaded DAM background batch',{items:results.length});
       }catch(error){progress.textContent=error.message}
-      finally{batch.disabled=false;archive.disabled=!results.length}
+      finally{batch.disabled=false;folder.disabled=archive.disabled=!results.length}
     };
     before.onclick=e=>{
       if(!original||transparent)return;
