@@ -606,8 +606,37 @@ $("detail-export").onclick = () => {
     const workbook = XLSX.utils.book_new();
     const sheet = XLSX.utils.aoa_to_sheet([detail.headers, ...detail.rows]);
     XLSX.utils.book_append_sheet(workbook, sheet, "Summary");
+    if (detail === summaryDetails.sP) {
+      const parents = new Set(detail.rows.map(row => row[0]));
+      const styles = new Set(detail.rows.map(row => row[1]));
+      const variants = OUT.map((row, index) => [
+        summaryDetails.sV.rows[index][0], ...OUTPUT_HEADERS.map(header => row[header] ?? "")
+      ]);
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([
+        ["SAP parent SKU", ...OUTPUT_HEADERS], ...variants
+      ]), "Variant details");
+      const sapRows = SAP.filter(row => parents.has(row["parent sku"] || row["old article number"]));
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(sapRows), "SAP details");
+      const damRows = [];
+      const damHeaders = new Set();
+      for (const source of DAMF) {
+        if (!source.det?.id || !source.det.title) continue;
+        for (const row of source.rows) {
+          if (!styles.has(String(row[source.det.id] ?? "").trim().toUpperCase())) continue;
+          Object.keys(row).forEach(header => damHeaders.add(header));
+          damRows.push([source.name, row]);
+        }
+      }
+      const columns = [...damHeaders];
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([
+        ["DAM source file", ...columns],
+        ...damRows.map(([name,row]) => [name, ...columns.map(column => row[column] ?? "")])
+      ]), "DAM details");
+    }
     HubExports.workbook(XLSX, workbook, file, "Exported listing summary", { items: detail.rows.length });
-    $("detail-status").textContent = "Exported " + detail.rows.length.toLocaleString() + " records.";
+    $("detail-status").textContent = detail === summaryDetails.sP
+      ? "Exported " + detail.rows.length + " matched parent SKUs and " + OUT.length + " variants with SAP and DAM details."
+      : "Exported " + detail.rows.length.toLocaleString() + " records.";
   } catch {
     $("detail-status").textContent = "Could not export the summary. Please try again.";
   }
