@@ -834,7 +834,8 @@
             const base=(nameHint||'image').replace(/\.[^.]+$/,'').replace(/[^a-z0-9_-]/gi,'-').slice(0,90)||'image';
             const name=String(index+1).padStart(3,'0')+'-'+base+'-background.png';
             const url=URL.createObjectURL(blob);
-            results.push({name,blob,url});
+            const match=(nameHint||'').match(/(?:^|[^a-z0-9])(VN[0-9][A-Z0-9]{7,11})(?=$|[^a-z0-9])/i);
+            results.push({name,blob,url,folderName:match?'DAM_'+match[1].toUpperCase():'DAM_Unmatched'});
             const img=new Image();img.src=url;img.alt='Edited '+base;img.loading='lazy';
             const download=document.createElement('a');download.href=url;download.download=name;download.textContent=name;
             card.append(img,download);
@@ -853,17 +854,27 @@
       let written=0, directoryName='';
       try{
         const parent=await window.showDirectoryPicker({mode:'readwrite'});
-        directoryName='Vans-DAM-'+new Date().toISOString().slice(0,10)+'-'+crypto.randomUUID().slice(0,8);
-        const directory=await parent.getDirectoryHandle(directoryName,{create:true});
+        const directories=new Map();
         for(const item of results){
-          const handle=await directory.getFileHandle(item.name,{create:true});
+          directoryName=item.folderName;
+          if(!directories.has(directoryName)){
+            directories.set(directoryName,await parent.getDirectoryHandle(directoryName,{create:true}));
+          }
+          const directory=directories.get(directoryName);
+          let filename=item.name;
+          for(let copy=2;;copy++){
+            try{await directory.getFileHandle(filename)}
+            catch(error){if(error.name==='NotFoundError')break;throw error}
+            filename=item.name.replace(/\.png$/i,'-'+copy+'.png');
+          }
+          const handle=await directory.getFileHandle(filename,{create:true});
           const stream=await handle.createWritable();
           try{await stream.write(item.blob);await stream.close()}
           catch(error){await stream.abort().catch(()=>{});throw error}
           written++;
           progress.textContent='Saved '+written+' of '+results.length+' PNGs…';
         }
-        progress.textContent='Saved '+written+' PNGs in '+directoryName+'. Select them together when uploading to Shopify.';
+        progress.textContent='Saved '+written+' PNGs in '+[...directories.keys()].join(', ')+'.';
         window.Runs?.add('Saved DAM PNGs to folder',{items:written});
       }catch(error){
         progress.textContent=error.name==='AbortError' && !directoryName?'Folder selection cancelled. Your edited images are ready.':
