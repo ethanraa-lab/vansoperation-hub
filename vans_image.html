@@ -679,18 +679,27 @@
     .dam-scale{display:flex;justify-content:space-between;font-size:11px}
     .dam-pair figure:has(canvas[hidden]),#dam-save:disabled{display:none}
     #dam-editor #dam-results:empty{display:none}
-    body[data-page="images"] .workbench #preview {background:#cedbe4cc;border-color:#283c4b40;color:#283c4b}
-    body[data-page="images"] .workbench #export {background:#c8d9c9cc;border-color:#2a403140;color:#2a4031}
-    body[data-page="images"] .workbench #export-missing-images {background:#e5d5bccc;border-color:#4b392640;color:#4b3926}
-    body[data-page="images"] .workbench #new-batch {background:#dbd1d9cc;border-color:#46364140;color:#463641}
-    body[data-page="images"] .workbench #dam-open {background:#c6dbd6cc;border-color:#263f3b40;color:#263f3b}
-    body[data-page="images"] .workbench #backup {background:#d7d5cfcc;border-color:#37373140;color:#373731}
+    body[data-page="images"] .workbench #preview {--action-fill:#cedbe4cc;--action-edge:#283c4b40;--action-ink:#283c4b}
+    body[data-page="images"] .workbench #export {--action-fill:#c8d9c9cc;--action-edge:#2a403140;--action-ink:#2a4031}
+    body[data-page="images"] .workbench #export-missing-images {--action-fill:#e5d5bccc;--action-edge:#4b392640;--action-ink:#4b3926}
+    body[data-page="images"] .workbench #new-batch {--action-fill:#dbd1d9cc;--action-edge:#46364140;--action-ink:#463641}
+    body[data-page="images"] .workbench #dam-open {--action-fill:#c6dbd6cc;--action-edge:#263f3b40;--action-ink:#263f3b}
+    body[data-page="images"] .workbench #backup {--action-fill:#d7d5cfcc;--action-edge:#37373140;--action-ink:#373731}
     body[data-page="images"] .workbench [data-action="remove"] {background:#993946;border-color:#993946;color:white}
+    body[data-page="images"] .workbench :is(#preview,#export,#export-missing-images,#new-batch,#dam-open,#backup) {background:#ffffffcc;color:#171717;border-color:#ababab;transition:background-color .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+    @media (hover:hover) {
+      body[data-page="images"] .workbench :is(#preview,#export,#export-missing-images,#new-batch,#dam-open,#backup):enabled:hover {background-color:var(--action-fill);border-color:var(--action-edge);color:var(--action-ink);filter:none;transform:translateY(-2px);box-shadow:0 4px 8px #0002}
+    }
+    body[data-page="images"] .workbench :is(#preview,#export,#export-missing-images,#new-batch,#dam-open,#backup):enabled:focus-visible {background-color:var(--action-fill);border-color:var(--action-edge);color:var(--action-ink);filter:none;outline:2px solid currentColor;outline-offset:2px}
+    body[data-page="images"] .workbench :is(#preview,#export,#export-missing-images,#new-batch,#dam-open,#backup):enabled:active {background-color:var(--action-fill);border-color:var(--action-edge);color:var(--action-ink);filter:none;transform:translateY(1px);box-shadow:none}
+    @media (prefers-reduced-motion:reduce) {
+      body[data-page="images"] .workbench :is(#preview,#export,#export-missing-images,#new-batch,#dam-open,#backup), body[data-page="images"] .workbench :is(#preview,#export,#export-missing-images,#new-batch,#dam-open,#backup):enabled:is(:hover,:active,:focus-visible) {transition:none;transform:none}
+    }
     body[data-page="images"] .workbench :is(#preview,#export,#export-missing-images,#new-batch,#dam-open,#backup):disabled {opacity:1;color:#535751;border-style:dashed;cursor:not-allowed;box-shadow:none}
     #dam-editor #dam-change {background:#285d94;border-color:#285d94;color:white}
     #dam-editor #dam-zip {background:#286749;border-color:#286749;color:white}
     #dam-editor #dam-save {background:#654987;border-color:#654987;color:white}
-    @media (hover:hover){body[data-page="images"] .workbench #preview:enabled:hover,body[data-page="images"] .workbench #export:enabled:hover,body[data-page="images"] .workbench #export-missing-images:enabled:hover,body[data-page="images"] .workbench #new-batch:enabled:hover,body[data-page="images"] .workbench #dam-open:enabled:hover,body[data-page="images"] .workbench #backup:enabled:hover,body[data-page="images"] .workbench [data-action="remove"]:enabled:hover,#dam-editor #dam-change:enabled:hover,#dam-editor #dam-zip:enabled:hover,#dam-editor #dam-save:enabled:hover{filter:brightness(1.14);box-shadow:0 3px 9px #14253335}}
+    @media (hover:hover){body[data-page="images"] .workbench [data-action="remove"]:enabled:hover,#dam-editor #dam-change:enabled:hover,#dam-editor #dam-zip:enabled:hover,#dam-editor #dam-save:enabled:hover{filter:brightness(1.14);box-shadow:0 3px 9px #14253335}}
   </style>
   <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script>
